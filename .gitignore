@@ -13,7 +13,6 @@
 /[Bb]uilds/
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
-/[Pp]roject[Ss]ettings/
 *.log
 
 # Memory Profiler generated files

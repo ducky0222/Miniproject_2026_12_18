@@ -1,0 +1,9 @@
+﻿요청: 입력으로 움직이는 물체에 한 칸씩 이동하는 느낌을 주고 Inspector에서 easing curve를 편집할 수 있도록 구현 전에 보고한다.
+검토: Core/Movement2D.cs, Core/PlayerMoveInput.cs, TestScene_JW의 속도 설정을 확인했다.
+제안: 플레이어만 일정 거리씩 AnimationCurve로 보간한다. 자동 이동은 유지한다. 기본 거리는 1, 속도는 5, 대기 시간은 0.03초로 제안한다.
+사전 보고 단계로 코드와 Scene 수정 및 실행 테스트는 진행하지 않았다.
+
+[구현 완료] 사용자 요청: A 방식으로 작업 시작. 키를 놓아도 현재 한 칸을 완주한다.
+Assets/Scripts/Core/Movement2D.cs에 플레이어용 Step 이동을 추가했다. 입력이 있는 시점에 목표와 시간을 정하고 AnimationCurve로 위치를 보간한다. 완료 시 목표 위치를 정확히 적용하고 남은 프레임 시간을 대기와 다음 이동에 반영한다.
+Inspector 기본값은 Use Step Movement 활성화, Step Distance 1, Step Delay 0.03초, Easing Curve EaseInOut이다. 기존 Speed 5에서 한 칸은 0.2초다. 입력 컴포넌트가 없는 물체와 옵션 해제 시 기존 연속 이동을 유지한다. Scene 및 입력 스크립트는 수정하지 않았다.
+검증: Unity 6000.3.26f1 Roslyn으로 두 스크립트 컴파일 성공. 별도 C# 테스트에서 Transform과 Curve 등을 대체하여 완주, 방향 변경, 대기, 대각선 거리, 30/60/144 FPS의 1초 이동 거리 일치를 확인했다. Unity Play Mode와 Test Framework는 미실행. 실제 Inspector 곡선 편집과 체감은 Play Mode 확인이 필요하다.

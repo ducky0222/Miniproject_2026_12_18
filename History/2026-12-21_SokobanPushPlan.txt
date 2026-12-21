@@ -1,0 +1,10 @@
+﻿요청: 소코반식 밀기와 Collider2D, easing curve 적용 방식을 검토하고 클래스 분리 여부를 구현 전에 보고한다.
+확인: 현재 Movement2D는 입력이 없으면 자동 이동하며 TestScene_JW의 PlayerSquare에는 Collider2D가 없다.
+제안: PlayerPush2D에서 다음 칸과 상자 뒤를 검사하고 Pushable2D로 밀 수 있는 대상을 구분한다. Movement2D에서 같은 진행률로 두 위치를 갱신한다. 4방향, 한 번에 상자 하나를 기본안으로 제시한다.
+설계 검토만 진행했다. 코드와 Scene은 변경하지 않았으며 실행 테스트는 하지 않았다.
+
+[구현] 사용자 명령: 승인한 소코반 밀기 설계대로 진행.
+Assets/Scripts/Core/PlayerPush2D.cs와 Pushable2D.cs 및 신규 .meta 두 개를 추가했다. PlayerPush2D는 4방향 중 한 방향을 선택하고 Physics2D.OverlapBox로 다음 칸과 상자 뒤를 확인한다. 대각선 동률은 가로 우선이며 벽과 연속 상자는 차단한다.
+Movement2D.cs에서 PlayerPush2D가 있을 때 1단위 Step 이동을 사용한다. Pushable2D에 같은 Curve 진행률을 전달하고 완료 후 Physics2D.SyncTransforms로 연속 판정에 최신 위치를 반영한다. 기존 자동 이동은 유지했다.
+Assets/Scenes/TestScene_JW.unity에 플레이어(-2,0), 상자 4개, 외곽 벽 4개와 BoxCollider2D 9개를 구성했다. Rigidbody2D는 사용하지 않았다.
+검증: Unity Roslyn으로 Core 4개 컴파일 성공. Scene 내부 ID 참조 및 Collider 개수 확인. 임시 C# 테스트에서 공유 Transform과 0.70초의 네 번째 이동 진행량을 반영하도록 테스트를 수정한 뒤 방향 제한, 밀기 동기화, 키 해제, 벽과 연속 상자 차단, 반복 이동 통과. Physics2D와 Curve 등은 대체 구현으로 검사했다. Unity CLI가 없어 Play Mode와 Test Framework는 미실행. 실제 충돌 영역과 표시 확인이 필요하다.

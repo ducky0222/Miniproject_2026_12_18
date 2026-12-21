@@ -1,0 +1,30 @@
+﻿2026-12-21 | 2D 플레이어 입력 및 이동 테스트
+
+[1] 사용자 명령 요약
+AGENTS.md와 프로젝트 구조를 확인하고 New Input System으로 WASD와 방향키를 지원하는 XY 이동을 구현한다.
+입력과 이동 책임을 분리하고 기존 Input Action Asset을 재사용한다.
+TestScene_JW에 Circle 또는 Square를 배치하고 Play Mode에서 별도 설정 없이 테스트할 수 있도록 참조를 연결한다.
+Utilities와 SampleScene을 유지하고 불필요한 추상화나 매니저를 추가하지 않는다.
+
+구현 내용
+- Unity 6000.3.26f1과 Input System 1.20.2를 확인했다.
+- Assets/Settings/InputSystem_Actions.inputactions의 Player/Move에 두 키 조합이 이미 있어 그대로 사용했다.
+- Assets/Scripts/PlayerMoveInput.cs는 Awake에서 프로젝트 공용 Action을 찾아 저장하고 Direction으로 Vector2 입력을 제공한다.
+- Assets/Scripts/Movement2D.cs는 Update에서 연결된 입력을 읽고 Move에서 방향 벡터의 길이를 최대 1로 제한한다.
+  속도와 Time.deltaTime을 곱해 Transform의 XY 위치를 변경한다. 입력 참조 없이 다른 코드에서 Move를 호출할 수도 있다.
+- 두 스크립트의 .meta 파일을 생성했다.
+- Assets/Scenes/TestScene_JW.unity의 원점에 PlayerSquare를 추가했다. 기존 Camera는 유지했다.
+  SpriteRenderer에 Square와 Sprite-Unlit-Default를 지정하고 Movement2D에 PlayerMoveInput을 연결했다. 기본 속도는 초당 5 Unity 단위다.
+- Utilities, SampleScene, 기존 Input Action Asset은 수정하지 않았다.
+
+검증 결과와 남은 확인 사항
+Unity C# 컴파일러로 두 스크립트를 단독 컴파일한 결과 오류 0건, 경고 CS0649 1건이었다.
+경고 대상인 _playerInput의 Scene 참조와 스크립트, Sprite, Material의 GUID를 확인했다.
+Play Mode와 Unity Test Framework 테스트는 실행하지 않았다.
+TestScene_JW에서 Play Mode에 진입해 노란 Square 표시, WASD와 방향키 이동, 대각선 속도, 키를 놓았을 때 정지를 확인한다.
+
+[2] 사용자 명령 요약
+다시 저장한 AGENTS.md의 마지막 규칙을 확인하고 앞선 작업을 정리한다.
+
+처리 내용
+프로젝트 루트의 History 폴더에 이 기록을 작성했다. 게임 코드와 Scene은 이번 기록 작업에서 변경하지 않았다.

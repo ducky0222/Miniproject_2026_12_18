@@ -17,6 +17,8 @@ public sealed class Movement2D : MonoBehaviour
     [SerializeField, Tooltip("X는 진행 시간, Y는 이동 거리의 비율입니다. (0, 0)에서 (1, 1)까지 설정하세요.")]
     private AnimationCurve _easingCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
+    [SerializeField] private PlayableCubemap _map;
+
     private PlayerMoveInput _playerInput;
     private PlayerPush2D _playerPush;
     private Pushable2D _movingBox;
@@ -30,6 +32,8 @@ public sealed class Movement2D : MonoBehaviour
 
     #region Public Methods
 
+    /// <summary>연속 이동 모드에서 한 프레임만큼 이동합니다.</summary>
+    /// <param name="direction">화면 기준 이동 벡터입니다.</param>
     public void Move(Vector2 direction)
     {
         var displacement = Vector2.ClampMagnitude(direction, 1f) * (_speed * Time.deltaTime);
@@ -40,12 +44,19 @@ public sealed class Movement2D : MonoBehaviour
 
     #region Private Methods
 
+    /// <summary>목적지의 이동 가능 여부를 확인하고 한 칸 보간을 준비합니다.</summary>
+    /// <param name="input">플레이어가 입력한 방향입니다.</param>
     private bool TryBeginStep(Vector2 input)
     {
         if (input == Vector2.zero || _speed <= 0f) return false;
 
         Vector2 offset;
-        if (_playerPush)
+        if (_map)
+        {
+            if (!_map.TryBeginStep(out offset, out _movingBox)) return false;
+            if (_movingBox) _movingBox.BeginPush(offset);
+        }
+        else if (_playerPush)
         {
             if (!_playerPush.TryPlanStep(input, out offset, out _movingBox)) return false;
             if (_movingBox) _movingBox.BeginPush(offset);
@@ -63,8 +74,12 @@ public sealed class Movement2D : MonoBehaviour
         return true;
     }
 
+    /// <summary>플레이어와 상자를 함께 보간하고 도착 시 표시 면을 갱신합니다.</summary>
+    /// <param name="input">이동 입력입니다.</param>
+    /// <param name="deltaTime">경과 시간(초)입니다.</param>
     private void UpdateStep(Vector2 input, float deltaTime)
     {
+        if (_map) _map.ReadDirection(input);
         while (deltaTime > 0f)
         {
             if (_delayRemaining > 0f)
@@ -90,6 +105,7 @@ public sealed class Movement2D : MonoBehaviour
             transform.position = _stepTarget;
             if (_movingBox) _movingBox.SetProgress(1f);
             _movingBox = null;
+            if (_map) _map.FinishStep();
             if (_playerPush) Physics2D.SyncTransforms();
             deltaTime -= remaining;
             _stepDuration = 0f;
@@ -101,15 +117,17 @@ public sealed class Movement2D : MonoBehaviour
 
     #region MonoBehaviour Methods
 
+    /// <summary>입력과 밀기 컴포넌트를 캐싱합니다.</summary>
     private void Awake()
     {
         _playerInput = GetComponent<PlayerMoveInput>();
         _playerPush = GetComponent<PlayerPush2D>();
     }
 
+    /// <summary>입력과 맵 설정에 맞는 이동 방식을 실행합니다.</summary>
     private void Update()
     {
-        if (_playerInput && (_useStepMovement || _playerPush))
+        if (_playerInput && (_map || _useStepMovement || _playerPush))
         {
             UpdateStep(_playerInput.Direction, Time.deltaTime);
             return;

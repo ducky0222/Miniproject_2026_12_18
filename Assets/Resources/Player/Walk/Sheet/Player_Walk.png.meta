@@ -1,70 +1,70 @@
 fileFormatVersion: 2
-guid: 0f88fbd768e6c104abe9d80673db4dc8
+guid: 5ea0ae2aa1e8408e992ad56434987387
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 6271674672454095231
-    second: Player_Walk_0
+      213: 21300000
+    second: Player_Walk_01
   - first:
-      213: -5472852325172983002
-    second: Player_Walk_1
+      213: 21300002
+    second: Player_Walk_02
   - first:
-      213: 6740012380587470751
-    second: Player_Walk_2
+      213: 21300004
+    second: Player_Walk_03
   - first:
-      213: 2027882306579495052
-    second: Player_Walk_3
+      213: 21300006
+    second: Player_Walk_04
   - first:
-      213: -4198330706962942397
-    second: Player_Walk_4
+      213: 21300008
+    second: Player_Walk_05
   - first:
-      213: -7328556770771104369
-    second: Player_Walk_5
+      213: 21300010
+    second: Player_Walk_06
   - first:
-      213: 1120088206422936072
-    second: Player_Walk_6
+      213: 21300012
+    second: Player_Walk_07
   - first:
-      213: -8072317575308007845
-    second: Player_Walk_7
+      213: 21300014
+    second: Player_Walk_08
   - first:
-      213: 140850891838506841
-    second: Player_Walk_8
+      213: 21300016
+    second: Player_Walk_09
   - first:
-      213: 6097569838585248246
-    second: Player_Walk_9
-  - first:
-      213: -6281047564881630632
+      213: 21300018
     second: Player_Walk_10
   - first:
-      213: 5663456534842181878
+      213: 21300020
     second: Player_Walk_11
   - first:
-      213: 339160818911863998
+      213: 21300022
     second: Player_Walk_12
   - first:
-      213: 13877269092729448
+      213: 21300024
     second: Player_Walk_13
   - first:
-      213: 1057013406384133778
+      213: 21300026
     second: Player_Walk_14
   - first:
-      213: 5895895200878051338
+      213: 21300028
     second: Player_Walk_15
   - first:
-      213: 5306456170458752359
+      213: 21300030
     second: Player_Walk_16
   - first:
-      213: -1360957137259034393
+      213: 21300032
     second: Player_Walk_17
   - first:
-      213: -782262132242670148
+      213: 21300034
     second: Player_Walk_18
   - first:
-      213: -7700476394775124630
+      213: 21300036
     second: Player_Walk_19
   - first:
-      213: -859829218607350341
+      213: 21300038
     second: Player_Walk_20
+  - first:
+      213: 21300040
+    second: Player_Walk_21
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -108,10 +108,10 @@ TextureImporter:
   compressionQuality: 50
   spriteMode: 2
   spriteExtrude: 1
-  spriteMeshType: 1
+  spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 256
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -128,7 +128,7 @@ TextureImporter:
   ignorePngGamma: 0
   applyGammaDecoding: 0
   swizzle: 50462976
-  cookieLightType: 0
+  cookieLightType: 1
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
@@ -186,221 +186,199 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Player_Walk_0
+      name: Player_Walk_01
       rect:
         serializedVersion: 2
-        x: 26
-        y: 1547
-        width: 203
-        height: 234
+        x: 0
+        y: 1536
+        width: 256
+        height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f71d076c2e6790750800000000000000
-      internalID: 6271674672454095231
+      spriteID: c50ed62b62aebee20c187644206052cd
+      internalID: 21300000
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Walk_1
+      name: Player_Walk_02
       rect:
         serializedVersion: 2
-        x: 289
-        y: 1547
-        width: 189
-        height: 234
+        x: 256
+        y: 1536
+        width: 256
+        height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 62bc4e18ec58c04b0800000000000000
-      internalID: -5472852325172983002
+      spriteID: cbc0430a70131a124a35f61c6f9725bc
+      internalID: 21300002
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Walk_2
+      name: Player_Walk_03
       rect:
         serializedVersion: 2
-        x: 549
-        y: 1547
-        width: 182
-        height: 234
+        x: 512
+        y: 1536
+        width: 256
+        height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f9fa6aecc85598d50800000000000000
-      internalID: 6740012380587470751
+      spriteID: 88e15c7983a985b0c0a2a30b1b5d0d40
+      internalID: 21300004
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Walk_3
+      name: Player_Walk_04
       rect:
         serializedVersion: 2
-        x: 19
-        y: 1291
-        width: 217
-        height: 234
+        x: 0
+        y: 1280
+        width: 256
+        height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c8878f1b63c742c10800000000000000
-      internalID: 2027882306579495052
+      spriteID: fc1d261d8816bab587cdaefe1f6ec39a
+      internalID: 21300006
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Walk_4
+      name: Player_Walk_05
       rect:
         serializedVersion: 2
-        x: 277
-        y: 1291
-        width: 213
-        height: 234
+        x: 256
+        y: 1280
+        width: 256
+        height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 346fbd937788cb5c0800000000000000
-      internalID: -4198330706962942397
+      spriteID: 38d25eb909ed87b3e6f773d4472d35d3
+      internalID: 21300008
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Walk_5
+      name: Player_Walk_06
       rect:
         serializedVersion: 2
-        x: 536
-        y: 1291
-        width: 207
-        height: 234
+        x: 512
+        y: 1280
+        width: 256
+        height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f8d87e1027cbb4a90800000000000000
-      internalID: -7328556770771104369
+      spriteID: 2956464272c8e6a0118e4cdb8cb92f9e
+      internalID: 21300010
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Walk_6
+      name: Player_Walk_07
       rect:
         serializedVersion: 2
-        x: 26
-        y: 1035
-        width: 203
-        height: 234
+        x: 0
+        y: 1024
+        width: 256
+        height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 80a81fc0a4a5b8f00800000000000000
-      internalID: 1120088206422936072
+      spriteID: 07ac28790aad5a67d9ff4d79dc6be402
+      internalID: 21300012
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Walk_7
+      name: Player_Walk_08
       rect:
         serializedVersion: 2
-        x: 277
-        y: 1035
-        width: 214
-        height: 234
+        x: 256
+        y: 1024
+        width: 256
+        height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b56af992fed59ff80800000000000000
-      internalID: -8072317575308007845
+      spriteID: 05bfbcb6b4e6a91e7ae63235e3b10965
+      internalID: 21300014
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Walk_8
+      name: Player_Walk_09
       rect:
         serializedVersion: 2
-        x: 536
-        y: 1035
-        width: 207
-        height: 234
+        x: 512
+        y: 1024
+        width: 256
+        height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 957c45ec32764f100800000000000000
-      internalID: 140850891838506841
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Player_Walk_9
-      rect:
-        serializedVersion: 2
-        x: 16
-        y: 779
-        width: 224
-        height: 234
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 6f9720e367bee9450800000000000000
-      internalID: 6097569838585248246
+      spriteID: e5248ab3497d5d69f40d9cb5501db1ef
+      internalID: 21300016
       vertices: []
       indices: 
       edges: []
@@ -409,20 +387,20 @@ TextureImporter:
       name: Player_Walk_10
       rect:
         serializedVersion: 2
-        x: 275
-        y: 779
-        width: 217
-        height: 234
+        x: 0
+        y: 768
+        width: 256
+        height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 85ae5e5a48c35d8a0800000000000000
-      internalID: -6281047564881630632
+      spriteID: a34dcb24652f04ff6f1077f20945c04b
+      internalID: 21300018
       vertices: []
       indices: 
       edges: []
@@ -431,20 +409,20 @@ TextureImporter:
       name: Player_Walk_11
       rect:
         serializedVersion: 2
-        x: 533
-        y: 779
-        width: 213
-        height: 234
+        x: 256
+        y: 768
+        width: 256
+        height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 6f8022056b3a89e40800000000000000
-      internalID: 5663456534842181878
+      spriteID: 5acb4e7199dee98eb38aecbf1031139c
+      internalID: 21300020
       vertices: []
       indices: 
       edges: []
@@ -453,20 +431,20 @@ TextureImporter:
       name: Player_Walk_12
       rect:
         serializedVersion: 2
-        x: 28
-        y: 523
-        width: 200
-        height: 234
+        x: 512
+        y: 768
+        width: 256
+        height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: eb4e8f4c7f0f4b400800000000000000
-      internalID: 339160818911863998
+      spriteID: b4efc0d541bf28e79f9084c44bda22d5
+      internalID: 21300022
       vertices: []
       indices: 
       edges: []
@@ -475,20 +453,20 @@ TextureImporter:
       name: Player_Walk_13
       rect:
         serializedVersion: 2
-        x: 283
-        y: 523
-        width: 202
-        height: 234
+        x: 0
+        y: 512
+        width: 256
+        height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 86289be7d4d413000800000000000000
-      internalID: 13877269092729448
+      spriteID: a9973208355b59fd148d923ad5f85a5e
+      internalID: 21300024
       vertices: []
       indices: 
       edges: []
@@ -497,20 +475,20 @@ TextureImporter:
       name: Player_Walk_14
       rect:
         serializedVersion: 2
-        x: 538
-        y: 523
-        width: 203
-        height: 234
+        x: 256
+        y: 512
+        width: 256
+        height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2961a52c7144bae00800000000000000
-      internalID: 1057013406384133778
+      spriteID: 3e3347e2dc25519091e29fc78654a9d7
+      internalID: 21300026
       vertices: []
       indices: 
       edges: []
@@ -519,20 +497,20 @@ TextureImporter:
       name: Player_Walk_15
       rect:
         serializedVersion: 2
-        x: 27
-        y: 267
-        width: 201
-        height: 234
+        x: 512
+        y: 512
+        width: 256
+        height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a004449827d62d150800000000000000
-      internalID: 5895895200878051338
+      spriteID: 33eb2b68d650711f4c2d3705f772005d
+      internalID: 21300028
       vertices: []
       indices: 
       edges: []
@@ -541,20 +519,20 @@ TextureImporter:
       name: Player_Walk_16
       rect:
         serializedVersion: 2
-        x: 281
-        y: 267
-        width: 206
-        height: 234
+        x: 0
+        y: 256
+        width: 256
+        height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 765af50b5c154a940800000000000000
-      internalID: 5306456170458752359
+      spriteID: 7a43c761a40a73a664958486fe99250c
+      internalID: 21300030
       vertices: []
       indices: 
       edges: []
@@ -563,20 +541,20 @@ TextureImporter:
       name: Player_Walk_17
       rect:
         serializedVersion: 2
-        x: 541
-        y: 267
-        width: 198
-        height: 234
+        x: 256
+        y: 256
+        width: 256
+        height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 7e8842fb1b8ec1de0800000000000000
-      internalID: -1360957137259034393
+      spriteID: 376fd42f636c19355b4d970284cd67e6
+      internalID: 21300032
       vertices: []
       indices: 
       edges: []
@@ -585,20 +563,20 @@ TextureImporter:
       name: Player_Walk_18
       rect:
         serializedVersion: 2
-        x: 30
-        y: 11
-        width: 195
-        height: 234
+        x: 512
+        y: 256
+        width: 256
+        height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: cbd9f6e3cb8d425f0800000000000000
-      internalID: -782262132242670148
+      spriteID: 0b0779df757ddb7a69e0cff82ad441b7
+      internalID: 21300034
       vertices: []
       indices: 
       edges: []
@@ -607,20 +585,20 @@ TextureImporter:
       name: Player_Walk_19
       rect:
         serializedVersion: 2
-        x: 283
-        y: 11
-        width: 202
-        height: 234
+        x: 0
+        y: 0
+        width: 256
+        height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a65e5209489622590800000000000000
-      internalID: -7700476394775124630
+      spriteID: 81a6c582544fab6f51d886b0268510f7
+      internalID: 21300036
       vertices: []
       indices: 
       edges: []
@@ -629,20 +607,42 @@ TextureImporter:
       name: Player_Walk_20
       rect:
         serializedVersion: 2
-        x: 543
-        y: 11
-        width: 194
-        height: 234
+        x: 256
+        y: 0
+        width: 256
+        height: 256
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: bbd386991e54114f0800000000000000
-      internalID: -859829218607350341
+      spriteID: 8a9c5a102808c5381b887365c0361c74
+      internalID: 21300038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Walk_21
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85532e421ed8c10fe8684bed6fefa9cf
+      internalID: 21300040
       vertices: []
       indices: 
       edges: []
@@ -651,7 +651,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 7aeb201602852c66bdc4642df9eb8fa7
     internalID: 0
     vertices: []
     indices: 
@@ -661,27 +661,27 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Player_Walk_0: 6271674672454095231
-      Player_Walk_1: -5472852325172983002
-      Player_Walk_10: -6281047564881630632
-      Player_Walk_11: 5663456534842181878
-      Player_Walk_12: 339160818911863998
-      Player_Walk_13: 13877269092729448
-      Player_Walk_14: 1057013406384133778
-      Player_Walk_15: 5895895200878051338
-      Player_Walk_16: 5306456170458752359
-      Player_Walk_17: -1360957137259034393
-      Player_Walk_18: -782262132242670148
-      Player_Walk_19: -7700476394775124630
-      Player_Walk_2: 6740012380587470751
-      Player_Walk_20: -859829218607350341
-      Player_Walk_3: 2027882306579495052
-      Player_Walk_4: -4198330706962942397
-      Player_Walk_5: -7328556770771104369
-      Player_Walk_6: 1120088206422936072
-      Player_Walk_7: -8072317575308007845
-      Player_Walk_8: 140850891838506841
-      Player_Walk_9: 6097569838585248246
+      Player_Walk_01: 21300000
+      Player_Walk_02: 21300002
+      Player_Walk_03: 21300004
+      Player_Walk_04: 21300006
+      Player_Walk_05: 21300008
+      Player_Walk_06: 21300010
+      Player_Walk_07: 21300012
+      Player_Walk_08: 21300014
+      Player_Walk_09: 21300016
+      Player_Walk_10: 21300018
+      Player_Walk_11: 21300020
+      Player_Walk_12: 21300022
+      Player_Walk_13: 21300024
+      Player_Walk_14: 21300026
+      Player_Walk_15: 21300028
+      Player_Walk_16: 21300030
+      Player_Walk_17: 21300032
+      Player_Walk_18: 21300034
+      Player_Walk_19: 21300036
+      Player_Walk_20: 21300038
+      Player_Walk_21: 21300040
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

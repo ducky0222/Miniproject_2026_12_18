@@ -1,5 +1,4 @@
-using static StageData;
-
+﻿/// <summary>큐브의 점유 상태와 한 칸 이동 규칙을 관리합니다.</summary>
 public sealed class CubeBoard
 {
     #region Constants and Fields
@@ -25,32 +24,41 @@ public sealed class CubeBoard
         PlayerIndex = playerIndex;
     }
 
-    /// <summary>목적지를 모두 검사한 후 플레이어와 상자의 이동을 함께 확정합니다.</summary>
-    /// <param name="direction">출발 면에서의 이동 방향입니다.</param>
-    /// <param name="arrival">플레이어가 진입한 면에서의 진행 방향입니다.</param>
-    /// <param name="boxTarget">상자의 도착 칸이며 밀지 않으면 -1입니다.</param>
-    public bool TryStep(CubeEdge direction, out CubeEdge arrival, out int boxTarget)
+    /// <summary>점유 상태를 유지하며 벽과 연속된 상자를 검사합니다.</summary>
+    /// <param name="direction">출발 면 기준 진행 방향입니다.</param>
+    /// <param name="plan">성공 시 보간에 사용할 이동 정보입니다.</param>
+    public bool TryPlanStep(CubeEdge direction, out CubeMovePlan plan)
     {
-        boxTarget = -1;
-        int next = Advance(PlayerIndex, direction, out arrival);
+        plan = default;
+        var next = Advance(PlayerIndex, direction, out var arrival);
+        var beyond = -1;
         if (_cells[next] == MapObjectType.Pushable)
         {
-            int beyond = Advance(next, arrival, out _);
+            beyond = Advance(next, arrival, out _);
             if (_cells[beyond] != MapObjectType.None) return false;
-            boxTarget = beyond;
-            _cells[beyond] = MapObjectType.Pushable;
         }
         else if (_cells[next] != MapObjectType.None) return false;
 
-        _cells[PlayerIndex] = MapObjectType.None;
-        _cells[next] = MapObjectType.Player;
-        PlayerIndex = next;
+        plan = new CubeMovePlan(PlayerIndex, next, beyond, arrival);
         return true;
+    }
+
+    /// <summary>보간을 마친 플레이어와 상자의 점유 위치를 함께 갱신합니다.</summary>
+    /// <param name="plan">현재 보드에서 승인한 이동입니다.</param>
+    internal void CommitStep(CubeMovePlan plan)
+    {
+        if (plan.Start != PlayerIndex || plan.Start == plan.Target)
+            throw new System.InvalidOperationException("현재 위치와 이동 계획이 일치하지 않습니다.");
+
+        if (plan.BoxTarget >= 0) _cells[plan.BoxTarget] = MapObjectType.Pushable;
+        _cells[PlayerIndex] = MapObjectType.None;
+        PlayerIndex = plan.Target;
+        _cells[PlayerIndex] = MapObjectType.Player;
     }
 
     /// <summary>전체 배열의 칸 번호에서 소속 면을 구합니다.</summary>
     /// <param name="index">전체 배열의 칸 번호입니다.</param>
-    public static FaceType FaceOf(int index) => (FaceType)(index / (FaceSize * FaceSize));
+    public static FaceType FaceOf(int index) => (FaceType)(index / (StageData.FaceSize * StageData.FaceSize));
 
     #endregion
 
@@ -62,8 +70,8 @@ public sealed class CubeBoard
     /// <param name="arrival">도착 면 기준 방향입니다.</param>
     private static int Advance(int index, CubeEdge direction, out CubeEdge arrival)
     {
-        int x = index % FaceSize;
-        int y = index / FaceSize % FaceSize;
+        var x = index % StageData.FaceSize;
+        var y = index / StageData.FaceSize % StageData.FaceSize;
         arrival = direction;
         switch (direction)
         {
@@ -73,12 +81,12 @@ public sealed class CubeBoard
             case CubeEdge.West: x--; break;
         }
 
-        FaceType face = FaceOf(index);
-        if ((uint)x < FaceSize && (uint)y < FaceSize) return GetIndex(face, x, y);
+        var face = FaceOf(index);
+        if ((uint)x < StageData.FaceSize && (uint)y < StageData.FaceSize) return StageData.GetIndex(face, x, y);
 
-        var target = CubeTopology.Cross(face, direction, (uint)x < FaceSize ? x : y);
+        var target = CubeTopology.Cross(face, direction, (uint)x < StageData.FaceSize ? x : y);
         arrival = target.Direction;
-        return GetIndex(target.Face, target.X, target.Y);
+        return StageData.GetIndex(target.Face, target.X, target.Y);
     }
 
     #endregion

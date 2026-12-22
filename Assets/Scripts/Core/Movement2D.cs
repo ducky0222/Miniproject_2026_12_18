@@ -1,8 +1,6 @@
 ﻿using UnityEngine;
 
-/// <summary>
-/// 실제로 이동하는 게임 오브젝트가 이 클래스를 컴포넌트를 가지고 있어야 한다.
-/// </summary>
+/// <summary>연속 이동과 한 칸 이동의 시간을 관리하고 큐브 전환을 진행합니다.</summary>
 public sealed class Movement2D : MonoBehaviour
 {
     #region Constants and Fields
@@ -17,7 +15,7 @@ public sealed class Movement2D : MonoBehaviour
     [SerializeField, Tooltip("X는 진행 시간, Y는 이동 거리의 비율입니다. (0, 0)에서 (1, 1)까지 설정하세요.")]
     private AnimationCurve _easingCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
-    [SerializeField] private PlayableCubemap _map;
+    [SerializeField] private PlayableCubeMap _map;
 
     private PlayerMoveInput _playerInput;
     private PlayerPush2D _playerPush;
@@ -50,13 +48,11 @@ public sealed class Movement2D : MonoBehaviour
     {
         if (input == Vector2.zero || _speed <= 0f) return false;
 
+        _stepElapsed = 0f;
+        if (_map) return _map.TryBeginStep(input, _speed, out _stepDuration);
+
         Vector2 offset;
-        if (_map)
-        {
-            if (!_map.TryBeginStep(out offset, out _movingBox)) return false;
-            if (_movingBox) _movingBox.BeginPush(offset);
-        }
-        else if (_playerPush)
+        if (_playerPush)
         {
             if (!_playerPush.TryPlanStep(input, out offset, out _movingBox)) return false;
             if (_movingBox) _movingBox.BeginPush(offset);
@@ -70,7 +66,6 @@ public sealed class Movement2D : MonoBehaviour
         _stepStart = transform.position;
         _stepTarget = _stepStart + (Vector3)offset;
         _stepDuration = Mathf.Max(0.001f, offset.magnitude / _speed);
-        _stepElapsed = 0f;
         return true;
     }
 
@@ -79,7 +74,6 @@ public sealed class Movement2D : MonoBehaviour
     /// <param name="deltaTime">경과 시간(초)입니다.</param>
     private void UpdateStep(Vector2 input, float deltaTime)
     {
-        if (_map) _map.ReadDirection(input);
         while (deltaTime > 0f)
         {
             if (_delayRemaining > 0f)
@@ -96,16 +90,24 @@ public sealed class Movement2D : MonoBehaviour
             if (deltaTime < remaining)
             {
                 _stepElapsed += deltaTime;
+                if (_map)
+                {
+                    _map.AnimateStep(_stepElapsed, _easingCurve);
+                    return;
+                }
                 var progress = _easingCurve.Evaluate(_stepElapsed / _stepDuration);
                 transform.position = Vector3.Lerp(_stepStart, _stepTarget, progress);
                 if (_movingBox) _movingBox.SetProgress(progress);
                 return;
             }
 
-            transform.position = _stepTarget;
-            if (_movingBox) _movingBox.SetProgress(1f);
-            _movingBox = null;
             if (_map) _map.FinishStep();
+            else
+            {
+                transform.position = _stepTarget;
+                if (_movingBox) _movingBox.SetProgress(1f);
+                _movingBox = null;
+            }
             if (_playerPush) Physics2D.SyncTransforms();
             deltaTime -= remaining;
             _stepDuration = 0f;

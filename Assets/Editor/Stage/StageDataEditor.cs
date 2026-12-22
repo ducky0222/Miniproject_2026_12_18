@@ -1,6 +1,7 @@
 ﻿using UnityEditor;
 using UnityEngine;
 
+/// <summary>전개도와 개별 면에서 스테이지 초기 배치를 편집하고 검사합니다.</summary>
 [CustomEditor(typeof(StageData))]
 public sealed class StageDataEditor : Editor
 {
@@ -52,10 +53,7 @@ public sealed class StageDataEditor : Editor
             EditorGUILayout.LabelField("왼쪽 드래그 배치 · 오른쪽 삭제 · Shift + 클릭 선택", EditorStyles.wordWrappedMiniLabel);
             DrawSummary();
         }
-        else
-        {
-            EditorGUILayout.HelpBox("스테이지에 150칸이 필요합니다. 원본 데이터를 확인하세요.", MessageType.Error);
-        }
+        else EditorGUILayout.HelpBox("스테이지에 150칸이 필요합니다. 원본 데이터를 확인하세요.", MessageType.Error);
 
         serializedObject.ApplyModifiedProperties();
     }
@@ -92,6 +90,7 @@ public sealed class StageDataEditor : Editor
             GUI.Label(new Rect(left, top, side, title), face.ToString(), EditorStyles.centeredGreyMiniLabel);
 
             for (var y = 0; y < _SIZE; y++)
+            {
                 for (var x = 0; x < _SIZE; x++)
                 {
                     Rect rect = new(left + x * step, top + title + (_SIZE - 1 - y) * step, step, step);
@@ -119,6 +118,7 @@ public sealed class StageDataEditor : Editor
                     _symbolStyle.fontSize = Mathf.Clamp((int)(step * 0.7f), 7, 16);
                     GUI.Label(rect, _Symbols[value], _symbolStyle);
                 }
+            }
         }
 
         if (Event.current.rawType == EventType.MouseUp && _undoGroup >= 0)

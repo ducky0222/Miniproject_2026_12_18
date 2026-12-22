@@ -8,13 +8,15 @@ public sealed class PlayableCubeMap : MonoBehaviour
 
     [SerializeField] private StageData _stage;
     [SerializeField] private Movement2D _player;
-    [SerializeField] private Pushable2D _boxTemplate;
-    [SerializeField] private Transform _wallTemplate;
+    [SerializeField] private MapObjectPool _objectPool;
     [SerializeField] private Sprite _tileSprite;
     [SerializeField] private Material _tileMaterial;
 
     private readonly Transform[] _faces = new Transform[6];
-    private readonly Pushable2D[] _boxes = new Pushable2D[StageData.CellCount];
+    private readonly MapObject[] _objects = new MapObject[StageData.CellCount];
+    private readonly SpriteRenderer[] _tiles = new SpriteRenderer[StageData.CellCount];
+    private readonly MapObjectType[] _cells = new MapObjectType[StageData.CellCount];
+    private Vector3 _itemStart;
     private CubeBoard _board;
     private CubeTransition _transition;
     private CubeOrientation _orientation;
@@ -39,8 +41,7 @@ public sealed class PlayableCubeMap : MonoBehaviour
     /// <summary>스테이지 초기 배치를 복사하고 시작 면만 활성화합니다.</summary>
     private void Awake()
     {
-        if (_stage == null || _player == null || _boxTemplate == null
-            || _wallTemplate == null || _tileSprite == null || _tileMaterial == null)
+        if (!_player || !_objectPool || !_objectPool.Catalog || !_tileSprite || !_tileMaterial)
         {
             Debug.LogError("PlayableCubeMap의 Scene 참조를 확인하세요.", this);
             return;
@@ -48,25 +49,6 @@ public sealed class PlayableCubeMap : MonoBehaviour
 
         _transition = GetComponent<CubeTransition>();
         _player.GetComponent<SpriteRenderer>().sortingOrder = 2;
-        var cells = new MapObjectType[StageData.CellCount];
-        var playerCount = 0;
-        var start = 0;
-        for (var i = 0; i < StageData.CellCount; i++)
-        {
-            cells[i] = _stage.GetOccupant(CubeBoard.FaceOf(i), i % StageData.FaceSize, 
-                i / StageData.FaceSize % StageData.FaceSize);
-            if (cells[i] != MapObjectType.Player) continue;
-            playerCount++;
-            start = i;
-        }
-
-        if (playerCount != 1)
-        {
-            Debug.LogError("스테이지에 플레이어 한 명을 배치하세요.", _stage);
-            return;
-        }
-
-        _board = new CubeBoard(cells, start);
         for (var i = 0; i < _faces.Length; i++)
         {
             var root = new GameObject(((FaceType)i).ToString());
@@ -75,15 +57,108 @@ public sealed class PlayableCubeMap : MonoBehaviour
             _faces[i] = root.transform;
         }
 
-        for (var i = 0; i < StageData.CellCount; i++) CreateCell(i, cells[i]);
-        CurrentFace = CubeBoard.FaceOf(start);
-        _faces[(int)CurrentFace].gameObject.SetActive(true);
-        _player.transform.position = transform.TransformPoint(LocalPosition(start));
+        for (int i = 0; i < _tiles.Length; i++) CreateFloor(i);
+        LoadStage(_stage);
     }
 
     #endregion
 
     #region Public Methods
+
+    /// <summary>현재 스테이지의 원본 배치를 복원합니다.</summary>
+    [ContextMenu("스테이지 다시 배치")]
+    public void RestartStage() => LoadStage(_stage);
+
+    /// <summary>전체 배치를 검증한 뒤 기존 면과 바닥을 유지하며 스테이지를 교체합니다.</summary>
+    /// <param name="stage">표시할 스테이지의 원본 데이터입니다.</param>
+    public bool LoadStage(StageData stage)
+    {
+        if (!Application.isPlaying || !_transition) return false;
+        if (!stage || !stage.HasValidSize)
+        {
+            Debug.LogError("150칸으로 구성된 StageData가 필요합니다.", this);
+            return false;
+        }
+        var catalog = _objectPool.Catalog;
+        if (!catalog.Validate(out var error))
+        {
+            Debug.LogError(error, catalog);
+            return false;
+        }
+
+        int start = -1;
+        for (int i = 0; i < StageData.CellCount; i++)
+        {
+            var cell = stage.GetCell(i);
+            if (cell.Occupant == MapObjectType.None) continue;
+            if (!catalog.Find(cell.Occupant, cell.Subtype))
+            {
+                Debug.LogError($"{i}번 칸의 정의를 찾을 수 없습니다.", stage);
+                return false;
+            }
+            if (cell.Occupant != MapObjectType.Player) continue;
+            if (start >= 0)
+            {
+                Debug.LogError("플레이어가 여러 명입니다.", stage);
+                return false;
+            }
+            start = i;
+        }
+
+        if (start < 0)
+        {
+            Debug.LogError("플레이어를 한 명 배치하세요.", stage);
+            return false;
+        }
+
+        _player.CancelMapStep();
+        _transition.ResetStage();
+        _orientation = default;
+        _plan = default;
+        _entered = false;
+        foreach (var face in _faces)
+        {
+            face.gameObject.SetActive(false);
+            face.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            face.localScale = Vector3.one;
+        }
+
+        for (int i = 0; i < _objects.Length; i++)
+        {
+            if (!_objects[i]) continue;
+            var cell = stage.GetCell(i);
+            var previous = _objects[i].Definition;
+            if (previous.IsPooled && previous == catalog.Find(cell.Occupant, cell.Subtype))
+            {
+                _objects[i].ResetAppearance();
+                var item = _objects[i].transform;
+                item.SetLocalPositionAndRotation(LocalPosition(i), previous.Prefab.transform.localRotation);
+                item.localScale = previous.Prefab.transform.localScale;
+                continue;
+            }
+            _objectPool.Release(_objects[i]);
+            _objects[i] = null;
+        }
+
+        _stage = stage;
+        for (int i = 0; i < _cells.Length; i++)
+        {
+            var cell = stage.GetCell(i);
+            _cells[i] = cell.Occupant;
+            if (!_objects[i] && cell.Occupant != MapObjectType.None && cell.Occupant != MapObjectType.Player)
+            {
+                var definition = catalog.Find(cell.Occupant, cell.Subtype);
+                _objects[i] = _objectPool.Get(definition, _faces[(int)CubeBoard.FaceOf(i)], LocalPosition(i));
+            }
+            _transition.Register(i, _tiles[i], _objects[i] ? _objects[i].Renderer : null);
+        }
+        if (_board == null) _board = new CubeBoard(_cells, start);
+        else _board.ResetPlayer(start);
+        CurrentFace = CubeBoard.FaceOf(start);
+        _faces[(int)CurrentFace].gameObject.SetActive(true);
+        _player.transform.position = transform.TransformPoint(LocalPosition(start));
+        return true;
+    }
 
     /// <summary>화면 입력을 논리 방향으로 변환하고 한 칸 이동의 전체 시간을 계산합니다.</summary>
     /// <param name="input">화면 기준 이동 입력입니다.</param>
@@ -113,23 +188,23 @@ public sealed class PlayableCubeMap : MonoBehaviour
         if (_plan.ChangesFace)
         {
             _nextOrientation = CubeOrientation.Align(screen, _plan.Arrival);
-            _transition.Prepare(_plan, _faces, _nextOrientation, _offset, 
+            _transition.Prepare(_plan, _faces, _nextOrientation, _offset,
                 transform.InverseTransformPoint(_start));
         }
-        else if (_plan.BoxTarget >= 0) _boxes[_plan.Target].BeginPush(_offset);
+        else if (_plan.BoxTarget >= 0) _itemStart = _objects[_plan.Target].transform.position;
         return true;
     }
 
     /// <summary>일반 이동 또는 모서리 접근, 회전, 도착 이동을 시간 순서대로 표시합니다.</summary>
     /// <param name="elapsed">이번 이동의 누적 시간입니다.</param>
-    /// <param name="curve">걷기와 상자 밀기에 사용할 보간 곡선입니다.</param>
+    /// <param name="curve">걷기와 아이템 밀기에 사용할 보간 곡선입니다.</param>
     public void AnimateStep(float elapsed, AnimationCurve curve)
     {
         if (!_plan.ChangesFace)
         {
             var progress = Mathf.Clamp01(curve.Evaluate(elapsed / (2f * _halfStep)));
             _player.transform.position = _start + _offset * progress;
-            if (_plan.BoxTarget >= 0) _boxes[_plan.Target].SetProgress(progress);
+            if (_plan.BoxTarget >= 0) _objects[_plan.Target].transform.position = _itemStart + _offset * progress;
             return;
         }
 
@@ -149,7 +224,7 @@ public sealed class PlayableCubeMap : MonoBehaviour
         EnterFace();
         var entry = Mathf.Clamp01(curve.Evaluate(afterRotation / _halfStep));
         _player.transform.position = TargetPosition() - _offset * (0.5f * (1f - entry));
-        if (_plan.BoxTarget >= 0) _boxes[_plan.Target].SetProgress(entry);
+        if (_plan.BoxTarget >= 0) _objects[_plan.Target].transform.position = _itemStart + _offset * entry;
     }
 
     /// <summary>프레임이 건너뛴 경우에도 최종 자세를 맞춘 후 이동을 한 번 확정합니다.</summary>
@@ -158,11 +233,11 @@ public sealed class PlayableCubeMap : MonoBehaviour
         if (_plan.ChangesFace) EnterFace();
         if (_plan.BoxTarget >= 0)
         {
-            var box = _boxes[_plan.Target];
-            _boxes[_plan.Target] = null;
-            _boxes[_plan.BoxTarget] = box;
-            Place(box.transform, _plan.BoxTarget);
-            _transition.MoveBox(_plan.Target, _plan.BoxTarget);
+            var item = _objects[_plan.Target];
+            _objects[_plan.Target] = null;
+            _objects[_plan.BoxTarget] = item;
+            Place(item.transform, _plan.BoxTarget);
+            _transition.MoveObject(_plan.Target, _plan.BoxTarget);
         }
         _player.transform.position = TargetPosition();
         _board.CommitStep(_plan);
@@ -172,7 +247,7 @@ public sealed class PlayableCubeMap : MonoBehaviour
 
     #region Private Methods
 
-    /// <summary>회전이 끝난 면을 고정하고 그 면의 상자가 움직일 준비를 합니다.</summary>
+    /// <summary>회전이 끝난 면을 고정하고 그 면의 아이템가 움직일 준비를 합니다.</summary>
     private void EnterFace()
     {
         if (_entered) return;
@@ -180,16 +255,15 @@ public sealed class PlayableCubeMap : MonoBehaviour
         _transition.Complete();
         CurrentFace = CubeBoard.FaceOf(_plan.Target);
         _orientation = _nextOrientation;
-        if (_plan.BoxTarget >= 0) _boxes[_plan.Target].BeginPush(_offset);
+        if (_plan.BoxTarget >= 0) _itemStart = _objects[_plan.Target].transform.position;
     }
 
     /// <summary>현재 표시 회전을 반영한 플레이어의 도착 지점을 구합니다.</summary>
     private Vector3 TargetPosition() => _faces[(int)CurrentFace].TransformPoint(LocalPosition(_plan.Target));
 
-    /// <summary>바닥과 해당 칸의 벽 또는 상자를 생성합니다.</summary>
+    /// <summary>스테이지 교체 시 재사용할 바닥을 한 번 생성합니다.</summary>
     /// <param name="index">전체 배열의 칸 번호입니다.</param>
-    /// <param name="occupant">초기 점유 종류입니다.</param>
-    private void CreateCell(int index, MapObjectType occupant)
+    private void CreateFloor(int index)
     {
         var tile = new GameObject("Floor").AddComponent<SpriteRenderer>();
         tile.sprite = _tileSprite;
@@ -200,26 +274,7 @@ public sealed class PlayableCubeMap : MonoBehaviour
         tile.transform.localScale = new Vector3(0.96f, 0.96f, 1f);
         Place(tile.transform, index);
 
-        SpriteRenderer item = null;
-        switch (occupant)
-        {
-            case MapObjectType.Wall:
-            {
-                var wall = Instantiate(_wallTemplate);
-                wall.name = "Wall";
-                wall.localScale = new Vector3(0.96f, 0.96f, 1f);
-                Place(wall, index);
-                item = wall.GetComponent<SpriteRenderer>();
-                break;
-            }
-            case MapObjectType.Pushable:
-                _boxes[index] = Instantiate(_boxTemplate);
-                _boxes[index].name = "Box";
-                Place(_boxes[index].transform, index);
-                item = _boxes[index].GetComponent<SpriteRenderer>();
-                break;
-        }
-        _transition.Register(index, tile, item);
+        _tiles[index] = tile;
     }
 
     /// <summary>지정한 칸의 면 아래에 오브젝트를 배치합니다.</summary>

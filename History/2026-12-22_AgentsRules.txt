@@ -1,0 +1,12 @@
+사용자 요청
+다른 게임 개발자들의 규칙과 비교해 Unity 프로젝트의 AGENTS.md에서 부족한 부분을 보완한다.
+
+작업 내용
+Unity 6000.3.26f1과 manifest.json의 패키지 구성을 확인했다.
+공개 Unity Style Guide와 Unity 직렬화 문서를 참고하고 MapEnums와 StageDataEditor를 살펴봤다.
+기존 데이터와 팀 작업을 보호하기 위해 enum 값 유지, 필드 이름 변경, Undo와 Prefab 참조 관리,
+Git 변경 검토 규칙을 추가했다. 입력 처리, Pool 재사용, 성능 측정과 테스트 기준도 보완했다.
+Shader 관련 문장의 오타를 수정했다.
+
+검증 범위
+문서 변경 범위와 공백 오류를 점검한다. 문서만 변경해 Unity 컴파일과 실행 테스트는 생략했다.

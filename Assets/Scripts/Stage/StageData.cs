@@ -20,10 +20,15 @@ public sealed class StageData : ScriptableObject
 
     public string StageName => _stageName;
     public string Description => _description;
+    public bool HasValidSize => _cells != null && _cells.Length == CellCount;
 
     #endregion
 
     #region Public Methods
+
+    /// <summary>스테이지 원본에서 종류와 세부 분류를 함께 읽습니다.</summary>
+    /// <param name="index">전체 면 배열의 칸 번호입니다.</param>
+    public CellData GetCell(int index) => _cells[index];
 
     /// <summary>지정한 면의 초기 배치를 조회합니다.</summary>
     /// <param name="face">조회할 면입니다.</param>

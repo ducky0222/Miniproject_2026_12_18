@@ -1,0 +1,4 @@
+요청: MapObjectPool과 MapObjectDefinition, MapObjectCatalog를 구현하고 Test_JW에 배치 전용 예시 Prefab을 종류별로 생성한다.
+구현: 기존 ComponentPool을 사용하여 벽 4종, 함정 4종, 아이템 5종을 Prefab별로 재사용한다. NPC, Player, Goal은 개별 생성한다. MapObject가 배치 정의와 렌더러 상태를 관리한다. 16개 정의를 카탈로그에 등록하고 관리용 Prefab에 연결했다. 신규 지침에 따라 AGENTS.md 첫머리에 상태 헤더를 추가했다.
+검증: Unity 6000.3.26f1 임시 프로젝트에서 Edit Mode 2건과 Play Mode 2건 통과. 16종의 색상과 1칸 크기, 참조 누락, 중복 정의 검사, 개별 생성과 재사용, 비활성 면 유지, 150개 동시 대여, 정리 동작 확인. 별도 C# 컴파일 성공.
+기존 Scene, StageData, Inspector, 기존 Prefab 및 공통 Pool은 변경하지 않았다. 상호작용과 큐브맵 자동 배치는 제외했다.

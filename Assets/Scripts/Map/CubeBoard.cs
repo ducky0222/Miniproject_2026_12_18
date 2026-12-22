@@ -24,6 +24,10 @@ public sealed class CubeBoard
         PlayerIndex = playerIndex;
     }
 
+    /// <summary>공유 점유 배열을 다시 채운 뒤 플레이어의 논리 위치를 맞춥니다.</summary>
+    /// <param name="start">새 배치의 시작 칸입니다.</param>
+    internal void ResetPlayer(int start) => PlayerIndex = start;
+
     /// <summary>점유 상태를 유지하며 벽과 연속된 상자를 검사합니다.</summary>
     /// <param name="direction">출발 면 기준 진행 방향입니다.</param>
     /// <param name="plan">성공 시 보간에 사용할 이동 정보입니다.</param>
@@ -32,7 +36,7 @@ public sealed class CubeBoard
         plan = default;
         var next = Advance(PlayerIndex, direction, out var arrival);
         var beyond = -1;
-        if (_cells[next] == MapObjectType.Pushable)
+        if (_cells[next] == MapObjectType.Item)
         {
             beyond = Advance(next, arrival, out _);
             if (_cells[beyond] != MapObjectType.None) return false;
@@ -50,7 +54,7 @@ public sealed class CubeBoard
         if (plan.Start != PlayerIndex || plan.Start == plan.Target)
             throw new System.InvalidOperationException("현재 위치와 이동 계획이 일치하지 않습니다.");
 
-        if (plan.BoxTarget >= 0) _cells[plan.BoxTarget] = MapObjectType.Pushable;
+        if (plan.BoxTarget >= 0) _cells[plan.BoxTarget] = MapObjectType.Item;
         _cells[PlayerIndex] = MapObjectType.None;
         PlayerIndex = plan.Target;
         _cells[PlayerIndex] = MapObjectType.Player;

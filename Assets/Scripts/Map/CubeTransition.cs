@@ -36,20 +36,33 @@ public sealed class CubeTransition : MonoBehaviour
 
     #region Public Methods
 
+    /// <summary>재배치 전에 회전 중인 면과 바닥 색상을 복원하고 이전 참조를 비웁니다.</summary>
+    public void ResetStage()
+    {
+        _incoming = null;
+        _outgoing = null;
+        for (int i = 0; i < _tiles.Length; i++)
+        {
+            var (tile, color) = _tiles[i];
+            if (tile) tile.color = color;
+            _objects[i] = default;
+        }
+    }
+
     /// <summary>스테이지 생성 시 각 칸의 렌더러와 원본 색상을 저장합니다.</summary>
     /// <param name="index">전체 칸 번호입니다.</param>
     /// <param name="tile">바닥 렌더러입니다.</param>
-    /// <param name="item">벽이나 상자의 렌더러입니다. 빈칸이면 null입니다.</param>
+    /// <param name="item">배치한 오브젝트의 렌더러입니다. 빈칸이면 null입니다.</param>
     public void Register(int index, SpriteRenderer tile, SpriteRenderer item)
     {
         _tiles[index] = (tile, tile.color);
-        if (item) _objects[index] = (item, item.color);
+        _objects[index] = item ? (item, item.color) : default;
     }
 
-    /// <summary>상자의 렌더러 정보를 새 칸으로 옮기고 정면 방향을 맞춥니다.</summary>
-    /// <param name="source">상자의 출발 칸입니다.</param>
-    /// <param name="target">상자의 도착 칸입니다.</param>
-    public void MoveBox(int source, int target)
+    /// <summary>배치한 오브젝트의 렌더러를 새 칸으로 옮기고 정면 방향을 맞춥니다.</summary>
+    /// <param name="source">출발 칸입니다.</param>
+    /// <param name="target">도착 칸입니다.</param>
+    public void MoveObject(int source, int target)
     {
         _objects[target] = _objects[source];
         _objects[source] = default;

@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 
+/// <summary>큐브맵을 사용하지 않는 Scene에서 Collider로 이동과 상자 밀기를 판정합니다.</summary>
 [RequireComponent(typeof(BoxCollider2D), typeof(PlayerMoveInput), typeof(Movement2D))]
 public sealed class PlayerPush2D : MonoBehaviour
 {
@@ -12,6 +13,10 @@ public sealed class PlayerPush2D : MonoBehaviour
 
     #region Public Methods
 
+    /// <summary>인접 칸과 상자 너머의 충돌 여부를 검사합니다.</summary>
+    /// <param name="input">이동 입력입니다.</param>
+    /// <param name="offset">화면 기준 한 칸 변위입니다.</param>
+    /// <param name="box">함께 밀 상자입니다. 빈칸이면 null입니다.</param>
     public bool TryPlanStep(Vector2 input, out Vector2 offset, out Pushable2D box)
     {
         offset = Mathf.Abs(input.x) >= Mathf.Abs(input.y)
@@ -35,12 +40,9 @@ public sealed class PlayerPush2D : MonoBehaviour
 
     #region Private Methods
 
-    /// <summary>
-    /// 인접한 칸의 경계가 검사 영역에 포함되지 않
-    /// </summary>
-    /// <param name="center"></param>
-    /// <returns></returns>
-    private int CountObstacles(Vector2 center) 
+    /// <summary>이웃 칸의 경계를 제외하고 장애물 수를 최대 두 개까지 셉니다.</summary>
+    /// <param name="center">검사할 칸의 월드 중심 좌표입니다.</param>
+    private int CountObstacles(Vector2 center)
         => Physics2D.OverlapBox(center, Vector2.one * 0.9f, 0f, _filter, _hits);
 
     #endregion

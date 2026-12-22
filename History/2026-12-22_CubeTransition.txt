@@ -1,0 +1,4 @@
+요청: 화면 진행 방향을 유지하는 3D 큐브 전환과 Utilities 제외 클래스 및 함수 XML 문서 보완.
+구현: CubeOrientation, CubeMovePlan, CubeTransition 추가. CubeTopology 경계 4쌍 수정. CubeBoard는 계획과 확정을 분리. Movement2D와 PlayableCubeMap은 모서리 접근, 90도 회전, 진입 순서로 진행. TestScene_JW의 기존 맵에 컴포넌트 추가. 두 면을 공통 중심 기준으로 회전하고 벽과 상자는 화면 정면 유지. Stage 데이터 및 미니맵 변경 없음.
+문서: Core, Map, Stage, StageDataEditor에서 Utilities 제외 타입 및 함수 64개 summary 확인.
+검증: Unity Roslyn 컴파일, Mono 방향과 좌표 480조합 및 밀기 차단 통과. Unity 6000.3.26f1 임시 복사본에서 batchmode -nographics Play Mode로 실제 Stage_001을 로드하고 이동 메서드 직접 호출. Front에서 Right 상자 밀기 및 복귀, Top에서 Right로 경계 벽 차단과 빈 칸 통과, 회전 후 상하 이동과 복귀 확인. UnityEditor.Search.SearchDatabase 초기화 예외가 있으나 검사 완료 및 종료 코드 0. 실제 화면과 키보드 조작은 미검증.

@@ -2,16 +2,18 @@
 using static FaceType;
 using static CubeEdge;
 
+/// <summary>위쪽부터 시계 방향으로 나열한 면의 네 변입니다.</summary>
 public enum CubeEdge
 {
     North, East, South, West
 }
 
+/// <summary>정육면체의 모서리 연결과 경계 좌표 변환을 정의합니다.</summary>
 public static class CubeTopology
 {
     #region Constants and Fields
 
-    private static readonly (FaceType Face, CubeEdge Entry, bool Reverse)[,] _Connections =
+    private static readonly (FaceType Face, CubeEdge Entry, bool Reverse)[,] _connections =
         new (FaceType, CubeEdge, bool)[6, 4];
 
     #endregion
@@ -27,11 +29,11 @@ public static class CubeTopology
         Connect(Front, West, Left, East);
         Connect(Right, East, Back, West);
         Connect(Back, East, Left, West);
-        Connect(Top, West, Left, North);
-        Connect(Top, East, Right, North, true);
+        Connect(Top, West, Left, North, true);
+        Connect(Top, East, Right, North);
         Connect(Top, North, Back, North, true);
-        Connect(Bottom, West, Left, South, true);
-        Connect(Bottom, East, Right, South);
+        Connect(Bottom, West, Left, South);
+        Connect(Bottom, East, Right, South, true);
         Connect(Bottom, South, Back, South, true);
     }
 
@@ -49,7 +51,7 @@ public static class CubeTopology
         const int last = StageData.FaceSize - 1;
         if ((uint)offset > last) throw new ArgumentOutOfRangeException(nameof(offset));
 
-        var (destination, entry, reverse) = _Connections[(int)face, (int)edge];
+        var (destination, entry, reverse) = _connections[(int)face, (int)edge];
         var index = reverse ? last - offset : offset;
         return entry switch
         {
@@ -74,8 +76,8 @@ public static class CubeTopology
     private static void Connect(FaceType first, CubeEdge a, FaceType second, CubeEdge b,
         bool reverse = false)
     {
-        _Connections[(int)first, (int)a] = (second, b, reverse);
-        _Connections[(int)second, (int)b] = (first, a, reverse);
+        _connections[(int)first, (int)a] = (second, b, reverse);
+        _connections[(int)second, (int)b] = (first, a, reverse);
     }
 
     #endregion

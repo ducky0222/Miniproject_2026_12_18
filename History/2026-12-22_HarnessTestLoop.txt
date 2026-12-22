@@ -1,0 +1,3 @@
+요청 — harness-test-loop를 Unity 프로젝트에 맞추고 세 Skill의 경로와 루트 지침을 변경한다.
+구현 — .agents/skills로 이동하고 테스트 유형, Assembly 참조, Editor 잠금, 인코딩 유지 및 실패 처리 절차를 정리했다. 상태 헤더와 기록 규칙을 통일했다.
+검증 — 문서 참조, Skill 헤더, PowerShell 예제 구문, 보존본 해시를 확인했다. 문서 작업으로 Unity 테스트는 실행하지 않았다.

@@ -9,13 +9,21 @@ public sealed class StageDataEditor : Editor
 
     private const int _SIZE = StageData.FaceSize;
     private static readonly string[] _Modes = { "전개도", "한 면 확대" };
-    private static readonly string[] _Brushes = { "지우개", "P 플레이어", "W 벽", "B 상자" };
-    private static readonly string[] _Symbols = { "", "P", "W", "B" };
-    private static readonly Color[] _Colors =
+    private const string CatalogGuid = "d134a8a6450ed35914a88d2ac4d83e6a";
+    private static readonly string[] _groups = { "기본", "장애물", "함정", "아이템" };
+    private static readonly string[][] _symbols =
     {
-        new(0.31f, 0.36f, 0.4f), new(0.08f, 0.45f, 0.82f),
-        new(0.11f, 0.13f, 0.16f), new(0.78f, 0.38f, 0.08f)
+        new[] { "" }, new[] { "P" }, new[] { "■" },
+        new[] { "불", "물", "흙", "풀", "풍" },
+        new[] { "N" }, new[] { "G" },
+        new[] { "구", "웅", "화", "침" }, new[] { "빙", "목", "암" }
     };
+    private readonly int[] _counts = new int[_symbols.Length];
+    private readonly System.Collections.Generic.Dictionary<MapObject, SpriteRenderer> _previews = new();
+    private MapObjectCatalog _catalog;
+    private MapObjectDefinition _brush;
+    private int _group;
+    private bool _initialized;
 
     private static readonly Vector2Int[] _Layout =
     {
@@ -23,7 +31,6 @@ public sealed class StageDataEditor : Editor
     };
 
     private SerializedProperty _cells;
-    private MapObjectType _brush = MapObjectType.Wall;
     private FaceType _face;
     private int _mode;
     private int _undoGroup = -1;
@@ -45,7 +52,27 @@ public sealed class StageDataEditor : Editor
         if (_cells.arraySize == StageData.CellCount)
         {
             EditorGUILayout.Space();
-            _brush = (MapObjectType)GUILayout.Toolbar((int)_brush, _Brushes);
+            if (!_initialized)
+            {
+                _catalog = AssetDatabase.LoadAssetAtPath<MapObjectCatalog>(AssetDatabase.GUIDToAssetPath(CatalogGuid));
+                if (_catalog) _brush = _catalog.Find(MapObjectType.Player);
+                _initialized = true;
+            }
+            _catalog = (MapObjectCatalog)EditorGUILayout.ObjectField("배치 카탈로그", _catalog,
+                typeof(MapObjectCatalog), false);
+            if (!_catalog)
+            {
+                EditorGUILayout.HelpBox("배치용 MapObjectCatalog를 선택하세요.", MessageType.Warning);
+                serializedObject.ApplyModifiedProperties();
+                return;
+            }
+            if (!_catalog.Validate(out var error))
+            {
+                EditorGUILayout.HelpBox(error, MessageType.Error);
+                serializedObject.ApplyModifiedProperties();
+                return;
+            }
+            DrawPalette();
             _mode = GUILayout.Toolbar(_mode, _Modes);
             if (_mode == 1) _face = (FaceType)EditorGUILayout.EnumPopup("편집할 면", _face);
 
@@ -56,11 +83,66 @@ public sealed class StageDataEditor : Editor
         else EditorGUILayout.HelpBox("스테이지에 150칸이 필요합니다. 원본 데이터를 확인하세요.", MessageType.Error);
 
         serializedObject.ApplyModifiedProperties();
+        if (Application.isPlaying && GUILayout.Button("플레이 중인 맵에 다시 배치"))
+        {
+            var map = Object.FindFirstObjectByType<PlayableCubeMap>();
+            if (map) map.LoadStage((StageData)target);
+            else Debug.LogWarning("실행 중인 Scene에 PlayableCubeMap이 없습니다.");
+        }
     }
 
     #endregion
 
     #region Private Methods
+
+    /// <summary>분류 탭과 Prefab 색상을 사용해 현재 카탈로그의 브러시를 표시합니다.</summary>
+    private void DrawPalette()
+    {
+        _group = GUILayout.Toolbar(_group, _groups);
+        if (_brush && _catalog.Find(_brush.ObjectType, _brush.Subtype) != _brush) _brush = null;
+        int columns = Mathf.Clamp((int)((EditorGUIUtility.currentViewWidth - 46f) / 82f), 1, 5);
+        int count = 0;
+        foreach (var definition in _catalog.Definitions)
+        {
+            if (GroupOf(definition.ObjectType) != _group) continue;
+            if (count % columns == 0) EditorGUILayout.BeginHorizontal();
+            Rect button = GUILayoutUtility.GetRect(60f, 26f, GUILayout.ExpandWidth(true));
+            if (GUI.Toggle(button, _brush == definition, "   " + definition.DisplayName, "Button"))
+                _brush = definition;
+            EditorGUI.DrawRect(new Rect(button.x + 5, button.y + 6, 9, 14), PreviewColor(definition));
+            if (++count % columns == 0) EditorGUILayout.EndHorizontal();
+        }
+        if (count % columns != 0) EditorGUILayout.EndHorizontal();
+
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button("지우개", GUILayout.Width(70))) _brush = null;
+        EditorGUILayout.LabelField(_brush ? $"선택한 브러시  ·  {_brush.DisplayName}" : "지우개 선택됨");
+        EditorGUILayout.EndHorizontal();
+        EditorGUILayout.Space();
+    }
+
+    /// <summary>브러시를 표시할 탭 번호를 반환합니다.</summary>
+    /// <param name="type">배치할 오브젝트의 분류입니다.</param>
+    private static int GroupOf(MapObjectType type) => type switch
+    {
+        MapObjectType.InteractableWall or MapObjectType.StaticWall => 1,
+        MapObjectType.Dig => 2,
+        MapObjectType.Item => 3,
+        _ => 0
+    };
+
+    /// <summary>Prefab의 실제 표시 색상을 읽습니다.</summary>
+    /// <param name="definition">선택한 카탈로그 정의입니다.</param>
+    private Color PreviewColor(MapObjectDefinition definition)
+    {
+        var prefab = definition.Prefab;
+        if (!_previews.TryGetValue(prefab, out var renderer) || !renderer)
+        {
+            renderer = prefab.GetComponent<SpriteRenderer>();
+            _previews[prefab] = renderer;
+        }
+        return renderer ? renderer.color : Color.magenta;
+    }
 
     /// <summary>Inspector 폭에 맞춰 여섯 면 또는 선택한 면의 격자를 그립니다.</summary>
     private void DrawBoard()
@@ -98,7 +180,8 @@ public sealed class StageDataEditor : Editor
                     var hover = rect.Contains(Event.current.mousePosition);
                     if (hover)
                     {
-                        hint = DescribeCell(face, x, y);
+                        var hovered = DefinitionAt(index);
+                        hint = DescribeCell(face, x, y) + (hovered ? $"  ·  {hovered.DisplayName}" : "");
                         if (GUI.enabled) HandleBrush(index);
                     }
 
@@ -107,7 +190,10 @@ public sealed class StageDataEditor : Editor
                     EditorGUI.DrawRect(rect, hover ? Color.cyan : Color.black);
                     rect.width -= 1;
                     rect.height -= 1;
-                    EditorGUI.DrawRect(rect, hover ? Color.Lerp(_Colors[value], Color.cyan, 0.4f) : _Colors[value]);
+                    var definition = value == 0 ? null : DefinitionAt(index);
+                    var color = value == 0 ? new Color(0.29f, 0.34f, 0.39f) :
+                        definition ? PreviewColor(definition) : Color.magenta;
+                    EditorGUI.DrawRect(rect, hover ? Color.Lerp(color, Color.cyan, 0.4f) : color);
                     if (value == 0) continue;
                     _symbolStyle ??= new GUIStyle(EditorStyles.boldLabel)
                     {
@@ -116,7 +202,10 @@ public sealed class StageDataEditor : Editor
                         padding = new RectOffset()
                     };
                     _symbolStyle.fontSize = Mathf.Clamp((int)(step * 0.7f), 7, 16);
-                    GUI.Label(rect, _Symbols[value], _symbolStyle);
+                    _symbolStyle.normal.textColor = color.grayscale > 0.55f ? Color.black : Color.white;
+                    var symbol = definition && (uint)value < _symbols.Length &&
+                        (uint)definition.Subtype < _symbols[value].Length ? _symbols[value][definition.Subtype] : "?";
+                    GUI.Label(rect, symbol, _symbolStyle);
                 }
             }
         }
@@ -184,7 +273,8 @@ public sealed class StageDataEditor : Editor
             GUI.FocusControl(null);
             if (input.shift && input.button == 0)
             {
-                _brush = (MapObjectType)Occupant(index).intValue;
+                _brush = DefinitionAt(index);
+                if (_brush) _group = GroupOf(_brush.ObjectType);
                 input.Use();
                 return;
             }
@@ -195,20 +285,38 @@ public sealed class StageDataEditor : Editor
         }
         else if (input.type != EventType.MouseDrag || GUIUtility.hotControl != _boardId || _undoGroup < 0) return;
 
-        var brush = input.button == 1 ? MapObjectType.None : _brush;
-        if (brush == MapObjectType.Player)
-        {
-            for (var i = 0; i < _cells.arraySize; i++)
-            {
-                var cell = Occupant(i);
-                if (cell.intValue == (int)MapObjectType.Player) cell.intValue = 0;
-            }
-        }
-
-        Occupant(index).intValue = (int)brush;
+        Paint(index, input.button == 1 ? null : _brush);
         input.Use();
         Repaint();
     }
+
+    /// <summary>선택한 종류와 세부 분류를 함께 저장하고 기존 플레이어 시작점을 정리합니다.</summary>
+    /// <param name="index">배치할 칸입니다.</param>
+    /// <param name="definition">선택한 브러시입니다. null이면 지웁니다.</param>
+    private void Paint(int index, MapObjectDefinition definition)
+    {
+        if (definition && definition.ObjectType == MapObjectType.Player)
+        {
+            for (int i = 0; i < _cells.arraySize; i++)
+            {
+                if (i == index || Occupant(i).intValue != (int)MapObjectType.Player) continue;
+                Occupant(i).intValue = 0;
+                Subtype(i).intValue = 0;
+            }
+        }
+        Occupant(index).intValue = definition ? (int)definition.ObjectType : 0;
+        Subtype(index).intValue = definition ? definition.Subtype : 0;
+    }
+
+    /// <summary>해당 칸의 세부 종류를 편집할 직렬화 프로퍼티입니다.</summary>
+    /// <param name="index">조회할 칸입니다.</param>
+    private SerializedProperty Subtype(int index) =>
+        _cells.GetArrayElementAtIndex(index).FindPropertyRelative("_subtype");
+
+    /// <summary>칸에 저장된 분류와 일치하는 카탈로그 정의를 조회합니다.</summary>
+    /// <param name="index">조회할 칸입니다.</param>
+    private MapObjectDefinition DefinitionAt(int index) =>
+        _catalog.Find((MapObjectType)Occupant(index).intValue, Subtype(index).intValue);
 
     /// <summary>칸의 점유 정보를 Undo가 가능한 직렬화 프로퍼티로 조회합니다.</summary>
     /// <param name="index">조회할 칸의 배열 인덱스입니다.</param>
@@ -218,11 +326,19 @@ public sealed class StageDataEditor : Editor
     /// <summary>배치 수를 집계하고 플레이어가 한 명인지 검사합니다.</summary>
     private void DrawSummary()
     {
-        var counts = new int[_Brushes.Length];
-        for (var i = 0; i < _cells.arraySize; i++) counts[Occupant(i).intValue]++;
-
-        EditorGUILayout.LabelField($"플레이어 {counts[1]}    벽 {counts[2]}    상자 {counts[3]}    빈칸 {counts[0]}");
-        if (counts[1] != 1)
+        System.Array.Clear(_counts, 0, _counts.Length);
+        int missing = 0;
+        for (int i = 0; i < _cells.arraySize; i++)
+        {
+            var cell = ((StageData)target).GetCell(i);
+            int type = (int)cell.Occupant;
+            if ((uint)type >= _counts.Length || (type != 0 && !_catalog.Find(cell.Occupant, cell.Subtype))) missing++;
+            else _counts[type]++;
+        }
+        EditorGUILayout.LabelField($"플레이어 {_counts[1]}    NPC {_counts[4]}    도착 지점 {_counts[5]}");
+        EditorGUILayout.LabelField($"장애물 {_counts[2] + _counts[7]}    함정 {_counts[6]}    아이템 {_counts[3]}    빈칸 {_counts[0]}");
+        if (missing > 0) EditorGUILayout.HelpBox($"정의가 없는 칸이 {missing}개 있습니다.", MessageType.Error);
+        if (_counts[1] != 1)
             EditorGUILayout.HelpBox("플레이어를 한 명 배치하세요.", MessageType.Warning);
     }
 

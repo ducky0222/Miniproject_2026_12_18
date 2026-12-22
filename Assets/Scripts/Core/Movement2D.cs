@@ -30,6 +30,15 @@ public sealed class Movement2D : MonoBehaviour
 
     #region Public Methods
 
+    /// <summary>스테이지 교체 시 이전 맵의 보간과 대기 시간을 취소합니다.</summary>
+    internal void CancelMapStep()
+    {
+        _stepDuration = 0f;
+        _stepElapsed = 0f;
+        _delayRemaining = 0f;
+        _movingBox = null;
+    }
+
     /// <summary>연속 이동 모드에서 한 프레임만큼 이동합니다.</summary>
     /// <param name="direction">화면 기준 이동 벡터입니다.</param>
     public void Move(Vector2 direction)

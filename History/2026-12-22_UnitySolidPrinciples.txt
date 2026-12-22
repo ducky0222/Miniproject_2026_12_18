@@ -1,0 +1,3 @@
+요청 — 기존 AGENTS.md를 unity solid principles Skill로 이동한다.
+구현 — .agents_skills/unity-solid-principles/SKILL.md 에 기존 규칙과 YAML 메타데이터를 저장하고 루트 AGENTS.md에는 참조 지침만 남겼다.
+검증 — PowerShell로 기존 10개 섹션의 본문 일치와 헤더 형식을 확인했다. Python 런타임이 없어 quick_validate.py는 실행하지 못했다. 문서만 변경해 Unity 테스트는 생략했다.

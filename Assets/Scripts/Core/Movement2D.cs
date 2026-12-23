@@ -18,6 +18,7 @@ public sealed class Movement2D : MonoBehaviour
     [SerializeField] private PlayableCubeMap _map;
 
     private PlayerMoveInput _playerInput;
+    private Player _player;
     private PlayerPush2D _playerPush;
     private Pushable2D _movingBox;
     private Vector3 _stepStart;
@@ -33,6 +34,7 @@ public sealed class Movement2D : MonoBehaviour
     /// <summary>스테이지 교체 시 이전 맵의 보간과 대기 시간을 취소합니다.</summary>
     internal void CancelMapStep()
     {
+        if (_player) _player.ResetState();
         _stepDuration = 0f;
         _stepElapsed = 0f;
         _delayRemaining = 0f;
@@ -58,7 +60,12 @@ public sealed class Movement2D : MonoBehaviour
         if (input == Vector2.zero || _speed <= 0f) return false;
 
         _stepElapsed = 0f;
-        if (_map) return _map.TryBeginStep(input, _speed, out _stepDuration);
+        if (_map)
+        {
+            var moved = _map.TryBeginStep(input, _speed, out _stepDuration);
+            if (_player) _player.ShowStep(_map.ScreenDirection, moved, moved && _map.IsPushStep);
+            return moved;
+        }
 
         Vector2 offset;
         if (_playerPush)
@@ -132,6 +139,7 @@ public sealed class Movement2D : MonoBehaviour
     private void Awake()
     {
         _playerInput = GetComponent<PlayerMoveInput>();
+        _player = GetComponent<Player>();
         _playerPush = GetComponent<PlayerPush2D>();
     }
 
@@ -140,7 +148,10 @@ public sealed class Movement2D : MonoBehaviour
     {
         if (_playerInput && (_map || _useStepMovement || _playerPush))
         {
-            UpdateStep(_playerInput.Direction, Time.deltaTime);
+            var input = _playerInput.Direction;
+            UpdateStep(input, Time.deltaTime);
+            if (_map && _player && _stepDuration == 0f && (input == Vector2.zero || _speed <= 0f))
+                _player.Idle();
             return;
         }
 

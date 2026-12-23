@@ -1,0 +1,2 @@
+요청: Unity CLI와 Pipeline 설치 후 다섯 항목 재확인.
+결과: 사용자 PATH, unity 1.4.0 실행, pipeline install 도움말, com.unity.pipeline 1.2.0 등록과 캐시 확인. Unity 프로세스와 프로젝트 잠금 파일이 없고 Console 및 Editor 상태 조회에서 EDITOR_NOT_RUNNING이 반환되어 실시간 연결은 미확인.

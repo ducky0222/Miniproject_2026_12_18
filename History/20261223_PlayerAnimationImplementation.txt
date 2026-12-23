@@ -1,0 +1,4 @@
+요청에 따라 Player.controller에 Action과 Direction을 사용하는 네 방향 Idle, Walk, Push를 구성했다. 하위 컨트롤러 12개와 Turn 리소스를 유지했다.
+원본 7개를 C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets 아래에 20261223_1050 시각으로 백업하고 SHA-256 일치를 확인했다.
+Player, Movement2D, PlayableCubemap을 연결하고 Walk_R 후반 두 프레임을 수정했다. Player 프리팹과 TestScene_JW의 Player에 적용했다.
+Unity 6000.3.26f1 배치 Play Mode에서 12개 상태와 오른쪽 걷기, 위쪽 벽 차단, 연속 밀기, 재시작을 확인했다. PLAYER_PLAY_OK 로그를 확인하고 임시 Editor 스크립트와 해당 메타 파일을 정리했다. 화면 연출은 육안 검증하지 않았다.

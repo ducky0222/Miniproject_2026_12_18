@@ -1,0 +1,3 @@
+요청사항은 맵 종료 시 Player, NPC, Goal의 생성 및 파괴 방식 확인이다.
+PlayableCubemap과 MapObjectPool, TestScene_JW를 검토했다. 정상 재로드 시 NPC와 Goal은 Release를 통해 파괴하고 Player는 씬 인스턴스를 재사용한다. 맵만 파괴하면 Player는 남는다.
+소스 변경과 Play Mode 실행 없이 코드와 씬 설정을 확인했다.

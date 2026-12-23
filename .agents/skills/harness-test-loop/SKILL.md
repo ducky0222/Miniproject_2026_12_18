@@ -5,6 +5,15 @@ description: Unity C# 기능 구현과 버그 수정 시 재현 조건을 정하
 
 # Unity 변경 및 테스트 절차
 
+## Unity Editor 연결과 작업 안전 수칙
+
+- Unity 구현 작업을 시작하기 전에 프로젝트 루트에서 `unity command console status`와 `unity command editor status`를 실행해 CLI와 Pipeline 연결 상태, 대상 프로젝트 경로를 확인한다.
+- 수정 전에 기존 컴파일 실패 여부와 Console 오류를 기록한다. Console의 세션과 커서를 보관하고 기존 로그를 임의로 삭제하지 않는다.
+- 연결에 실패하면 Editor 실행 여부를 별도로 확인한다. Editor가 종료된 상태라면 자동으로 실행하지 않고 사용자에게 현재 상태와 검증 제약을 알린다.
+- Editor를 종료해야 하는 작업은 해당 작업에 착수하기 전에 이유와 종료 시점을 사용자에게 안내한다.
+- Play Mode 실행 중에는 일시 정지 상태를 포함해 소스를 수정하지 않는다. Play Mode가 종료된 것을 확인한 뒤 수정한다.
+- 사용자 승인 없이 Scene이나 Prefab을 저장하지 않는다.
+
 ## 1. 변경 범위와 재현 조건
 
 - [Unity 개발 규칙](../unity-solid-principles/SKILL.md)을 적용하고 호출부, Inspector 참조와 기존 변경을 확인한다. 구조 변경이나 결과를 바꾸는 모호한 요구는 먼저 협의한다.
@@ -33,9 +42,11 @@ description: Unity C# 기능 구현과 버그 수정 시 재현 조건을 정하
 
 ## 4. 재검증과 실패 처리
 
+- 구현을 마치면 모든 변경이 반영된 뒤 Unity 컴파일 결과를 반드시 확인한다. 컴파일과 도메인 재로드가 끝나면 Editor 및 Console 상태를 다시 조회한다. 여러 파일을 수정하는 도중에만 발생한 일시적 오류와 최종 컴파일에 남은 오류를 구분한다. Unity 컴파일을 확인할 수 없으면 미검증 사유를 보고한다.
+
 - Unity 버전과 패키지를 확인한다. 같은 프로젝트가 열려 있으면 해당 Editor의 컴파일 결과와 Test Runner를 이용한다. 중복 실행하거나 잠금 파일을 삭제하지 않는다.
 - 생성된 프로젝트 파일이 최신 소스를 반영하고 SDK가 있으면 `dotnet build Assembly-CSharp.csproj --nologo -v q`로 보조 검증한다. Editor 코드 변경 시 `Assembly-CSharp-Editor.csproj`도 빌드한다. 빌드 성공만으로 Unity 테스트 통과를 보고하지 않는다.
-- 프로젝트가 닫혀 있으면 루트에서 아래 PowerShell 예시를 사용한다. 필요하면 PlayMode로 바꾸거나 실제 테스트 이름으로 `-testFilter`를 추가한다. 그래픽 검증에는 화면이 있는 Editor를 사용한다.
+- 프로젝트가 닫혀 있고 사용자가 Unity 배치 실행을 승인한 경우에만 프로젝트 루트에서 아래 PowerShell 예시를 사용한다. 필요하면 PlayMode로 바꾸거나 실제 테스트 이름으로 `-testFilter`를 추가한다. 그래픽 검증에는 화면이 있는 Editor를 사용한다.
 
 ```powershell
 $version = (Get-Content ProjectSettings/ProjectVersion.txt -TotalCount 1).Split(' ')[1]

@@ -6,30 +6,56 @@ public sealed class CubeTransition : MonoBehaviour
 {
     #region Constants and Fields
 
+    // 회전 중심을 정하는 큐브 한 변 길이의 절반입니다.
     private const float _RADIUS = StageData.FaceSize * 0.5f;
+    // 걸음 중 면 회전에 배정할 시간입니다.
+    [Tooltip("90도 회전에 걸리는 시간(초)입니다. 최소 0.01초입니다.")]
     [SerializeField, Min(0.01f)] private float _rotationDuration = 0.35f;
+    // 회전 중 각도 변화를 조절합니다.
+    [Tooltip("정규화한 시간에 따른 회전 진행률을 설정하세요.")]
     [SerializeField] private AnimationCurve _rotationCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+    // 전환 중 큐브가 작아지는 정도를 정합니다.
+    [Tooltip("전환 중 적용할 크기 비율입니다. 1이면 원래 크기를 유지합니다.")]
     [SerializeField, Range(0.6f, 1f)] private float _transitionScale = 0.85f;
+    // 회전 시 면의 노출 정도에 따라 밝기를 조정합니다.
+    [Tooltip("면이 기울어질 때 음영을 적용하려면 켜세요.")]
     [SerializeField] private bool _enableFaceShading = true;
+    // 음영으로 색이 지나치게 어두워지는 것을 막습니다.
+    [Tooltip("음영 적용 시 유지할 최소 밝기 비율입니다.")]
     [SerializeField, Range(0f, 1f)] private float _minimumBrightness = 0.65f;
+    // 회전 중 오브젝트의 표시 방향을 보정합니다.
+    [Tooltip("오브젝트가 화면에서 똑바로 보이도록 하려면 켜세요.")]
     [SerializeField] private bool _keepObjectsUpright = true;
+    // 면의 노출 정도를 오브젝트 알파로 변환합니다.
+    [Tooltip("X는 면의 가시성, Y는 불투명도 비율입니다.")]
     [SerializeField] private AnimationCurve _objectFade = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
+    // 면 음영을 계산할 때 기준으로 삼는 타일과 원래 색상입니다.
     private readonly (SpriteRenderer Sprite, Color Color)[] _tiles = new (SpriteRenderer, Color)[StageData.CellCount];
+    // 전환 중 투명도를 변경할 렌더러와 기준 색상입니다.
     private readonly (SpriteRenderer Sprite, Color Color)[] _objects = new (SpriteRenderer, Color)[StageData.CellCount];
+    // 회전하면서 화면에서 사라질 면입니다.
     private Transform _outgoing;
+    // 회전 후 정면이 될 면입니다.
     private Transform _incoming;
+    // 화면 이동 방향에 수직인 회전축입니다.
     private Vector3 _axis;
+    // 두 면이 만나는 지점에서 플레이어가 따라갈 로컬 위치입니다.
     private Vector3 _edge;
+    // 회전 전 출발 면의 로컬 회전값입니다.
     private Quaternion _from;
+    // 진입 방향을 반영한 도착 면의 최종 로컬 회전값입니다.
     private Quaternion _to;
+    // 출발 면의 렌더러 범위를 찾는 면 번호입니다.
     private int _source;
+    // 도착 면의 렌더러 범위를 찾는 면 번호입니다.
     private int _destination;
 
     #endregion
 
     #region Public Properties
 
+    /// <summary>이동 시간 계산에 사용할 회전 시간이며 최소 0.01초입니다.</summary>
     public float Duration => Mathf.Max(0.01f, _rotationDuration);
 
     #endregion
@@ -90,6 +116,7 @@ public sealed class CubeTransition : MonoBehaviour
 
     /// <summary>공유 모서리 양쪽의 면을 투영하고 플레이어가 따라갈 월드 위치를 반환합니다.</summary>
     /// <param name="progress">회전 구간의 정규화 시간입니다.</param>
+    /// <returns>회전 중 플레이어가 따라갈 모서리의 월드 위치입니다.</returns>
     public Vector3 Rotate(float progress)
     {
         var t = Mathf.Clamp01(_rotationCurve.Evaluate(progress));

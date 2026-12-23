@@ -7,16 +7,22 @@ public sealed class MapObject : MonoBehaviour, IPoolable
 {
     #region Constants and Fields
 
+    // 배치와 면 전환 때 외형을 바꿀 렌더러입니다.
     private SpriteRenderer _renderer;
+    // 재사용 시 복구할 프리팹의 색상입니다.
     private Color _originalColor;
+    // 재사용 시 복구할 기본 이미지입니다.
     private Sprite _originalSprite;
+    // 재사용 시 복구할 정렬 순서입니다.
     private int _originalOrder;
 
     #endregion
 
     #region Public Properties
 
+    /// <summary>이번 배치에 연결된 정의입니다.</summary>
     public MapObjectDefinition Definition { get; internal set; }
+    /// <summary>면 전환과 상호작용 표시를 조절할 렌더러입니다.</summary>
     public SpriteRenderer Renderer => _renderer;
 
     #endregion

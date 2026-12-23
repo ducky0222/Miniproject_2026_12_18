@@ -23,9 +23,18 @@ description: 이 Unity 프로젝트에서 C# 코드, Asset, Editor 도구를 개
 - Inspector에서 설정할 private 필드는
   [SerializeField]를 사용한다.
 - 기존 프로젝트의 네이밍 규칙을 우선한다.
-- 불필요한 주석은 작성하지 않는다.
 - #region,#endregion을 사용해 Constants and Fields/Public Properties/Public Methods/Private Methods/MonoBehaviour Methods 등으로
 분류해서 정리한다. 만약 새로운 클래스를 상속한다면 그 상속해서 사용하는 가상함수들도 구분한다.
+
+### 주석 작성 방식
+
+- 각 클래스, 함수, 프로퍼티, 필드에 역할과 사용법을 한국어로 설명한다. 이름이나 구현을 그대로 반복하는 설명은 피한다.
+- 클래스와 구조체는 `/// <summary>`에 책임과 사용 목적을 적는다. partial 클래스는 각 파일이 맡은 기능을 설명한다.
+- 함수는 `/// <summary>`에 동작과 호출 조건을 적는다. Unity 생명주기 함수는 그 시점에 처리하는 작업을 설명한다.
+- 매개변수는 `<param>`에 의미, 단위와 제약을 적고, 반환값은 `<returns>`에 성공 결과와 실패 시 반환값을 적는다. out 값이 유효한 조건도 명시한다.
+- 프로퍼티는 `/// <summary>`에 제공하는 정보와 `null`, `-1` 등 특수값의 의미를 적는다.
+- 내부 필드는 `//`로 저장 목적과 사용 시점을 설명한다. Inspector 설정 필드에는 코드 주석과 함께 `[Tooltip]`으로 설정 방법, 단위, 적용 조건을 안내한다.
+- 함수 내부에서는 복잡한 처리의 이유나 순서상 주의점이 있을 때만 `//`를 사용한다. 동작이 바뀌면 관련 주석과 툴팁도 함께 갱신한다.
 
 ## 3. Unity Development Rules
 - MonoBehaviour의 생명주기를 고려한다.

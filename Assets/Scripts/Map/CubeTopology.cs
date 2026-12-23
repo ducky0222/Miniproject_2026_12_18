@@ -13,6 +13,7 @@ public static class CubeTopology
 {
     #region Constants and Fields
 
+    // 출발 면과 변으로 도착 면, 진입 변, 변을 따른 칸 순서의 반전 여부를 조회합니다.
     private static readonly (FaceType Face, CubeEdge Entry, bool Reverse)[,] _connections =
         new (FaceType, CubeEdge, bool)[6, 4];
 
@@ -45,6 +46,7 @@ public static class CubeTopology
     /// <param name="face">출발 면입니다.</param>
     /// <param name="edge">넘어갈 변입니다.</param>
     /// <param name="offset">가로 변은 왼쪽부터, 세로 변은 아래부터 센 위치입니다.</param>
+    /// <returns>도착 면과 그 면의 열, 행, 진행 방향입니다.</returns>
     public static (FaceType Face, int X, int Y, CubeEdge Direction) Cross(
         FaceType face, CubeEdge edge, int offset)
     {

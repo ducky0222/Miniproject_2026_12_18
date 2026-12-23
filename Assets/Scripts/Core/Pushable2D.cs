@@ -6,7 +6,9 @@ public sealed class Pushable2D : MonoBehaviour
 {
     #region Constants and Fields
 
+    // 플레이어와 함께 보간할 상자의 출발 위치입니다.
     private Vector3 _start;
+    // 밀기가 끝났을 때 상자가 도달할 위치입니다.
     private Vector3 _target;
 
     #endregion

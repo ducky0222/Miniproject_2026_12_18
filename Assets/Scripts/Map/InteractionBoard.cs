@@ -39,7 +39,7 @@ internal sealed class InteractionBoard
     internal InteractionBoard Plan(CubeEdge direction, out CubeMovePlan move)
     {
         int target = Advance(Player, direction, out var arrival);
-        move = new CubeMovePlan(Player, target, -1, arrival);
+        move = new CubeMovePlan(Player, target, arrival);
         var next = new InteractionBoard { Player = target, HoleA = HoleA, HoleB = HoleB };
         Cells.CopyTo(next.Cells, 0);
         Mobile.CopyTo(next.Mobile, 0);

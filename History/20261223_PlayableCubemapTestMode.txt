@@ -1,0 +1,15 @@
+요청
+씬 경로 비교를 제거하고 Play 전에만 Inspector에서 테스트 설정을 변경하도록 한다.
+
+구현
+PlayableCubemap.Awake에서 _enableTestMode 값을 한 번 읽는다. 새 컴포넌트는 기본적으로 꺼져 있고 TestScene_JW의 기존 컴포넌트에는 켰다.
+PlayableCubemapEditor에서 실행 진입, 실행, 일시정지 동안 테스트 필드만 비활성화한다. 기존 모드 선택 및 단축키는 그대로 유지한다.
+StageDataEditor 안내와 InteractionChecks, NpcChecks의 실행 조건 안내를 갱신했다.
+미커밋 변경을 포함한 원본은 Miniproject_2026_12_18_Backup의 20261223_1552 백업에 보관했다.
+
+검증
+Editor 보조 빌드 오류 및 경고 0건. 씬 원본과 대조해 _enableTestMode 한 줄만 추가된 것을 확인했다.
+미저장 변경이 없는 TestScene_JW를 다시 열어 설정 활성화와 상호작용 예제 시작을 확인했다.
+임시 씬에서는 비활성화 시 None, 활성화 시 InteractionExample로 시작했다.
+편집 시 잠금 조건은 거짓이고 실행 및 일시정지 중에는 참이었다. 마우스로 직접 변경을 시도하지는 않았다.
+NPC 15개 예제와 첫 스테이지 풀이, 기존 상호작용 36개와 커스텀 맵 전환 검증 통과. Play 종료 및 백그라운드 설정 복원.

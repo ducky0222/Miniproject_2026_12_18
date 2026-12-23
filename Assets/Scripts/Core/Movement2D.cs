@@ -45,6 +45,13 @@ public sealed class Movement2D : MonoBehaviour
     private float _stepElapsed;
     // 다음 걸음을 시작하기까지 남은 시간(초)입니다.
     private float _delayRemaining;
+    // 회전 중 키를 놓더라도 최초 입력으로 한 칸만 이동합니다.
+    private Vector2 _pendingDirection;
+    // 제자리 회전 후에만 보드의 이동 판정을 요청합니다.
+    private float _turnRemaining;
+
+    /// <summary>방향 전환 중 외부 이동과 NPC 시작을 제한합니다.</summary>
+    public bool IsTurning => _turnRemaining > 0f;
 
     #endregion
 
@@ -54,6 +61,8 @@ public sealed class Movement2D : MonoBehaviour
     internal void CancelMapStep()
     {
         if (_player) _player.ResetState();
+        _turnRemaining = 0f;
+        _pendingDirection = Vector2.zero;
         _stepDuration = 0f;
         _stepElapsed = 0f;
         _delayRemaining = 0f;
@@ -120,7 +129,26 @@ public sealed class Movement2D : MonoBehaviour
                 if (deltaTime <= 0f) return;
             }
 
-            if (_stepDuration == 0f && !TryBeginStep(input)) return;
+            if (_stepDuration == 0f)
+            {
+                var stepInput = input;
+                if (!IsTurning && _map && _player && input != Vector2.zero && _speed > 0f)
+                {
+                    if (!_map.CanAcceptStep) return;
+                    _turnRemaining = _player.BeginTurn(PlayableCubemap.GetScreenDirection(input));
+                    if (IsTurning) _pendingDirection = input;
+                }
+                if (IsTurning)
+                {
+                    float wait = Mathf.Min(deltaTime, _turnRemaining);
+                    _turnRemaining -= wait;
+                    deltaTime -= wait;
+                    if (IsTurning) return;
+                    stepInput = _pendingDirection;
+                    _pendingDirection = Vector2.zero;
+                }
+                if (!TryBeginStep(stepInput)) return;
+            }
 
             var remaining = _stepDuration - _stepElapsed;
             if (deltaTime < remaining)
@@ -163,6 +191,15 @@ public sealed class Movement2D : MonoBehaviour
         _playerPush = GetComponent<PlayerPush2D>();
     }
 
+    /// <summary>비활성화되면 아직 이동 판정에 들어가지 않은 회전 예약을 취소합니다.</summary>
+    private void OnDisable()
+    {
+        if (!IsTurning) return;
+        _turnRemaining = 0f;
+        _pendingDirection = Vector2.zero;
+        if (_player) _player.Idle();
+    }
+
     /// <summary>입력과 맵 설정에 맞는 이동 방식을 실행합니다.</summary>
     private void Update()
     {
@@ -170,7 +207,7 @@ public sealed class Movement2D : MonoBehaviour
         {
             var input = _playerInput.Direction;
             UpdateStep(input, Time.deltaTime);
-            if (_map && _player && _stepDuration == 0f && (input == Vector2.zero || _speed <= 0f))
+            if (_map && _player && !IsTurning && _stepDuration == 0f && (input == Vector2.zero || _speed <= 0f))
                 _player.Idle();
             return;
         }

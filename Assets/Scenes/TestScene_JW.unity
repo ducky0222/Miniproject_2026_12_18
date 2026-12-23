@@ -206,7 +206,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 8245855939421754377, guid: facbf7ccc12fdcb4798bcb73c075bf03, type: 3}
+  m_Sprite: {fileID: 21300000, guid: b1378fd992653c61fa0691feff3714c4, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -308,7 +308,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 0.62109375, y: 0.921875}
+    oldSize: {x: 1, y: 1}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -340,6 +340,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd115c65b6fb0d4aa0e9f426cad9411, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player
+  _turn90Duration: 0.11
+  _turn180Duration: 0.11
 --- !u!95 &150010
 Animator:
   serializedVersion: 7
@@ -350,7 +352,7 @@ Animator:
   m_GameObject: {fileID: 150001}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 9aef7a98b535c564ebb25aa3c90ed256, type: 2}
+  m_Controller: {fileID: 9100000, guid: 9b94b9ce84464dec81e61f0df228df64, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -1274,6 +1276,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8603fe33863e626edb47d8e8cdcac605, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _npcSeconds: 0.35
+  _observerAlpha: 0.35
+  _enableTestMode: 1
   _stage: {fileID: 11400000, guid: 1d44709a2bdb6215f9cd96f150d8796c, type: 2}
   _player: {fileID: 150006}
   _objectPool: {fileID: 171002}
@@ -1683,7 +1688,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: f2ef182464540db46b7fa77ca10c2322, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 3cbb21e6491fe35449e96e5532ec1a5c, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

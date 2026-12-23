@@ -1,0 +1,17 @@
+요청
+NPC1의 신규 컨트롤러와 Npc 프리팹을 연결하고 12단계 승인 계획에 따라 후진 없는 NPC 애니메이션을 구현한다.
+
+구현
+Walk_B와 Turn_D_R 1을 Unity AssetDatabase로 Walk_U, Turn_R_D로 변경하여 기존 GUID를 유지했다.
+NPC.controller에 대기 4개, 걷기 4개, 직각 회전 8개와 파라미터 4개를 구성하고 Npc.prefab의 Animator에 연결했다.
+Npc.cs가 시선과 회전 배율을 관리하고 PlayableCubemap이 회전 대기와 이동을 순서대로 처리한다.
+회전 기본 시간은 0.15초다. NpcRun의 이동 규칙과 Player 코드는 수정하지 않았다.
+원본은 Miniproject_2026_12_18_Backup 아래 20261223_1703 시각으로 보관했다.
+
+검증
+Tools/Test JW/NPC 애니메이션 검증에서 실제 프리팹의 16개 클립과 방향별 회전 속도를 확인했다.
+일반 모드 임시 배치에서 Idle_R, Turn_R_D, Walk_D, Idle_D, 복귀 후 Idle_R을 실제 프레임에서 확인했다.
+NPC 15개, 첫 스테이지 풀이, 상호작용 36개, 일반 모드와 커스텀 맵 전환, 플레이어 회전 검사가 통과했다.
+컨트롤러 재임포트 중 Unity Animator 창에 MissingReferenceException 22건이 기록됐다.
+컨트롤러를 다시 열어 상태 16개, 전환 16개, 파라미터 4개를 확인했고 Play 전후 추가 오류는 없었다.
+최종 Unity Console과 Editor 보조 빌드 오류 및 경고 0건. Play 종료 및 백그라운드 설정 원복.

@@ -1,0 +1,12 @@
+요청 사항
+승인된 계획에 따라 Player1 컨트롤러를 복원하고 TestScene_JW에서 테스트한다.
+
+작업 내용
+기존 Player.controller와 메타, 프리팹, 씬, AGENTS.md를 프로젝트 외부 Miniproject_2026_12_18_Backup에 20261223_1753 시각으로 백업하고 SHA-256 일치를 확인했다.
+변경 전 Unity는 상태 12개, 파라미터 2개를 인식했다. 디스크에 남은 24개 상태 완성본으로 Assets/animation/Player1/Player1.controller와 새 메타를 생성했다.
+Assets/Prefabs/Test_JW/Player.prefab과 Assets/Scenes/TestScene_JW.unity는 백업과 비교해 Animator GUID만 변경했다.
+
+검증 결과
+Unity에서 씬과 프리팹 참조, 상태 24개, 동일 이름의 Player1 클립 24개, Any State 전환 24개, 파라미터 4개를 확인했다.
+TestScene_JW Play Mode에서 PlayerTurnChecks.Verify가 씬 컨트롤러를 연결한 임시 플레이어로 회전 12개와 동일 방향 4개, 걷기, 밀기, 대기 검사를 통과했다. 직접 키보드 조작은 검사하지 않았다.
+Assembly-CSharp 보조 빌드 오류와 경고는 0개였다. Unity Console 커서는 24로 동일했고 종료 후 Play Mode 정지와 미저장 변경 없음을 확인했다.

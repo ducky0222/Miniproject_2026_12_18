@@ -11,12 +11,16 @@ public sealed partial class PlayableCubemap
 
     /// <summary>예제를 순회하고 실행 중에는 이전 테스트 모드의 초기 배치를 복원합니다.</summary>
     /// <returns>모든 검사가 통과하면 검사한 사례를 요약합니다.</returns>
-    public static string VerifyNpc()
+    public static string VerifyNpc() => VerifyNpc(Application.isPlaying ? FindTestMap() : null);
+
+    /// <summary>지정된 테스트 맵에서만 NPC 예제를 실행합니다.</summary>
+    /// <param name="map">편집 모드의 논리 검사에서는 null입니다.</param>
+    /// <returns>NPC 경로 및 복원 검사 결과입니다.</returns>
+    private static string VerifyNpc(PlayableCubemap map)
     {
         CheckHeadings();
-        var map = Application.isPlaying ? FindFirstObjectByType<PlayableCubemap>() : null;
         if (Application.isPlaying && (!map || map._testMode == TestMode.None))
-            throw new InvalidOperationException("TestScene_JW에서 실행하세요.");
+            throw new InvalidOperationException("플레이 전에 PlayableCubemap의 테스트 모드를 켜세요.");
         var mode = map ? map._testMode : TestMode.None;
         int page = map ? map._npcExample : 0;
         int clears = 0;
@@ -69,9 +73,21 @@ public sealed partial class PlayableCubemap
                 int player = map._interaction.Player;
                 Check(map.StartNpc() && !map.StartNpc(), "중복 실행 제한");
                 Check(!map.TryBeginStep(Vector2.right, 3f, out _), "맵 변경 제한");
+                if (n == 1 || n == 2 || n == 13)
+                {
+                    var origin = map._actor.transform.position;
+                    Check(map._npcTurnRemaining > 0f && map._actor.CurrentAction == Npc.NpcAction.Turn, "출발 시 직각 회전");
+                    map.TickNpc(map._npcTurnRemaining * 0.5f);
+                    Check(map._actor.transform.position == origin, "회전 중 위치 고정");
+                    map.TickNpc(map._npcTurnRemaining);
+                    Check(map._actor.CurrentAction == Npc.NpcAction.Walk, "회전 후 걷기");
+                }
+                if (n == 3) Check(map._actor.CurrentAction == Npc.NpcAction.Idle, "고립 시 후진 금지");
+                if (n == 11) Check(map._npcTurnRemaining == 0f, "면 경계 직진");
                 for (int i = 0; i < 500 && map._run.State == NpcState.Moving; i++)
                     map.TickNpc(Mathf.Max(0.05f, map._npcSeconds / 3f));
                 Check(map._run.State == expected && map._run.Position == run.Position, "실행 결과");
+                Check(map._actor.CurrentAction == Npc.NpcAction.Idle, "사망 또는 성공 시 대기");
                 Check(map.CurrentFace == CubeBoard.FaceOf(run.Position), "면 추적");
                 map.TickNpc(1f);
                 Check(clears == before + (expected == NpcState.Cleared ? 1 : 0), "성공 이벤트 횟수");
@@ -84,6 +100,9 @@ public sealed partial class PlayableCubemap
                 map.TickNpc(0.01f);
                 map.RestoreRun();
                 Check(map._run == null && map._objects[start].transform.localPosition == LocalPosition(start), "수동 복구");
+                var restored = map._objects[start].GetComponent<Npc>();
+                Check(map._npcTurnRemaining == 0f && restored.CurrentAction == Npc.NpcAction.Idle &&
+                    restored.CurrentDirection == Npc.NpcDirection.Right, "복귀 시 시선 복원");
             }
         }
         finally

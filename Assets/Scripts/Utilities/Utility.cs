@@ -44,6 +44,9 @@ namespace Utilities
             return newWaitFor;
         }
 
+        /// <summary>시간 배율의 영향을 받지 않는 대기 객체를 재사용합니다. 같은 객체로 동시에 대기하지 마세요.</summary>
+        /// <param name="seconds">실제 경과 시간 기준의 대기 초입니다.</param>
+        /// <returns>같은 대기 시간에 공유하는 객체입니다.</returns>
         public static WaitForSecondsRealtime GetWaitForSecondsRealtime(float seconds)
         {
             if (_WaitForSecondsRealtime.TryGetValue(seconds, out var waitFor)) return waitFor;
@@ -54,11 +57,11 @@ namespace Utilities
         }
 
         /// <summary>
-        /// GC 방지를 위한 string builder 사용 함수
+        /// 버퍼에 한 줄을 덧붙여 텍스트에 반영한 뒤 버퍼를 비웁니다.
         /// </summary>
-        /// <param name="stringBuilder"></param>
-        /// <param name="text">tmpro text class</param>
-        /// <param name="line"></param>
+        /// <param name="stringBuilder">표시 후 비울 작업 버퍼입니다.</param>
+        /// <param name="text">결과를 표시할 UI 텍스트입니다.</param>
+        /// <param name="line">버퍼 끝에 추가할 문자열입니다.</param>
         public static void AppendStringByStringBuilder(StringBuilder stringBuilder, TextMeshProUGUI text, string line)
         {
             stringBuilder.Append(line);
@@ -76,12 +79,14 @@ namespace Utilities
         /// </summary>
         private static readonly Dictionary<float, WaitForSeconds> _WaitForSeconds = new();
 
+        // 실시간 대기 객체를 초 단위로 구분해 보관합니다.
         private static readonly Dictionary<float, WaitForSecondsRealtime> _WaitForSecondsRealtime = new();
 
         #endregion
 
         #region MonoBehaviour Methods
 
+        /// <summary>좌표 변환에 사용할 메인 카메라를 첫 프레임 전에 저장합니다.</summary>
         private void Start()
         {
             // MainCamera 태그가 붙어있는 게임 오브젝트 반환

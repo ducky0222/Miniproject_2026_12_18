@@ -8,17 +8,25 @@ public sealed class MapObjectPool : MonoBehaviour
 {
     #region Constants and Fields
 
+    // 풀 구성과 배치 정의 조회에 사용합니다.
+    [Tooltip("스테이지에서 사용하는 정의가 등록된 카탈로그를 연결하세요.")]
     [SerializeField] private MapObjectCatalog _catalog;
+    // 동일한 원본 프리팹을 키로 풀을 공유합니다.
     private readonly Dictionary<MapObject, ComponentPool<MapObject>> _pools = new();
+    // 풀을 사용하지 않아 별도로 해제할 인스턴스입니다.
     private readonly HashSet<MapObject> _individuals = new();
+    // 개별 생성 중 활성화 시점을 늦추는 임시 부모입니다.
     private Transform _staging;
+    // 풀 초기화를 중복 실행하지 않도록 완료 여부를 기록합니다.
     private bool _initialized;
 
     #endregion
 
     #region Public Properties
 
+    /// <summary>배치할 정의를 조회하는 카탈로그입니다.</summary>
     public MapObjectCatalog Catalog => _catalog;
+    /// <summary>현재 생성된 프리팹별 풀의 개수입니다.</summary>
     public int PoolCount => _pools.Count;
 
     #endregion
@@ -29,6 +37,7 @@ public sealed class MapObjectPool : MonoBehaviour
     /// <param name="definition">카탈로그에 등록된 배치 정의입니다.</param>
     /// <param name="parent">배치할 면의 Transform입니다.</param>
     /// <param name="localPosition">면 기준 배치 좌표입니다.</param>
+    /// <returns>지정한 정의와 위치로 초기화한 인스턴스입니다.</returns>
     public MapObject Get(MapObjectDefinition definition, Transform parent, Vector3 localPosition)
     {
         Initialize();
@@ -100,6 +109,7 @@ public sealed class MapObjectPool : MonoBehaviour
 
     /// <summary>같은 Prefab을 사용하는 정의에 하나의 풀을 제공합니다.</summary>
     /// <param name="definition">풀 대상 정의입니다.</param>
+    /// <returns>지정한 정의의 원본 프리팹에 대응하는 풀입니다.</returns>
     private ComponentPool<MapObject> GetPool(MapObjectDefinition definition)
     {
         var prefab = definition.Prefab;

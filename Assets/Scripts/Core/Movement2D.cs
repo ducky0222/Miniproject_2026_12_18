@@ -5,26 +5,45 @@ public sealed class Movement2D : MonoBehaviour
 {
     #region Constants and Fields
 
+    // 이동 시간과 프레임당 변위를 계산하는 속도입니다.
+    [Tooltip("초당 이동할 월드 단위입니다. 0이면 새 이동을 시작하지 않습니다.")]
     [SerializeField, Min(0f)] private float _speed = 5f;
+    // 입력 컴포넌트가 없을 때 사용할 기본 방향입니다.
     [SerializeField, Tooltip("입력 없이 이동하는 물체의 이동 방향")] private Vector2 _direction = Vector2.right;
 
     [Header("Step Movement")]
+    // 일반 이동에서 연속 이동과 한 칸 이동을 구분합니다.
     [SerializeField, Tooltip("PlayerPush2D가 있으면 항상 한 칸씩 이동합니다.")] private bool _useStepMovement = true;
+    // 일반 한 칸 이동의 목표 변위를 계산합니다.
     [SerializeField, Min(0.01f), Tooltip("PlayerPush2D가 있으면 한 칸은 1로 고정됩니다.")] private float _stepDistance = 1f;
+    // 한 칸 이동 직후 연속 입력을 잠시 보류합니다.
+    [Tooltip("다음 걸음까지 기다릴 시간(초)입니다.")]
     [SerializeField, Min(0f)] private float _stepDelay = 0.03f;
+    // 한 걸음의 경과 시간을 위치 보간 비율로 변환합니다.
     [SerializeField, Tooltip("X는 진행 시간, Y는 이동 거리의 비율입니다. (0, 0)에서 (1, 1)까지 설정하세요.")]
     private AnimationCurve _easingCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
-    [SerializeField] private PlayableCubeMap _map;
+    // 큐브 위에서 이동 판정과 화면 전환을 담당합니다.
+    [Tooltip("큐브 스테이지에서 이동할 때 해당 PlayableCubemap을 연결하세요.")]
+    [SerializeField] private PlayableCubemap _map;
 
+    // 매 프레임 이동 방향을 읽을 입력 컴포넌트입니다.
     private PlayerMoveInput _playerInput;
+    // 큐브 이동 결과를 애니메이션에 반영합니다.
     private Player _player;
+    // 평면에서 장애물과 상자 밀기 가능 여부를 검사합니다.
     private PlayerPush2D _playerPush;
+    // 이번 걸음에 함께 이동할 상자이며 없으면 null입니다.
     private Pushable2D _movingBox;
+    // 평면 이동 보간의 출발 위치입니다.
     private Vector3 _stepStart;
+    // 평면 이동 완료 시 고정할 위치입니다.
     private Vector3 _stepTarget;
+    // 면 회전을 포함할 수 있는 한 걸음의 총 시간(초)입니다.
     private float _stepDuration;
+    // 현재 걸음의 보간에 사용한 누적 시간(초)입니다.
     private float _stepElapsed;
+    // 다음 걸음을 시작하기까지 남은 시간(초)입니다.
     private float _delayRemaining;
 
     #endregion
@@ -55,6 +74,7 @@ public sealed class Movement2D : MonoBehaviour
 
     /// <summary>목적지의 이동 가능 여부를 확인하고 한 칸 보간을 준비합니다.</summary>
     /// <param name="input">플레이어가 입력한 방향입니다.</param>
+    /// <returns>한 걸음의 경로와 소요 시간을 확정했으면 true입니다.</returns>
     private bool TryBeginStep(Vector2 input)
     {
         if (input == Vector2.zero || _speed <= 0f) return false;

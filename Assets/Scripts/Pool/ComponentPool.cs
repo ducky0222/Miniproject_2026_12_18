@@ -10,14 +10,23 @@ public sealed class ComponentPool<T> : IDisposable where T : Component
 {
     #region Constants and Fields
 
+    // 새 인스턴스를 복제할 원본입니다.
     private readonly T _prefab;
+    // 대여 전 활성화를 막는 비활성 부모입니다.
     private readonly Transform _storage;
+    // 반환된 인스턴스의 보관과 재대여를 담당합니다.
     private readonly ObjectPool<T> _pool;
+    // 중복 반환을 막기 위해 현재 대여 중인 인스턴스를 추적합니다.
     private readonly HashSet<T> _rented = new();
+    // 반환 후 보관 가능한 수량과 사전 생성 수량의 상한입니다.
     private readonly int _maxSize;
+    // 재대여 시 복원할 기본 회전값입니다.
     private readonly Quaternion _rotation;
+    // 재대여 시 복원할 기본 크기입니다.
     private readonly Vector3 _scale;
+    // 대여 및 반환 콜백에서 같은 풀로 재진입하는 것을 막습니다.
     private bool _busy;
+    // 종료한 풀의 재사용을 차단합니다.
     private bool _disposed;
 
     #endregion
@@ -62,6 +71,7 @@ public sealed class ComponentPool<T> : IDisposable where T : Component
     /// <param name="parent">대여 중 사용할 부모입니다. null이면 Scene 루트에 둡니다.</param>
     /// <param name="localPosition">부모 기준 위치입니다.</param>
     /// <param name="configure">OnRent 전에 데이터를 설정할 선택적 콜백입니다.</param>
+    /// <returns>초기화와 활성화 요청을 마친 대여 인스턴스입니다.</returns>
     public T Get(Transform parent = null, Vector3 localPosition = default, Action<T> configure = null)
     {
         CheckAvailable();
@@ -193,6 +203,7 @@ public sealed class ComponentPool<T> : IDisposable where T : Component
     }
 
     /// <summary>비활성 보관소 아래에 복제하여 부모 변경 중에도 활성화를 방지합니다.</summary>
+    /// <returns>비활성 보관소에 생성한 컴포넌트입니다.</returns>
     private T CreateInstance()
     {
         var item = Object.Instantiate(_prefab, _storage, false);

@@ -1,0 +1,139 @@
+#if UNITY_EDITOR
+using System;
+using UnityEngine;
+
+/// <summary>같은 배치를 편집 모드에서 논리 검증하고 실행 중에는 연출과 복구까지 검사합니다.</summary>
+public sealed partial class PlayableCubemap
+{
+    /// <summary>검증 결과를 에디터 메뉴에서 확인합니다.</summary>
+    [UnityEditor.MenuItem("Tools/Test JW/NPC 및 도착지점 검증")]
+    private static void CheckNpcMenu() => Debug.Log(VerifyNpc());
+
+    /// <summary>예제를 순회하고 실행 중에는 이전 테스트 모드의 초기 배치를 복원합니다.</summary>
+    /// <returns>모든 검사가 통과하면 검사한 사례를 요약합니다.</returns>
+    public static string VerifyNpc()
+    {
+        CheckHeadings();
+        var map = Application.isPlaying ? FindFirstObjectByType<PlayableCubemap>() : null;
+        if (Application.isPlaying && (!map || map._testMode == TestMode.None))
+            throw new InvalidOperationException("TestScene_JW에서 실행하세요.");
+        var mode = map ? map._testMode : TestMode.None;
+        int page = map ? map._npcExample : 0;
+        int clears = 0;
+        void CountClear() => clears++;
+        if (map) map.StageCleared += CountClear;
+        try
+        {
+            for (int n = 0; n <= 15; n++)
+            {
+                int example = Math.Min(n, 14);
+                void Check(bool ok, string reason)
+                {
+                    if (!ok) throw new InvalidOperationException($"NPC 검사 {n + 1} 실패 · {reason}");
+                }
+                var board = NpcExamples.Create(example);
+                if (map) map.ShowNpcExample(example);
+                if (n == 15)
+                {
+                    for (int i = 0; i < 2; i++)
+                    {
+                        board = board.Plan(CubeEdge.East, out _);
+                        Check(board != null, "첫 스테이지 풀이");
+                        if (!map) continue;
+                        Check(map.TryBeginStep(Vector2.right, 3f, out float duration), "오른쪽 입력");
+                        Check(!map.StartNpc(), "걸음 도중 시작 차단");
+                        map.AnimateStep(duration, AnimationCurve.Linear(0, 0, 1, 1));
+                        map.FinishStep();
+                    }
+                    Check(board.Cells[StageData.GetIndex(FaceType.Right, 1, 3)] == InteractionPiece.Dirt, "흙 생성");
+                }
+
+                int start = Array.IndexOf(board.Cells, InteractionPiece.Npc);
+                var run = new NpcRun(board, start, CubeEdge.East);
+                if (n == 1 || n == 13) Check(run.Exit == CubeEdge.South, "우측 우선");
+                if (n == 2) Check(run.Exit == CubeEdge.North, "좌측 회전");
+                int steps = 0;
+                while (run.State == NpcState.Moving && steps++ < 100) run.Arrive();
+                var expected = n switch
+                {
+                    3 => NpcState.Stuck,
+                    6 or 7 or 8 or 9 or 14 => NpcState.Trapped,
+                    10 => NpcState.Repeated,
+                    _ => NpcState.Cleared
+                };
+                Check(run.State == expected, $"기대 {expected}, 실제 {run.State}");
+                if (n == 10) Check(steps == 33, "반복 횟수");
+                if (n == 11) Check(run.Direction == CubeEdge.South, "큐브 도착 방향");
+                if (!map) continue;
+                int before = clears;
+                int player = map._interaction.Player;
+                Check(map.StartNpc() && !map.StartNpc(), "중복 실행 제한");
+                Check(!map.TryBeginStep(Vector2.right, 3f, out _), "맵 변경 제한");
+                for (int i = 0; i < 500 && map._run.State == NpcState.Moving; i++)
+                    map.TickNpc(Mathf.Max(0.05f, map._npcSeconds / 3f));
+                Check(map._run.State == expected && map._run.Position == run.Position, "실행 결과");
+                Check(map.CurrentFace == CubeBoard.FaceOf(run.Position), "면 추적");
+                map.TickNpc(1f);
+                Check(clears == before + (expected == NpcState.Cleared ? 1 : 0), "성공 이벤트 횟수");
+                if (expected == NpcState.Cleared) map.RestoreRun();
+                Check(map._run == null && map._interaction.Player == player && map._observer.enabled, "복귀");
+                for (int i = 0; i < StageData.CellCount; i++)
+                    Check(map._interaction.Cells[i] == board.Cells[i] && map._interaction.Mobile[i] == board.Mobile[i]
+                        && map._interaction.Goals[i] == board.Goals[i], "보드 보존");
+                Check(map.StartNpc(), "재실행");
+                map.TickNpc(0.01f);
+                map.RestoreRun();
+                Check(map._run == null && map._objects[start].transform.localPosition == LocalPosition(start), "수동 복구");
+            }
+        }
+        finally
+        {
+            if (map)
+            {
+                map.StageCleared -= CountClear;
+                map._npcExample = page;
+                map._testMode = mode;
+                map.RestartStage();
+            }
+        }
+        return "NPC 예제 15개와 첫 스테이지 풀이 검증 완료";
+    }
+
+    /// <summary>임시 데이터로 네 방향의 저장과 복원, 모든 면 경계에서의 방향 변환을 확인합니다.</summary>
+    private static void CheckHeadings()
+    {
+        var source = ScriptableObject.CreateInstance<StageData>();
+        var copy = ScriptableObject.CreateInstance<StageData>();
+        try
+        {
+            using var data = new UnityEditor.SerializedObject(source);
+            var direction = data.FindProperty("_npcStartDirection");
+            for (int d = 0; d < 4; d++)
+            {
+                direction.intValue = d;
+                data.ApplyModifiedPropertiesWithoutUndo();
+                UnityEditor.EditorJsonUtility.FromJsonOverwrite(UnityEditor.EditorJsonUtility.ToJson(source), copy);
+                if ((int)copy.NpcStartDirection != d) throw new InvalidOperationException("최초 방향 복원 실패");
+                for (int f = 0; f < 6; f++)
+                {
+                    var face = (FaceType)f;
+                    int start = StageData.GetIndex(face, d == 1 ? 4 : d == 3 ? 0 : 2, d == 0 ? 4 : d == 2 ? 0 : 2);
+                    var crossing = CubeTopology.Cross(face, copy.NpcStartDirection, 2);
+                    var board = new InteractionBoard();
+                    board.Cells[start] = InteractionPiece.Npc;
+                    board.Goals[StageData.GetIndex(crossing.Face, crossing.X, crossing.Y)] = true;
+                    var run = new NpcRun(board, start, copy.NpcStartDirection);
+                    run.Arrive();
+                    if (run.State != NpcState.Cleared || run.Direction != crossing.Direction)
+                        throw new InvalidOperationException($"면 경계 이동 실패 {face} {copy.NpcStartDirection}");
+                }
+            }
+        }
+        finally
+        {
+            DestroyImmediate(source);
+            DestroyImmediate(copy);
+        }
+    }
+}
+#endif

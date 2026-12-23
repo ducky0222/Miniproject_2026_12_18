@@ -3,12 +3,14 @@ public sealed class CubeBoard
 {
     #region Constants and Fields
 
+    // 이동 가능 여부를 판단할 때 참조하는 칸별 점유 상태입니다.
     private readonly MapObjectType[] _cells;
 
     #endregion
 
     #region Public Properties
 
+    /// <summary>현재 플레이어가 있는 칸의 전체 맵 인덱스입니다.</summary>
     public int PlayerIndex { get; private set; }
 
     #endregion
@@ -31,6 +33,7 @@ public sealed class CubeBoard
     /// <summary>점유 상태를 유지하며 벽과 연속된 상자를 검사합니다.</summary>
     /// <param name="direction">출발 면 기준 진행 방향입니다.</param>
     /// <param name="plan">성공 시 보간에 사용할 이동 정보입니다.</param>
+    /// <returns>이동 가능하면 true입니다. 성공한 경우에만 plan을 적용합니다.</returns>
     public bool TryPlanStep(CubeEdge direction, out CubeMovePlan plan)
     {
         plan = default;
@@ -62,6 +65,7 @@ public sealed class CubeBoard
 
     /// <summary>전체 배열의 칸 번호에서 소속 면을 구합니다.</summary>
     /// <param name="index">전체 배열의 칸 번호입니다.</param>
+    /// <returns>해당 칸이 속한 큐브 면입니다.</returns>
     public static FaceType FaceOf(int index) => (FaceType)(index / (StageData.FaceSize * StageData.FaceSize));
 
     #endregion
@@ -72,7 +76,8 @@ public sealed class CubeBoard
     /// <param name="index">출발 칸입니다.</param>
     /// <param name="direction">출발 방향입니다.</param>
     /// <param name="arrival">도착 면 기준 방향입니다.</param>
-    private static int Advance(int index, CubeEdge direction, out CubeEdge arrival)
+    /// <returns>면 경계를 반영한 다음 칸의 전체 맵 인덱스입니다.</returns>
+    internal static int Advance(int index, CubeEdge direction, out CubeEdge arrival)
     {
         var x = index % StageData.FaceSize;
         var y = index / StageData.FaceSize % StageData.FaceSize;

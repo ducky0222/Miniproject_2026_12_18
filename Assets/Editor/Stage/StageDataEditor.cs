@@ -7,10 +7,15 @@ public sealed class StageDataEditor : Editor
 {
     #region Constants and Fields
 
+    // 한 면에 그릴 격자의 가로와 세로 칸 수입니다.
     private const int _SIZE = StageData.FaceSize;
+    // 편집 영역의 표시 방식을 선택하는 탭 이름입니다.
     private static readonly string[] _Modes = { "전개도", "한 면 확대" };
+    // 기본 브러시 카탈로그를 찾는 에셋 식별자입니다.
     private const string CatalogGuid = "d134a8a6450ed35914a88d2ac4d83e6a";
+    // 브러시를 분류하는 탭 이름입니다.
     private static readonly string[] _groups = { "기본", "장애물", "함정", "아이템" };
+    // 점유 종류와 세부 번호에 대응하는 격자 표시 문자입니다.
     private static readonly string[][] _symbols =
     {
         new[] { "" }, new[] { "P" }, new[] { "■" },
@@ -18,23 +23,36 @@ public sealed class StageDataEditor : Editor
         new[] { "N" }, new[] { "G" },
         new[] { "구", "웅", "화", "침" }, new[] { "빙", "목", "암" }
     };
+    // 배치 검사 때 분류별 칸 수를 누적합니다.
     private readonly int[] _counts = new int[_symbols.Length];
+    // 브러시 색상 조회에 사용할 프리팹별 렌더러 캐시입니다.
     private readonly System.Collections.Generic.Dictionary<MapObject, SpriteRenderer> _previews = new();
+    // 저장된 분류와 브러시 정의를 연결합니다.
     private MapObjectCatalog _catalog;
+    // 선택한 배치 도구이며 null이면 지우개입니다.
     private MapObjectDefinition _brush;
+    // 현재 브러시 분류 탭의 인덱스입니다.
     private int _group;
+    // 다시 그릴 때 기본 브러시가 사용자 선택을 덮어쓰지 않도록 합니다.
     private bool _initialized;
 
+    // 전개도에서 각 면을 배치할 격자 좌표입니다.
     private static readonly Vector2Int[] _Layout =
     {
         new(1, 1), new(3, 1), new(0, 1), new(2, 1), new(1, 0), new(1, 2)
     };
 
+    // Undo를 지원하도록 칸 배열을 직렬화 프로퍼티로 편집합니다.
     private SerializedProperty _cells;
+    // 확대 모드에서 편집할 면입니다.
     private FaceType _face;
+    // 전개도와 한 면 확대 중 선택한 탭 번호입니다.
     private int _mode;
+    // 한 번의 드래그를 묶는 Undo 그룹이며 음수이면 편집 중이 아닙니다.
     private int _undoGroup = -1;
+    // 보드가 드래그 입력을 소유하는지 확인할 컨트롤 ID입니다.
     private int _boardId;
+    // 칸 기호의 글꼴과 정렬에 사용하는 스타일입니다.
     private GUIStyle _symbolStyle;
 
     #endregion
@@ -48,6 +66,7 @@ public sealed class StageDataEditor : Editor
         _cells = serializedObject.FindProperty("_cells");
         EditorGUILayout.PropertyField(serializedObject.FindProperty("_stageName"), new GUIContent("스테이지 이름"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("_description"), new GUIContent("설명"));
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("_npcStartDirection"), new GUIContent("NPC 최초 방향"));
 
         if (_cells.arraySize == StageData.CellCount)
         {
@@ -83,11 +102,16 @@ public sealed class StageDataEditor : Editor
         else EditorGUILayout.HelpBox("스테이지에 150칸이 필요합니다. 원본 데이터를 확인하세요.", MessageType.Error);
 
         serializedObject.ApplyModifiedProperties();
-        if (Application.isPlaying && GUILayout.Button("플레이 중인 맵에 다시 배치"))
+        if (Application.isPlaying && GUILayout.Button(new GUIContent("플레이 중인 맵에 다시 배치",
+            "TestScene_JW에서는 선택한 스테이지로 커스텀 맵 테스트를 시작합니다.")))
         {
-            var map = Object.FindFirstObjectByType<PlayableCubeMap>();
-            if (map) map.LoadStage((StageData)target);
-            else Debug.LogWarning("실행 중인 Scene에 PlayableCubeMap이 없습니다.");
+            var map = Object.FindFirstObjectByType<PlayableCubemap>();
+            if (map)
+            {
+                if (!map.LoadStage((StageData)target))
+                    Debug.LogWarning("재배치에 실패해 현재 맵을 유지합니다. Console의 배치 오류를 확인하세요.", target);
+            }
+            else Debug.LogWarning("실행 중인 Scene에 PlayableCubemap이 없습니다.");
         }
     }
 
@@ -123,6 +147,7 @@ public sealed class StageDataEditor : Editor
 
     /// <summary>브러시를 표시할 탭 번호를 반환합니다.</summary>
     /// <param name="type">배치할 오브젝트의 분류입니다.</param>
+    /// <returns>해당 분류의 브러시 탭 번호입니다.</returns>
     private static int GroupOf(MapObjectType type) => type switch
     {
         MapObjectType.InteractableWall or MapObjectType.StaticWall => 1,
@@ -133,6 +158,7 @@ public sealed class StageDataEditor : Editor
 
     /// <summary>Prefab의 실제 표시 색상을 읽습니다.</summary>
     /// <param name="definition">선택한 카탈로그 정의입니다.</param>
+    /// <returns>브러시 미리보기에 적용할 색상입니다.</returns>
     private Color PreviewColor(MapObjectDefinition definition)
     {
         var prefab = definition.Prefab;
@@ -205,6 +231,8 @@ public sealed class StageDataEditor : Editor
                     _symbolStyle.normal.textColor = color.grayscale > 0.55f ? Color.black : Color.white;
                     var symbol = definition && (uint)value < _symbols.Length &&
                         (uint)definition.Subtype < _symbols[value].Length ? _symbols[value][definition.Subtype] : "?";
+                    if (value == (int)MapObjectType.Npc)
+                        symbol = "N" + "↑→↓←"[serializedObject.FindProperty("_npcStartDirection").intValue & 3];
                     GUI.Label(rect, symbol, _symbolStyle);
                 }
             }
@@ -225,6 +253,7 @@ public sealed class StageDataEditor : Editor
     /// <param name="face">가리킨 면입니다.</param>
     /// <param name="x">열 번호입니다.</param>
     /// <param name="y">행 번호입니다.</param>
+    /// <returns>칸 좌표와 경계 정보를 담은 안내 문구입니다.</returns>
     private static string DescribeCell(FaceType face, int x, int y)
     {
         var text = $"{face} ({x}, {y})";
@@ -255,6 +284,7 @@ public sealed class StageDataEditor : Editor
     /// <param name="face">출발 면입니다.</param>
     /// <param name="edge">출발 변입니다.</param>
     /// <param name="offset">변을 따라 센 칸 번호입니다.</param>
+    /// <returns>모서리를 넘었을 때의 도착 위치와 방향 설명입니다.</returns>
     private static string DescribeEdge(FaceType face, CubeEdge edge, int offset)
     {
         const string arrows = "↑→↓←";
@@ -310,16 +340,19 @@ public sealed class StageDataEditor : Editor
 
     /// <summary>해당 칸의 세부 종류를 편집할 직렬화 프로퍼티입니다.</summary>
     /// <param name="index">조회할 칸입니다.</param>
+    /// <returns>해당 칸의 세부 번호를 편집할 프로퍼티입니다.</returns>
     private SerializedProperty Subtype(int index) =>
         _cells.GetArrayElementAtIndex(index).FindPropertyRelative("_subtype");
 
     /// <summary>칸에 저장된 분류와 일치하는 카탈로그 정의를 조회합니다.</summary>
     /// <param name="index">조회할 칸입니다.</param>
+    /// <returns>해당 칸과 일치하는 정의이며 찾지 못하면 null입니다.</returns>
     private MapObjectDefinition DefinitionAt(int index) =>
         _catalog.Find((MapObjectType)Occupant(index).intValue, Subtype(index).intValue);
 
     /// <summary>칸의 점유 정보를 Undo가 가능한 직렬화 프로퍼티로 조회합니다.</summary>
     /// <param name="index">조회할 칸의 배열 인덱스입니다.</param>
+    /// <returns>점유 종류를 읽고 쓸 프로퍼티입니다.</returns>
     private SerializedProperty Occupant(int index)
         => _cells.GetArrayElementAtIndex(index).FindPropertyRelative("_occupant");
 
@@ -340,6 +373,8 @@ public sealed class StageDataEditor : Editor
         if (missing > 0) EditorGUILayout.HelpBox($"정의가 없는 칸이 {missing}개 있습니다.", MessageType.Error);
         if (_counts[1] != 1)
             EditorGUILayout.HelpBox("플레이어를 한 명 배치하세요.", MessageType.Warning);
+        if (_counts[4] != 1 || _counts[5] != 1)
+            EditorGUILayout.HelpBox("NPC를 실행하려면 NPC와 도착 지점을 하나씩 배치하세요.", MessageType.Warning);
     }
 
     #endregion

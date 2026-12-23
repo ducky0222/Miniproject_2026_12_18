@@ -1,0 +1,321 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8912b96d16a1a6f4ec605af1564a5d29, type: 3}
+  m_Name: 07.IceCave
+  m_EditorClassIdentifier: Assembly-CSharp::StageData
+  _stageName: "\uC5BC\uC74C\uB3D9\uAD7401"
+  _npcStartDirection: 1
+  _description: "06\uC2A4\uD14C\uC774\uC9C0 \uC608\uC0C1 \uB09C\uC774\uB3C4\uAC00
+    \uB192\uC544 \uC774 \uC2A4\uD14C\uC774\uC9C0\uC758 \uB09C\uC774\uB3C4\uB97C \uB0AE\uCD94\uACE0
+    \uBB3C \uC6D0\uC18C\uC758 \uC6D0\uC18C\uBC18\uC751\uC744 \uCDA9\uBD84\uD788 \uD655\uC778
+    \uD560 \uC218 \uC788\uB3C4\uB85D \uD558\uC600\uC74C"
+  _cells:
+  - _occupant: 3
+    _subtype: 1
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 6
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 4
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 6
+    _subtype: 0
+  - _occupant: 6
+    _subtype: 1
+  - _occupant: 3
+    _subtype: 3
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 1
+    _subtype: 0
+  - _occupant: 6
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 3
+    _subtype: 3
+  - _occupant: 3
+    _subtype: 0
+  - _occupant: 7
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 6
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 7
+    _subtype: 1
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 6
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 7
+    _subtype: 0
+  - _occupant: 3
+    _subtype: 1
+  - _occupant: 6
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 3
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 7
+    _subtype: 2
+  - _occupant: 7
+    _subtype: 2
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 3
+    _subtype: 4
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 3
+    _subtype: 1
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 7
+    _subtype: 0
+  - _occupant: 3
+    _subtype: 1
+  - _occupant: 7
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 6
+    _subtype: 1
+  - _occupant: 6
+    _subtype: 1
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 5
+    _subtype: 0
+  - _occupant: 6
+    _subtype: 1
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 6
+    _subtype: 3
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 6
+    _subtype: 1
+  - _occupant: 6
+    _subtype: 1
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 7
+    _subtype: 0
+  - _occupant: 3
+    _subtype: 1
+  - _occupant: 7
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 3
+    _subtype: 1
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 3
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 7
+    _subtype: 2
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 3
+    _subtype: 4
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 3
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 7
+    _subtype: 2
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 7
+    _subtype: 2
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0

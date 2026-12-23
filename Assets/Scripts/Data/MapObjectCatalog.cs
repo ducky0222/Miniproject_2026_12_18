@@ -7,12 +7,15 @@ public sealed class MapObjectCatalog : ScriptableObject
 {
     #region Constants and Fields
 
+    // 분류와 세부 번호로 조회할 정의 목록입니다.
+    [Tooltip("같은 분류와 세부 번호 조합은 한 번만 등록하세요.")]
     [SerializeField] private List<MapObjectDefinition> _definitions = new();
 
     #endregion
 
     #region Public Properties
 
+    /// <summary>배치 도구와 풀이 참조하는 오브젝트 정의 목록입니다.</summary>
     public IReadOnlyList<MapObjectDefinition> Definitions => _definitions;
 
     #endregion
@@ -22,6 +25,7 @@ public sealed class MapObjectCatalog : ScriptableObject
     /// <summary>일치하는 배치 정의를 찾습니다. 등록되지 않은 조합은 null을 반환합니다.</summary>
     /// <param name="type">맵 오브젝트 분류입니다.</param>
     /// <param name="subtype">해당 세부 enum의 숫자 값입니다.</param>
+    /// <returns>분류와 세부 번호가 일치하는 정의이며 없으면 null입니다.</returns>
     public MapObjectDefinition Find(MapObjectType type, int subtype = 0)
     {
         foreach (var entry in _definitions)
@@ -33,6 +37,7 @@ public sealed class MapObjectCatalog : ScriptableObject
 
     /// <summary>누락된 참조, 중복 분류 및 같은 Prefab의 상충하는 설정을 검사합니다.</summary>
     /// <param name="error">첫 오류의 내용입니다. 유효하면 null입니다.</param>
+    /// <returns>검증을 통과하면 true이고 실패하면 error에 원인을 기록합니다.</returns>
     public bool Validate(out string error)
     {
         for (int i = 0; i < _definitions.Count; i++)

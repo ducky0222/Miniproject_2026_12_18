@@ -1,0 +1,19 @@
+요청
+기획서에 따라 NPC 자동 이동과 Goal 도착을 구현하고 TestScene_JW에서 MonoBehaviour.OnGUI로 검증한다.
+
+구현
+NpcRun은 실행 직전 보드를 변경하지 않고 이동 방향, 위치, 경로 횟수를 관리한다.
+Npc와 Goal은 이동과 사망, 성공 표시를 담당한다. PlayableCubemap에서 자동 이동과 면 전환, 관찰자 및 복구를 처리한다.
+StageData와 StageDataEditor에 최초 진행 방향과 배치 검사를 추가했다. 기존 데이터의 기본 방향은 동쪽이다.
+NpcExamples, NpcChecks와 PlayableCubemap의 NPC 및 GUI 부분 파일을 추가했다. 기존 예제 검사 이후 NPC 모드로도 복귀한다.
+Scene, Prefab, 기존 스테이지 에셋은 수정하지 않았다. 원본은 Miniproject_2026_12_18_Backup에 20261223_1442 시각으로 보관했다.
+
+사용법
+1 상호작용, 2 커스텀 맵, 3 NPC 테스트. Space 시작, T 실행 직전 복귀, R 최초 배치, Page Up과 Page Down 예제 전환.
+3번 모드 첫 화면에서 Page Up으로 15번을 연다. 즉시 출발하면 실패하고 D 두 번으로 물과 불구덩이를 반응시킨 뒤 출발하면 성공한다.
+
+검증
+Unity 편집 및 Play 모드에서 예제 15개와 첫 스테이지 풀이, 24개 면 경계, 네 방향 직렬화 왕복, 기존 36개 예제를 자체 검증했다.
+커스텀 맵 전환과 Input System 입력을 확인했다. Unity 최종 오류 및 경고 0건, C# Editor 빌드 정상. Play 종료 및 설정 복원.
+Inspector에서 직접 Undo 및 Redo를 수행하거나 스테이지 에셋을 디스크에 저장 후 다시 열지는 않았다. 버튼 마우스 클릭과 시각적 배치는 미검증이다.
+영구 저장과 스테이지 해금, 완성형 UI는 후속 작업이다.

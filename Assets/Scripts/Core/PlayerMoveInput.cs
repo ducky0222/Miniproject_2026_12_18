@@ -6,6 +6,7 @@ public sealed class PlayerMoveInput : MonoBehaviour
 {
     #region Constants and Fields
 
+    // 이동 방향을 읽는 데 사용하는 입력 액션입니다.
     private InputAction _moveAction;
 
     #endregion

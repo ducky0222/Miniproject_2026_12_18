@@ -1,0 +1,6 @@
+요청에 따라 unity-solid-principles의 Coding Convention에 주석 작성 방식을 추가했다.
+검토 대상 31개 중 29개 C# 파일의 설명을 보완했다. MapEnums.cs와 IPoolable.cs는 기존 설명을 유지했다.
+Inspector 직렬화 필드 35개 중 기존 툴팁 4개를 유지하고 31개를 추가했다.
+20261223_1253 백업과 비교해 주석과 툴팁 외의 실행 코드 변경이 없음을 확인했다.
+Unity 재컴파일과 도메인 재로드가 완료됐고 Console 오류는 0건이었다. 두 C# 프로젝트 빌드도 경고와 오류 없이 완료됐다.
+Play Mode 테스트와 Inspector 툴팁의 실제 표시는 확인하지 않았다.

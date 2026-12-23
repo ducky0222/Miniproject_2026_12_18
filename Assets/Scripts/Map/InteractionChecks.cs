@@ -12,11 +12,15 @@ public sealed partial class PlayableCubemap
     /// <summary>예제를 검증하고 플레이 모드에서는 커스텀 맵 전환도 검사한 뒤 이전 모드의 초기 배치를 복원합니다.</summary>
     /// <returns>검증을 마친 배치 수를 포함한 메시지입니다.</returns>
     /// <exception cref="InvalidOperationException">실행할 맵이 준비되지 않았거나 기대한 결과와 다를 때 발생합니다.</exception>
-    public static string VerifyExamples()
+    public static string VerifyExamples() => VerifyExamples(UnityEngine.Application.isPlaying ? FindTestMap() : null);
+
+    /// <summary>지정된 테스트 맵에만 예제를 적용합니다.</summary>
+    /// <param name="map">편집 모드의 논리 검사에서는 null입니다.</param>
+    /// <returns>검증한 배치 수와 전환 결과입니다.</returns>
+    private static string VerifyExamples(PlayableCubemap map)
     {
-        var map = UnityEngine.Application.isPlaying ? UnityEngine.Object.FindFirstObjectByType<PlayableCubemap>() : null;
-        if (UnityEngine.Application.isPlaying && (!map || map._interaction == null))
-            throw new InvalidOperationException("TestScene_JW에서 실행하세요.");
+        if (UnityEngine.Application.isPlaying && (!map || map._testMode == TestMode.None || map._interaction == null))
+            throw new InvalidOperationException("플레이 전에 PlayableCubemap의 테스트 모드를 켜세요.");
         int count = InteractionExamples.Cases.Length;
         var previousMode = map ? map._testMode : TestMode.None;
         int previousExample = map ? map._example : 0;

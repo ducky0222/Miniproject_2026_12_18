@@ -68,7 +68,7 @@ internal sealed class NpcRun
             _visits.TryGetValue(key, out int count);
             _visits[key] = count + 1;
             if (count + 1 >= 5) State = NpcState.Repeated;
-            Step = new CubeMovePlan(Position, target, -1, arrival);
+            Step = new CubeMovePlan(Position, target, arrival);
             return;
         }
         State = NpcState.Stuck;

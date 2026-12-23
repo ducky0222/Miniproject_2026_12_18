@@ -103,7 +103,7 @@ public sealed class StageDataEditor : Editor
 
         serializedObject.ApplyModifiedProperties();
         if (Application.isPlaying && GUILayout.Button(new GUIContent("플레이 중인 맵에 다시 배치",
-            "TestScene_JW에서는 선택한 스테이지로 커스텀 맵 테스트를 시작합니다.")))
+            "PlayableCubemap의 테스트 모드가 켜져 있으면 선택한 스테이지로 커스텀 맵 테스트를 시작합니다.")))
         {
             var map = Object.FindFirstObjectByType<PlayableCubemap>();
             if (map)

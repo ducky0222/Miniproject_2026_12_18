@@ -7,7 +7,7 @@ public sealed class Player : MonoBehaviour
     #region Constants and Fields
 
     /// <summary>Animator의 Action 정수값에 대응하는 동작입니다.</summary>
-    public enum PlayerAction { Idle = 0, Walk = 1, Push = 2 }
+    public enum PlayerAction { Idle = 0, Walk = 1, Push = 2, Turn = 3 }
     /// <summary>Animator의 Direction 정수값에 대응하는 화면 방향입니다.</summary>
     public enum PlayerDirection { Down = 0, Left = 1, Right = 2, Up = 3 }
 
@@ -15,6 +15,21 @@ public sealed class Player : MonoBehaviour
     private static readonly int ActionHash = Animator.StringToHash("Action");
     // 시선 변경에 사용할 Animator 파라미터 ID입니다.
     private static readonly int DirectionHash = Animator.StringToHash("Direction");
+    // 같은 도착 방향이라도 시작 방향에 따라 다른 회전 클립을 선택합니다.
+    private static readonly int PreviousDirectionHash = Animator.StringToHash("PreviousDirection");
+    // 걷기와 밀기에는 영향을 주지 않는 회전 전용 속도입니다.
+    private static readonly int TurnSpeedHash = Animator.StringToHash("TurnSpeed");
+    // 방향 enum 순서에 맞춰 회전 클립의 이름을 해석합니다.
+    private const string DirectionCodes = "DLRU";
+    // 원본 길이를 한 번만 읽어 방향 조합별로 보관합니다.
+    private readonly float[,] _turnLengths = new float[4, 4];
+    // 직각 방향으로 돌 때의 실제 재생 시간입니다.
+    [Header("방향 전환 설정")]
+    [Tooltip("90도 회전 후 이동하기까지 걸리는 시간(초)입니다.")]
+    [SerializeField, Min(0.01f)] private float _turn90Duration = 0.15f;
+    // 반대 방향으로 돌 때의 실제 재생 시간입니다.
+    [Tooltip("180도 회전 후 이동하기까지 걸리는 시간(초)입니다.")]
+    [SerializeField, Min(0.01f)] private float _turn180Duration = 0.22f;
     // 활성화와 이동 시 표시 상태를 동기화할 Animator입니다.
     private Animator _animator;
 
@@ -26,13 +41,37 @@ public sealed class Player : MonoBehaviour
     public PlayerAction CurrentAction { get; private set; }
     /// <summary>대기 상태에서도 유지하는 화면 기준 시선입니다.</summary>
     public PlayerDirection CurrentDirection { get; private set; }
+    /// <summary>가장 최근 회전을 시작할 때 바라보던 화면 방향입니다.</summary>
+    public PlayerDirection PreviousDirection { get; private set; }
 
     #endregion
 
     #region Public Methods
 
     /// <summary>새 배치를 시작할 때 아래를 바라보는 대기 상태로 되돌립니다.</summary>
-    public void ResetState() => SetAnimation(PlayerAction.Idle, PlayerDirection.Down);
+    public void ResetState()
+    {
+        PreviousDirection = PlayerDirection.Down;
+        SetAnimation(PlayerAction.Idle, PlayerDirection.Down);
+    }
+
+    /// <summary>방향이 달라질 때만 기존 시선을 저장하고 해당 클립의 재생 배율을 설정합니다.</summary>
+    /// <param name="screen">입력이 가리키는 화면 기준 방향입니다.</param>
+    /// <returns>제자리 회전 시간(초)입니다. 같은 방향이거나 클립이 없으면 0입니다.</returns>
+    internal float BeginTurn(CubeEdge screen)
+    {
+        var target = ToDirection(screen);
+        float length = _turnLengths[(int)CurrentDirection, (int)target];
+        if (target == CurrentDirection || length <= 0f) return 0f;
+        PreviousDirection = CurrentDirection;
+        // enum 순서에서 반대 방향인 아래·위와 왼쪽·오른쪽은 합이 모두 3입니다.
+        bool opposite = (int)target + (int)PreviousDirection == 3;
+        float duration = Mathf.Max(0.01f, opposite ? _turn180Duration : _turn90Duration);
+        _animator.SetInteger(PreviousDirectionHash, (int)PreviousDirection);
+        _animator.SetFloat(TurnSpeedHash, length / duration);
+        SetAnimation(PlayerAction.Turn, target);
+        return duration;
+    }
 
     /// <summary>시선은 유지하고 걷기나 밀기 동작을 종료합니다.</summary>
     public void Idle() => SetAnimation(PlayerAction.Idle, CurrentDirection);
@@ -43,20 +82,24 @@ public sealed class Player : MonoBehaviour
     /// <param name="pushed">이동 시 밀기 동작을 사용할지 나타냅니다.</param>
     public void ShowStep(CubeEdge screen, bool moved, bool pushed)
     {
-        var direction = screen switch
-        {
-            CubeEdge.North => PlayerDirection.Up,
-            CubeEdge.East => PlayerDirection.Right,
-            CubeEdge.West => PlayerDirection.Left,
-            _ => PlayerDirection.Down
-        };
         var action = !moved ? PlayerAction.Idle : pushed ? PlayerAction.Push : PlayerAction.Walk;
-        SetAnimation(action, direction);
+        SetAnimation(action, ToDirection(screen));
     }
 
     #endregion
 
     #region Private Methods
+
+    /// <summary>회전과 이동에 동일한 화면 방향을 적용합니다.</summary>
+    /// <param name="screen">큐브 회전을 반영하기 전 화면 방향입니다.</param>
+    /// <returns>Animator가 사용하는 방향 값입니다.</returns>
+    private static PlayerDirection ToDirection(CubeEdge screen) => screen switch
+    {
+        CubeEdge.North => PlayerDirection.Up,
+        CubeEdge.East => PlayerDirection.Right,
+        CubeEdge.West => PlayerDirection.Left,
+        _ => PlayerDirection.Down
+    };
 
     /// <summary>달라진 파라미터만 Animator에 전달한 뒤 표시 상태를 보관합니다.</summary>
     /// <param name="action">표시할 동작입니다.</param>
@@ -74,7 +117,21 @@ public sealed class Player : MonoBehaviour
     #region MonoBehaviour Methods
 
     /// <summary>첫 활성화 전에 애니메이션을 제어할 컴포넌트를 확보합니다.</summary>
-    private void Awake() => _animator = GetComponent<Animator>();
+    private void Awake()
+    {
+        _animator = GetComponent<Animator>();
+        var controller = _animator.runtimeAnimatorController;
+        if (!controller) return;
+        foreach (var clip in controller.animationClips)
+        {
+            if (!clip) continue;
+            string key = clip.name;
+            if (key.Length != 8 || !key.StartsWith("Turn_") || key[6] != '_') continue;
+            int from = DirectionCodes.IndexOf(key[5]);
+            int to = DirectionCodes.IndexOf(key[7]);
+            if (from >= 0 && to >= 0) _turnLengths[from, to] = clip.length;
+        }
+    }
 
     /// <summary>다시 활성화될 때 저장된 방향과 동작을 Animator에 반영합니다.</summary>
     private void OnEnable()

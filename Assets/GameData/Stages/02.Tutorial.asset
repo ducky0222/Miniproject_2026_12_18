@@ -1,0 +1,321 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8912b96d16a1a6f4ec605af1564a5d29, type: 3}
+  m_Name: 02.Tutorial
+  m_EditorClassIdentifier: Assembly-CSharp::StageData
+  _stageName: "\uD29C\uD1A0\uB9AC\uC5BC02"
+  _description: "\uAD6C\uBA4D\uC744 \uC774\uC6A9\uD55C \uB9F5 \uC774\uB3D9, \uBC14\uB78C\uC744
+    \uC774\uC6A9\uD55C \uC7A5\uC560\uBB3C \uC774\uB3D9, \uD568\uC815\uC758 \uD655\uC0B0\uC5D0
+    \uB530\uB978 \uC5F0\uC1C4\uBC18\uC751, \uBA74\uC744 \uB118\uB098\uB4E4\uBA70
+    \uC6D0\uC18C\uC544\uC774\uD15C\uC744 \uD65C\uC6A9\uD558\uC5EC \uC790\uC560\uBB3C
+    \uC81C\uAC70\uB97C \uC775\uD788\uB294 \uBC29\uD5A5\uC73C\uB85C \uC124\uACC4\uD558\uC600"
+  _cells:
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 7
+    _subtype: 1
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 4
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 6
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 1
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 3
+    _subtype: 4
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 7
+    _subtype: 1
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 6
+    _subtype: 0
+  - _occupant: 6
+    _subtype: 2
+  - _occupant: 3
+    _subtype: 3
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 3
+    _subtype: 3
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 3
+    _subtype: 3
+  - _occupant: 3
+    _subtype: 4
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 7
+    _subtype: 0
+  - _occupant: 7
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 7
+    _subtype: 0
+  - _occupant: 5
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 7
+    _subtype: 0
+  - _occupant: 7
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 3
+    _subtype: 3
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 7
+    _subtype: 1
+  - _occupant: 3
+    _subtype: 4
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 7
+    _subtype: 1
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 3
+    _subtype: 3
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 3
+    _subtype: 4
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 0
+    _subtype: 0
+  - _occupant: 2
+    _subtype: 0

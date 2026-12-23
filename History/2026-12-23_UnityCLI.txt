@@ -1,0 +1,2 @@
+요청: Unity CLI 미사용 표시의 의미와 설정 확인.
+확인: 현재 PowerShell에서 unity 명령을 찾지 못함. Editor 실행 파일과 Test Framework 의존성은 확인했고 com.unity.pipeline은 manifest와 잠금 파일에 없음. 설정 변경과 테스트 실행은 하지 않음.

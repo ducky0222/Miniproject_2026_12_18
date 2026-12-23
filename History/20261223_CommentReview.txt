@@ -1,0 +1,35 @@
+요청은 개정된 Coding Convention에 따른 주석 필요 여부 검토였다.
+Assets/Scripts와 Assets/Editor의 C# 파일 31개를 점검했다. 소스는 변경하지 않았다.
+우선 Plan의 실패 반환값, _pending의 적용 시점, BoxTarget과 Pushed의 차이, VerifyExamples의 실행 조건을 설명할 필요가 있다.
+
+아래는 선언 바로 위나 같은 줄에 // 주석이 보이지 않는 후보의 검토 당시 줄 번호다.
+접근 제한자로 시작하는 선언을 검색했고 enum은 제외했다. 특성과 선언이 한 줄에 있는 필드 등은 빠질 수 있고 묶음 설명이 있는 선언도 포함될 수 있다.
+Movement2D.cs  16, 20, 21, 22, 23, 24, 25, 26, 27, 28
+PlayerMoveInput.cs  9
+PlayerPush2D.cs  9, 10
+Pushable2D.cs  9, 10
+MapObjectCatalog.cs  16
+MapObjectDefinition.cs  23, 29, 30, 31, 32, 33, 34, 50
+CubeBoard.cs  6, 12
+CubeMovePlan.cs  6, 7, 8, 9, 10
+CubeOrientation.cs  6
+CubeTopology.cs  16
+CubeTransition.cs  9, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 33
+InteractionBoard.cs  15, 16, 17, 18, 19, 20, 21, 27, 61, 62, 68, 86, 114, 129
+InteractionChecks.cs  9, 11
+InteractionExamples.cs  6, 19
+PlayableCubemap.cs  15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 35, 36, 37
+PlayableCubeMap.Interactions.cs  5, 9, 10, 11, 17, 26, 51, 70, 81, 91
+Goal.cs  3
+MapObject.cs  10, 11, 12, 13, 19, 20
+Npc.cs  3
+Player.cs  12, 13, 14, 20, 21, 27, 29, 31, 48, 60, 62
+ComponentPool.cs  13, 14, 15, 16, 17, 18, 19, 20, 21
+MapObjectPool.cs  12, 13, 14, 15, 21, 22
+CellData.cs  17, 18
+StageCatalog.cs  16
+StageData.cs  10, 11, 21, 22, 23
+SingletonDontDestroy.cs  14, 32, 37, 38
+SingletonMonoBehaviour.cs  13, 30, 35, 36
+Utility.cs  47, 79, 85
+StageDataEditor.cs  10, 11, 12, 13, 14, 21, 22, 23, 24, 25, 26, 28, 33, 34, 35, 36, 37, 38

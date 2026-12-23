@@ -1,0 +1,2 @@
+요청: Editor를 연 뒤 Pipeline 연동 재확인.
+결과: 현재 프로젝트 Main Editor 6000.3.26f1에서 ready 응답 확인. 컴파일 완료, 실패 없음. Console 오류와 경고 각 0건. Play Mode 제어 명령을 조회했으며 정지 상태를 유지함.

@@ -1,0 +1,1053 @@
+fileFormatVersion: 2
+guid: 9c569bb8f66edf2478d562aea31800f3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8966407015422602778
+    second: Ice_Melt_06_0
+  - first:
+      213: -2857382759850836699
+    second: Ice_Melt_06_1
+  - first:
+      213: 1015691124020405820
+    second: Ice_Melt_06_2
+  - first:
+      213: 236341969354599766
+    second: Ice_Melt_06_3
+  - first:
+      213: 8799114936878184732
+    second: Ice_Melt_06_4
+  - first:
+      213: 7418924426466816468
+    second: Ice_Melt_06_5
+  - first:
+      213: 27590339438490800
+    second: Ice_Melt_06_6
+  - first:
+      213: -7953586898257089056
+    second: Ice_Melt_06_7
+  - first:
+      213: -7920844669481552728
+    second: Ice_Melt_06_8
+  - first:
+      213: -6490608417303389806
+    second: Ice_Melt_06_9
+  - first:
+      213: 3513540617193001770
+    second: Ice_Melt_06_10
+  - first:
+      213: -2113155513859387828
+    second: Ice_Melt_06_11
+  - first:
+      213: -5188404157243735730
+    second: Ice_Melt_06_12
+  - first:
+      213: -9210527598459985761
+    second: Ice_Melt_06_13
+  - first:
+      213: 8484573174614052028
+    second: Ice_Melt_06_14
+  - first:
+      213: -707032659570779292
+    second: Ice_Melt_06_15
+  - first:
+      213: 1474705447786945827
+    second: Ice_Melt_06_16
+  - first:
+      213: -6804583701431567654
+    second: Ice_Melt_06_17
+  - first:
+      213: 255820366587951773
+    second: Ice_Melt_06_18
+  - first:
+      213: 3486379082900621765
+    second: Ice_Melt_06_19
+  - first:
+      213: 5128915530754905675
+    second: Ice_Melt_06_20
+  - first:
+      213: 4894126032632577863
+    second: Ice_Melt_06_21
+  - first:
+      213: 134230128416965058
+    second: Ice_Melt_06_22
+  - first:
+      213: 9171916812493945916
+    second: Ice_Melt_06_23
+  - first:
+      213: -8132804628382572216
+    second: Ice_Melt_06_24
+  - first:
+      213: -7788460367844632949
+    second: Ice_Melt_06_25
+  - first:
+      213: -6294998999659205066
+    second: Ice_Melt_06_26
+  - first:
+      213: -3136388489459377877
+    second: Ice_Melt_06_27
+  - first:
+      213: -4759561459152991819
+    second: Ice_Melt_06_28
+  - first:
+      213: -3964570445639278017
+    second: Ice_Melt_06_29
+  - first:
+      213: -911197781274038000
+    second: Ice_Melt_06_30
+  - first:
+      213: -381935449988068490
+    second: Ice_Melt_06_31
+  - first:
+      213: 3550108902222133962
+    second: Ice_Melt_06_32
+  - first:
+      213: -7777673301390077765
+    second: Ice_Melt_06_33
+  - first:
+      213: -4334430155495051495
+    second: Ice_Melt_06_34
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 256
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Ice_Melt_06_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 190
+        width: 256
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1ea5d9aca31f6c70800000000000000
+      internalID: 8966407015422602778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 198
+        width: 5
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52df3cbd4898858d0800000000000000
+      internalID: -2857382759850836699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 190
+        width: 5
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c36e0c822b5781e00800000000000000
+      internalID: 1015691124020405820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 171
+        width: 7
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65da5e8d4c7a74300800000000000000
+      internalID: 236341969354599766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_4
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 222
+        width: 13
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1935765a6cbc1a70800000000000000
+      internalID: 8799114936878184732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_5
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 201
+        width: 17
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d1f50f657055f660800000000000000
+      internalID: 7418924426466816468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_6
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 219
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b4b67d7445026000800000000000000
+      internalID: 27590339438490800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_7
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 217
+        width: 15
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ed6f2f1bde2f9190800000000000000
+      internalID: -7953586898257089056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_8
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 166
+        width: 33
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a471825db1831290800000000000000
+      internalID: -7920844669481552728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_9
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 190
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 299987e780abce5a0800000000000000
+      internalID: -6490608417303389806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_10
+      rect:
+        serializedVersion: 2
+        x: 69
+        y: 186
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2312b7639a92c030800000000000000
+      internalID: 3513540617193001770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_11
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 218
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4ec04191409ca2e0800000000000000
+      internalID: -2113155513859387828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_12
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 164
+        width: 29
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e41c35888e51ff7b0800000000000000
+      internalID: -5188404157243735730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_13
+      rect:
+        serializedVersion: 2
+        x: 122
+        y: 210
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f906cdbd2f1ad2080800000000000000
+      internalID: -9210527598459985761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_14
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 189
+        width: 14
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cbccdaf59524fb570800000000000000
+      internalID: 8484573174614052028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_15
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 208
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46b1fa9ca8d1036f0800000000000000
+      internalID: -707032659570779292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_16
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 185
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32d9cab9ac4377410800000000000000
+      internalID: 1474705447786945827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_17
+      rect:
+        serializedVersion: 2
+        x: 173
+        y: 196
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ada32cffc234191a0800000000000000
+      internalID: -6804583701431567654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_18
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 167
+        width: 25
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9af8cc944bdc8300800000000000000
+      internalID: 255820366587951773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_19
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 100
+        width: 22
+        height: 98
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c9c4a4ed4b126030800000000000000
+      internalID: 3486379082900621765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_20
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 171
+        width: 13
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4651a540819d2740800000000000000
+      internalID: 5128915530754905675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_21
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 177
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74f7e0d42bd6be340800000000000000
+      internalID: 4894126032632577863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_22
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 164
+        width: 15
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c1c2723791ecd100800000000000000
+      internalID: 134230128416965058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_23
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 165
+        width: 21
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3c722efeb1394f70800000000000000
+      internalID: 9171916812493945916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_24
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 181
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 841aa99a749722f80800000000000000
+      internalID: -8132804628382572216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_25
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 165
+        width: 18
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b86996b7f84d9e390800000000000000
+      internalID: -7788460367844632949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_26
+      rect:
+        serializedVersion: 2
+        x: 222
+        y: 167
+        width: 18
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63eafdb13cba3a8a0800000000000000
+      internalID: -6294998999659205066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_27
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 134
+        width: 22
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b295620494f4974d0800000000000000
+      internalID: -3136388489459377877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_28
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 7
+        width: 248
+        height: 160
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b9cb84f114a2fdb0800000000000000
+      internalID: -4759561459152991819
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_29
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 162
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f32a8a45f240bf8c0800000000000000
+      internalID: -3964570445639278017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_30
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 109
+        width: 5
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01179071276ca53f0800000000000000
+      internalID: -911197781274038000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_31
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 15
+        width: 7
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67b05585bb713baf0800000000000000
+      internalID: -381935449988068490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_32
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 33
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: acaf6eebc35844130800000000000000
+      internalID: 3550108902222133962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_33
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 0
+        width: 178
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb0da9b1757201490800000000000000
+      internalID: -7777673301390077765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ice_Melt_06_34
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 0
+        width: 40
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91fe9f50db209d3c0800000000000000
+      internalID: -4334430155495051495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Ice_Melt_06_0: 8966407015422602778
+      Ice_Melt_06_1: -2857382759850836699
+      Ice_Melt_06_10: 3513540617193001770
+      Ice_Melt_06_11: -2113155513859387828
+      Ice_Melt_06_12: -5188404157243735730
+      Ice_Melt_06_13: -9210527598459985761
+      Ice_Melt_06_14: 8484573174614052028
+      Ice_Melt_06_15: -707032659570779292
+      Ice_Melt_06_16: 1474705447786945827
+      Ice_Melt_06_17: -6804583701431567654
+      Ice_Melt_06_18: 255820366587951773
+      Ice_Melt_06_19: 3486379082900621765
+      Ice_Melt_06_2: 1015691124020405820
+      Ice_Melt_06_20: 5128915530754905675
+      Ice_Melt_06_21: 4894126032632577863
+      Ice_Melt_06_22: 134230128416965058
+      Ice_Melt_06_23: 9171916812493945916
+      Ice_Melt_06_24: -8132804628382572216
+      Ice_Melt_06_25: -7788460367844632949
+      Ice_Melt_06_26: -6294998999659205066
+      Ice_Melt_06_27: -3136388489459377877
+      Ice_Melt_06_28: -4759561459152991819
+      Ice_Melt_06_29: -3964570445639278017
+      Ice_Melt_06_3: 236341969354599766
+      Ice_Melt_06_30: -911197781274038000
+      Ice_Melt_06_31: -381935449988068490
+      Ice_Melt_06_32: 3550108902222133962
+      Ice_Melt_06_33: -7777673301390077765
+      Ice_Melt_06_34: -4334430155495051495
+      Ice_Melt_06_4: 8799114936878184732
+      Ice_Melt_06_5: 7418924426466816468
+      Ice_Melt_06_6: 27590339438490800
+      Ice_Melt_06_7: -7953586898257089056
+      Ice_Melt_06_8: -7920844669481552728
+      Ice_Melt_06_9: -6490608417303389806
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

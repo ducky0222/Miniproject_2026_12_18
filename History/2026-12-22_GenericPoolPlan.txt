@@ -1,0 +1,4 @@
+요청: NPC, Player, Clear를 제외한 다량의 Wall, Dig, Item 배치에 대비하여 제네릭 Object Pool 설계 선보고.
+분석: 고정 150칸과 6개 면은 초기화 시 생성되고 회전 시 재사용. Stage_001의 일반벽 13개, Item 1개. 현재 CellData 및 Editor는 세부 종류 저장과 표시가 미완성.
+제안: 바닥과 면은 유지. Scene 범위 MapObjectPool이 Prefab별 ComponentPool<T>를 관리하고 UnityEngine.Pool.ObjectPool<T> 활용. 배치 전 설정, 반환 전 참조 정리, 면 비활성화와 반환 분리. 프리팹별 실제 수요 및 전체 유휴 예산 제한. 단계별 Profiler 검증 계획.
+설계만 진행. 스크립트와 Scene, Asset은 변경하지 않았으며 성능 실측 없음.

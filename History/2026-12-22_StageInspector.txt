@@ -1,0 +1,4 @@
+요청: 현재 면 중심 플레이와 향후 미니맵을 고려하여 Inspector 스테이지 제작 도구와 예시 맵을 만들고 함수에 XML summary와 param 작성.
+구현: Scripts/Map의 CubeTopology 및 MapEnums, Scripts/Stage의 StageData, CellData, StageCatalog, Editor/Stage의 StageDataEditor 추가. 기본 바닥 위 150칸을 전개도 또는 한 면 확대 모드에서 편집. 경계 도착 좌표와 방향 안내, Undo 및 플레이어 수 검사. GameData/Stages/Stage_001.asset과 StageCatalog.asset 연결.
+검증: Unity 6000.3.26f1 Roslyn 별도 컴파일 오류 없음. 직렬화 필드 CS0649 3건. Mono에서 모서리 120개 왕복과 인덱스 150개 확인. Asset GUID 연결과 배치 수 확인. Unity CLI 부재로 실제 Inspector 조작 및 Play Mode 미검증.
+기존 Scene, Prefab, 이동 코드 변경 없음. 현재 면 카메라와 미니맵은 별도 작업.

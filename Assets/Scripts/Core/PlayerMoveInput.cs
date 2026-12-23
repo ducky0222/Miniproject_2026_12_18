@@ -1,13 +1,12 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// <summary>
-/// 입력값만 관장하는 클래스
-/// </summary>
+/// <summary>Input System의 Player/Move 액션에서 이동 벡터를 읽습니다.</summary>
 public sealed class PlayerMoveInput : MonoBehaviour
 {
     #region Constants and Fields
 
+    // 이동 방향을 읽는 데 사용하는 입력 액션입니다.
     private InputAction _moveAction;
 
     #endregion
@@ -23,10 +22,9 @@ public sealed class PlayerMoveInput : MonoBehaviour
 
     #region MonoBehaviour Methods
 
+    /// <summary>프로젝트에 등록된 이동 액션을 캐싱합니다.</summary>
     private void Awake()
     {
-        // InputSystem에서 Player/Move 액션을 찾아서 _moveAction에 할당
-        // throwIfNotFound: true 옵션을 사용하여 액션이 없으면 예외를 발생시킴
         _moveAction = InputSystem.actions.FindAction("Player/Move", throwIfNotFound: true);
     }
 

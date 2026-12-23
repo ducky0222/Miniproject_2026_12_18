@@ -1,0 +1,4 @@
+요청: 상호작용 구현 전에 큐브맵의 Pool 연동과 16종 Custom Inspector 배치를 완료한다.
+변경: TestScene_JW에 MapObjectPool과 카탈로그를 연결했다. PlayableCubeMap은 배치가 같은 객체와 면 6개, 바닥 150칸을 유지하고 교체된 객체만 반환 및 대여한다. CubeBoard, Movement2D, CubeTransition, MapObject는 재배치 시 점유, 보간, 회전 및 표시 상태를 초기화한다.
+편집기: StageData, CellData의 기존 점유 필드에 세부 종류를 추가했다. 이전 Item은 0번 불이다. StageDataEditor에 분류별 브러시, 색상, 배치 수량, Play Mode 재배치 버튼을 추가했다. 한 칸의 초기 배치는 한 종류이며 실행 중 중첩과 상호작용은 별도 단계다.
+검증: 원본 11개 외부 백업 및 SHA-256 확인. Unity 6000.3.26f1 임시 복사본에서 Edit Mode 브러시 16종, 지우기, Undo/Redo 및 저장 후 재로드와 Play Mode 면 전환 중 초기화, 아이템 밀기, NPC 진입 차단, 16종 배치와 기존 맵 복귀 검사를 통과했다. 플레이어 1명과 일반벽 149개를 배치한 동일 맵 100회 재시작 시 동일 인스턴스 유지. 해당 구간 GC.GetAllocatedBytesForCurrentThread 차이는 0바이트였다. 화면 직접 조작과 Windows 빌드, 전체 Profiler 비교는 하지 않았다.

@@ -1,0 +1,2 @@
+요청: CLI 설치 확인 및 Pipeline 추가 방법 안내.
+결과: 사용자 PATH에 Unity bin 등록 확인. 절대 경로로 CLI 1.4.0 실행 및 pipeline install 도움말 확인. 프로젝트에 Pipeline 등록은 없으며 설치하지 않음.

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: becb39824011b4148b6a14088551454d
+guid: 13bc755b1e7663046ba89f9dff7b7a14
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -4298292603886297212
-    second: OriginalGrass_06_0
+      213: 5122640959082520049
+    second: 26268_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -126,7 +126,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: OriginalGrass_06_0
+      name: 26268_0
       rect:
         serializedVersion: 2
         x: 0
@@ -141,8 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 48f1bac66a56954c0800000000000000
-      internalID: -4298292603886297212
+      spriteID: 1fddaf5bfc6471740800000000000000
+      internalID: 5122640959082520049
       vertices: []
       indices: 
       edges: []
@@ -161,7 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      OriginalGrass_06_0: -4298292603886297212
+      26268_0: 5122640959082520049
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

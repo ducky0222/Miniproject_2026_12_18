@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8912b96d16a1a6f4ec605af1564a5d29, type: 3}
-  m_Name: 10.RavaStage
+  m_Name: 10.LavaStage
   m_EditorClassIdentifier: Assembly-CSharp::StageData
   _stageName: "\uC6A9\uC554\uC9C0\uB30002"
   _npcStartDirection: 1

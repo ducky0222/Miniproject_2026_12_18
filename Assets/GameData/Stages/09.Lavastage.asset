@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8912b96d16a1a6f4ec605af1564a5d29, type: 3}
-  m_Name: 09.Ravastage
+  m_Name: 09.Lavastage
   m_EditorClassIdentifier: Assembly-CSharp::StageData
   _stageName: "\uD654\uC0B0\uC9C0\uB30001"
   _npcStartDirection: 1
@@ -116,7 +116,7 @@ MonoBehaviour:
     _subtype: 0
   - _occupant: 0
     _subtype: 0
-  - _occupant: 6
+  - _occupant: 0
     _subtype: 0
   - _occupant: 6
     _subtype: 3
@@ -216,7 +216,7 @@ MonoBehaviour:
     _subtype: 0
   - _occupant: 0
     _subtype: 0
-  - _occupant: 0
+  - _occupant: 6
     _subtype: 0
   - _occupant: 6
     _subtype: 2

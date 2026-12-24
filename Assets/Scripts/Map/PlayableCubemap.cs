@@ -11,6 +11,12 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     [Tooltip("플레이 전에 켜면 테스트 UI와 숫자키 1·2·3을 사용합니다. 끄면 지정된 스테이지로 시작합니다.")]
     [SerializeField] private bool _enableTestMode = false;
 
+    // 예제 전환 키를 유지하면서 인게임 UI를 바로 시험할 때 사용합니다.
+    [Tooltip("테스트 모드에서도 상호작용 예제 대신 지정한 스테이지를 먼저 표시합니다.")]
+    [SerializeField] private bool _startWithStage;
+    // 관찰 기능이 없는 기존 씬에서는 비어 있습니다.
+    private CubePreviewController _preview;
+
     [Header("스테이지 설정")]
     // 재시작 시 복원할 원본 배치입니다.
     [Tooltip("처음 배치할 StageData를 지정하세요.")]
@@ -78,6 +84,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         }
 
         _transition = GetComponent<CubeTransition>();
+        _preview = GetComponent<CubePreviewController>();
         _player.GetComponent<SpriteRenderer>().sortingOrder = 2;
         for (var i = 0; i < _faces.Length; i++)
         {
@@ -88,8 +95,12 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         }
 
         for (var i = 0; i < _tiles.Length; i++) CreateFloor(i);
-        if (_enableTestMode)
-            ShowExample(0);
+        if (_enableTestMode && !_startWithStage) ShowExample(0);
+        else if (_enableTestMode)
+        {
+            _testMode = TestMode.CustomStage;
+            if (!LoadStage(_stage)) ShowExample(0);
+        }
         else LoadStage(_stage);
     }
 
@@ -180,7 +191,42 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             : input.y > 0 ? CubeEdge.North : CubeEdge.South;
 
     /// <summary>배치가 준비되고 진행 중인 이동이나 NPC 실행이 없을 때만 방향 입력을 받습니다.</summary>
-    internal bool CanAcceptStep => _run == null && _interaction != null && _pending == null && !_player.IsTurning;
+    internal bool CanAcceptStep => (!_preview || !_preview.IsPreviewing) && _run == null &&
+        _interaction != null && _pending == null && !_player.IsTurning;
+
+    /// <summary>관찰 중에도 변하지 않는 플레이 화면의 방향입니다.</summary>
+    internal CubeOrientation PlayOrientation => _orientation;
+
+    /// <summary>맵의 실제 위치를 유지한 채 관찰할 두 면을 준비합니다.</summary>
+    /// <param name="from">현재 관찰 면입니다.</param>
+    /// <param name="to">인접한 목적 면입니다.</param>
+    /// <param name="orientation">목적 면을 표시할 방향입니다.</param>
+    /// <param name="screen">눌린 버튼의 화면 방향입니다.</param>
+    internal void PreparePreview(FaceType from, FaceType to, CubeOrientation orientation, CubeEdge screen)
+    {
+        _player.GetComponent<SpriteRenderer>().enabled = false;
+        _transition.PrepareFaces(from, to, _faces, orientation, StepVector(screen));
+    }
+
+    /// <summary>관찰이 멈춘 면에 맞춰 플레이어와 NPC 표시만 갱신합니다.</summary>
+    /// <param name="face">화면에 표시할 면입니다.</param>
+    /// <param name="orientation">해당 면의 표시 방향입니다.</param>
+    internal void DisplayPreview(FaceType face, CubeOrientation orientation)
+    {
+        var root = _faces[(int)CurrentFace];
+        root.localRotation = Quaternion.AngleAxis(-90f * (face == CurrentFace
+            ? orientation.QuarterTurns : _orientation.QuarterTurns), Vector3.forward);
+        _player.transform.position = root.TransformPoint(LocalPosition(_interaction.Player));
+        _player.GetComponent<SpriteRenderer>().enabled = face == CurrentFace;
+        RefreshNpcFacing(face, orientation);
+    }
+
+    /// <summary>중단된 관찰을 정리하고 조작 가능한 면을 복원합니다.</summary>
+    internal void RestorePlayView()
+    {
+        Focus(CurrentFace, _orientation);
+        DisplayPreview(CurrentFace, _orientation);
+    }
 
     /// <summary>화면 입력을 논리 방향으로 변환하고 한 칸 이동의 전체 시간을 계산합니다.</summary>
     /// <param name="input">화면 기준 이동 입력입니다.</param>

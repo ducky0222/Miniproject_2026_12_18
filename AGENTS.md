@@ -6,7 +6,7 @@ CURRENT_PHASE: [COMPLETED]
 
 USER_APPROVAL: [GRANTED]
 
-BACKUP_STATUS: [COMPLETED: C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\]
+BACKUP_STATUS: [N/A]
 
 # 프로젝트 작업 지침
 

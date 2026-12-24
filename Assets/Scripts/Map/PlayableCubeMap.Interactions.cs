@@ -30,6 +30,7 @@ public sealed partial class PlayableCubemap
     /// <summary>일반 맵과 테스트 맵의 재배치 전에 이동과 면 회전을 취소합니다.</summary>
     private void ResetPlacement()
     {
+        if (_preview) _preview.CancelPreview();
         EndRun();
         _player.CancelMapStep();
         _interaction = _pending = null;
@@ -125,10 +126,15 @@ public sealed partial class PlayableCubemap
     }
 
     /// <summary>배치 중 화면이 회전해도 실제 출발 방향을 화면에 맞춰 표시합니다.</summary>
-    private void RefreshNpcFacing()
+    private void RefreshNpcFacing() => RefreshNpcFacing(CurrentFace, _orientation);
+
+    /// <summary>관찰 중인 면의 방향에 맞춰 NPC의 출발 방향을 표시합니다.</summary>
+    /// <param name="face">표시 중인 면입니다.</param>
+    /// <param name="orientation">화면에서 면이 돌아간 정도입니다.</param>
+    private void RefreshNpcFacing(FaceType face, CubeOrientation orientation)
     {
         if (_npcStart < 0 || !_objects[_npcStart].TryGetComponent<Npc>(out var npc)) return;
-        int turns = CubeBoard.FaceOf(_npcStart) == CurrentFace ? _orientation.QuarterTurns : 0;
+        int turns = CubeBoard.FaceOf(_npcStart) == face ? orientation.QuarterTurns : 0;
         var heading = (CubeEdge)(((int)InitialHeading + turns) & 3);
         npc.ResetState(heading);
     }

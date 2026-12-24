@@ -1,0 +1,3 @@
+요청: 자유 회전 중 맵 오브젝트가 정면을 유지하며 흐려지고 플레이어가 사라지는 원인을 조사한다.
+결과: TestScene_JW의 _keepObjectsUpright 설정과 CubeTransition.SetObject의 월드 회전 고정 및 _objectFade가 동시에 적용된다. 플레이어는 PreparePreview에서 렌더러가 꺼지고 DisplayPreview에서 원래 면에 도착한 뒤 켜진다. 입력 잠금은 CanAcceptStep에서 별도로 처리한다.
+범위: 저장된 씬과 소스를 정적으로 분석했다. 게임 소스와 씬 변경, Play Mode 실행은 하지 않았다.

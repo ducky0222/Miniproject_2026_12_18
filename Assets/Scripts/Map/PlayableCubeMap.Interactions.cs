@@ -45,16 +45,26 @@ public sealed partial class PlayableCubemap
         }
     }
 
-    /// <summary>현재 면에서 밀리는 물체를 같은 진행률로 이동시킵니다.</summary>
+    /// <summary>플레이어가 진입할 면에서 물체를 함께 밀고, 그 면을 벗어나는 물체만 접습니다.</summary>
     /// <param name="progress">출발점에서 한 칸까지의 보간 비율입니다.</param>
     private void AnimatePush(float progress)
     {
-        if (_pending == null) return;
+        if (_pending == null || _pending.Pushed.Count == 0) return;
+        var face = CubeBoard.FaceOf(_plan.Target);
+        var direction = StepVector(_plan.Arrival);
         foreach (int index in _pending.Pushed)
         {
-            if (CubeBoard.FaceOf(index) != CurrentFace) continue;
-            var start = _faces[(int)CurrentFace].TransformPoint(LocalPosition(index));
-            _objects[index].transform.position = start + _offset * progress;
+            // 다음 면부터는 보이지 않으므로 이동 확정 시 보드 배치만 갱신합니다.
+            if (CubeBoard.FaceOf(index) != face) break;
+            var item = _objects[index];
+            float distance = progress;
+            int target = CubeBoard.Advance(index, _plan.Arrival, out _);
+            if (CubeBoard.FaceOf(target) != face)
+            {
+                distance = _transition.FoldPush(index, progress, item.Definition.Prefab.transform.localScale,
+                    _offset, direction);
+            }
+            item.transform.localPosition = LocalPosition(index) + direction * distance;
         }
     }
 

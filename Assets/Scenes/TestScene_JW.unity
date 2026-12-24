@@ -1349,6 +1349,9 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  _edgeWalkDistance: 0.4
+  _playerFootOffset: 0.4
+  _npcFootOffset: 0.35
 --- !u!1 &171000
 GameObject:
   m_ObjectHideFlags: 0
@@ -1638,7 +1641,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!212 &1616229911
 SpriteRenderer:
   serializedVersion: 2

@@ -87,7 +87,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             _faces[i] = root.transform;
         }
 
-        for (int i = 0; i < _tiles.Length; i++) CreateFloor(i);
+        for (var i = 0; i < _tiles.Length; i++) CreateFloor(i);
         if (_enableTestMode)
             ShowExample(0);
         else LoadStage(_stage);
@@ -191,13 +191,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         _pending = _interaction.Plan(direction, out _plan);
         if (_pending == null) return false;
 
-        _offset = screen switch
-        {
-            CubeEdge.North => Vector3.up,
-            CubeEdge.East => Vector3.right,
-            CubeEdge.South => Vector3.down,
-            _ => Vector3.left
-        };
+        _offset = StepVector(screen);
         _halfStep = Mathf.Max(0.0005f, 0.5f / speed);
         _rotationTime = _plan.ChangesFace ? _transition.Duration : 0f;
         duration = 2f * _halfStep + _rotationTime;
@@ -206,11 +200,17 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         if (_plan.ChangesFace)
         {
             _nextOrientation = CubeOrientation.Align(screen, _plan.Arrival);
-            _transition.Prepare(_plan, _faces, _nextOrientation, _offset,
-                transform.InverseTransformPoint(_start));
+            _transition.Prepare(_plan, _faces, _nextOrientation, _offset, _player.transform, isNpc: false);
         }
         return true;
     }
+
+    /// <summary>화면 또는 면 내부 방향을 해당 좌표계의 한 칸 벡터로 변환합니다.</summary>
+    private static Vector3 StepVector(CubeEdge direction) => direction switch
+    {
+        CubeEdge.North => Vector3.up, CubeEdge.East => Vector3.right,
+        CubeEdge.South => Vector3.down, _ => Vector3.left
+    };
 
     /// <summary>일반 이동 또는 모서리 접근, 회전, 도착 이동을 시간 순서대로 표시합니다.</summary>
     /// <param name="elapsed">이번 이동의 누적 시간입니다.</param>
@@ -225,30 +225,43 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             return;
         }
 
+        float distance;
+        var afterRotation = elapsed - _halfStep - _rotationTime;
         if (elapsed < _halfStep)
         {
-            _player.transform.position = _start + _offset * (0.5f * curve.Evaluate(elapsed / _halfStep));
-            return;
+            distance = _transition.ApproachDistance * Mathf.Clamp01(curve.Evaluate(elapsed / _halfStep));
+            _player.transform.position = _start + _offset * distance;
         }
-
-        var afterRotation = elapsed - _halfStep - _rotationTime;
-        if (afterRotation < 0f)
+        else if (afterRotation < 0f)
         {
             _player.transform.position = _transition.Rotate((elapsed - _halfStep) / _rotationTime);
-            return;
+            distance = _transition.WalkProgress;
+            AnimatePush(distance);
         }
-
-        EnterFace();
-        var entry = Mathf.Clamp01(curve.Evaluate(afterRotation / _halfStep));
-        _player.transform.position = TargetPosition() - _offset * (0.5f * (1f - entry));
-        AnimatePush(entry);
+        else
+        {
+            EnterFace();
+            var entry = Mathf.Clamp01(curve.Evaluate(afterRotation / _halfStep));
+            distance = 1f - _transition.ApproachDistance * (1f - entry);
+            _player.transform.position = TargetPosition() - _offset * (1f - distance);
+            AnimatePush(distance);
+        }
+        _player.SampleEdgeStep(EdgeGait(distance, elapsed / (2f * _halfStep + _rotationTime)));
     }
+
+    /// <summary>가감속으로 이동량이 작아지는 구간에도 발걸음이 이어지도록 시간과 거리를 섞습니다.</summary>
+    private static float EdgeGait(float distance, float time) =>
+        Mathf.Lerp(distance, Mathf.Clamp01(time), 0.5f);
 
     /// <summary>프레임이 건너뛴 경우에도 최종 자세를 맞춘 후 이동을 한 번 확정합니다.</summary>
     public void FinishStep()
     {
         if (_pending == null) return;
-        if (_plan.ChangesFace) EnterFace();
+        if (_plan.ChangesFace)
+        {
+            EnterFace();
+            _player.EndEdgeStep();
+        }
         ApplyInteraction(_pending);
         _pending = null;
     }

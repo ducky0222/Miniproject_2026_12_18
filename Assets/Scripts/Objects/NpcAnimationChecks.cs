@@ -54,6 +54,15 @@ public static class NpcAnimationChecks
                 CheckClip($"Idle_{codes[i]}");
                 if (actor.BeginTurn((CubeEdge)i) != 0f) throw new InvalidOperationException("직진 중 회전 발생");
                 CheckClip($"Walk_{codes[i]}");
+                var landing = renderer.sprite;
+                actor.SampleEdgeStep(0.25f);
+                CheckClip($"Walk_{codes[i]}");
+                if (renderer.sprite == landing) throw new InvalidOperationException("NPC 보행 중간 프레임 오류");
+                actor.SampleEdgeStep(0.5f);
+                CheckClip($"Walk_{codes[i]}");
+                if (renderer.sprite != landing) throw new InvalidOperationException("NPC 모서리 접지 프레임 오류");
+                actor.EndEdgeStep();
+                if (!Mathf.Approximately(animator.speed, 1f)) throw new InvalidOperationException("NPC 보행 속도 복원 실패");
                 for (int side = 1; side <= 3; side += 2)
                 {
                     int target = (i + side) & 3;
@@ -81,7 +90,7 @@ public static class NpcAnimationChecks
                 if (i == 3) CheckDeathStage("Turn_L_D", false);
                 CheckDeathStage("Burst", true);
             }
-            return "NPC 대기 4개, 걷기 4개, 회전 8개, Fade 4방향 및 Burst 4방향 검증 완료";
+            return "NPC 대기·걷기·면 이동 각 4개, 회전 8개, Fade 4방향 및 Burst 4방향 검증 완료";
         }
         finally
         {

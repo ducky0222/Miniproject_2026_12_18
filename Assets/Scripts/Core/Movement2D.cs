@@ -69,6 +69,17 @@ public sealed class Movement2D : MonoBehaviour
         _movingBox = null;
     }
 
+    /// <summary>면 전환 애니메이션을 사용하는 플레이어에게 걸음 진행률을 전달합니다.</summary>
+    internal void SampleEdgeStep(float progress)
+    {
+        if (_player) _player.SampleEdgeStep(progress);
+    }
+
+    internal void EndEdgeStep()
+    {
+        if (_player) _player.EndEdgeStep();
+    }
+
     /// <summary>연속 이동 모드에서 한 프레임만큼 이동합니다.</summary>
     /// <param name="direction">화면 기준 이동 벡터입니다.</param>
     public void Move(Vector2 direction)
@@ -194,6 +205,7 @@ public sealed class Movement2D : MonoBehaviour
     /// <summary>비활성화되면 아직 이동 판정에 들어가지 않은 회전 예약을 취소합니다.</summary>
     private void OnDisable()
     {
+        EndEdgeStep();
         if (!IsTurning) return;
         _turnRemaining = 0f;
         _pendingDirection = Vector2.zero;

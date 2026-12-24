@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System;
+using UnityEngine;
 using static InteractionPiece;
 
 /// <summary>별도 어셈블리 없이 편집 모드와 실제 큐브맵에서 같은 배치를 검증한다.</summary>
@@ -91,7 +92,12 @@ public sealed partial class PlayableCubemap
                     case 35: Step(CubeEdge.East); Check(state.Player == 13 && state.Cells[13] == Pit); break;
                 }
             }
-            if (map) map.VerifyStageSwitch();
+            if (map)
+            {
+                map.VerifyEdgeWalk();
+                map.VerifyEdgePush();
+                map.VerifyStageSwitch();
+            }
         }
         finally
         {
@@ -104,7 +110,128 @@ public sealed partial class PlayableCubemap
                 else map.ShowExample(previousExample);
             }
         }
-        return $"상호작용 {count}개 배치 검증 완료" + (map ? ", 커스텀 맵 전환 검증 완료" : "");
+        return $"상호작용 {count}개 배치 검증 완료" + (map ? ", 모서리 24방향, 경계 밀기 8종 4방향, 연속 밀기와 회전 및 커스텀 맵 검증 완료" : "");
+    }
+
+    /// <summary>경계를 넘는 물체의 외형, 이동 확정 후 배치, 연속 밀기와 면 회전을 검증합니다.</summary>
+    private void VerifyEdgePush()
+    {
+        var curve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
+        using var settings = new UnityEditor.SerializedObject(_transition);
+        bool enabled = settings.FindProperty("_enableEdgePush").boolValue;
+        float start = settings.FindProperty("_edgePushStart").floatValue;
+        float width = enabled ? Mathf.Clamp01(settings.FindProperty("_edgeScaleCurve").animationCurveValue.Evaluate(0.5f)) : 1f;
+        float alpha = enabled ? Mathf.Clamp01(settings.FindProperty("_edgeFadeCurve").animationCurveValue.Evaluate(0.5f)) : 1f;
+        foreach (var piece in new[] { Fire, Water, Dirt, Grass, Wind, Ice, InteractionPiece.Tree, Rock })
+        foreach (var input in new[] { Vector2.right, Vector2.left, Vector2.up, Vector2.down })
+        {
+            int player = StageData.GetIndex(FaceType.Front, 2 + (int)input.x, 2 + (int)input.y);
+            var edge = GetScreenDirection(input);
+            int source = CubeBoard.Advance(player, edge, out _);
+            int target = CubeBoard.Advance(source, edge, out _);
+            var board = new InteractionBoard { Player = player };
+            board.Cells[source] = piece;
+            board.Mobile[source] = !InteractionBoard.IsItem(piece);
+            ShowBoard(board, edge);
+            var item = _objects[source];
+            var scale = item.transform.localScale;
+            var color = item.Renderer.color;
+            Check(TryBeginStep(input, 3f, out var duration), "경계 밀기 시작");
+            float elapsed = duration * (start + 1f) * 0.5f;
+            AnimateStep(elapsed, curve);
+            AnimateStep(elapsed, curve);
+            var expected = scale;
+            if (input.x != 0f) expected.x *= width;
+            else expected.y *= width;
+            Check(item.transform.localScale == expected && Mathf.Approximately(item.Renderer.color.a, color.a * alpha),
+                $"이동축 축소와 투명도 · {piece} {input}");
+            AnimateStep(duration, curve);
+            FinishStep();
+            Check(CurrentFace == FaceType.Front && _interaction.Cells[target] == piece &&
+                _interaction.Mobile[target] == board.Mobile[source] && _objects[target].transform.localScale == scale &&
+                _objects[target].Renderer.color == color, $"도착 면 외형 복원 · {piece} {input}");
+        }
+
+        var line = new InteractionBoard { Player = 12 };
+        line.Cells[13] = Fire;
+        line.Cells[14] = Water;
+        ShowBoard(line, CubeEdge.East);
+        var rear = _objects[13].transform.localScale;
+        var front = _objects[14].transform.localScale;
+        var tint = _objects[14].Renderer.color;
+        Check(TryBeginStep(Vector2.right, 3f, out var time), "연속 밀기 시작");
+        AnimateStep(time * 0.8f, curve);
+        Check(_objects[13].transform.localScale == rear && _objects[13].Renderer.color.a > 0f, "뒤 원소 유지");
+        ShowBoard(line, CubeEdge.East);
+        Check(_objects[14].transform.localScale == front && _objects[14].Renderer.color == tint, "밀기 취소");
+        line.Cells[85] = Fixed;
+        ShowBoard(line, CubeEdge.East);
+        Check(!TryBeginStep(Vector2.right, 3f, out _) && _objects[14].Renderer.color == tint, "막힌 경계");
+
+        // 윗면에서 오른쪽으로 이동하면 도착 면에서는 아래를 향합니다.
+        int top = StageData.GetIndex(FaceType.Top, 4, 2);
+        int first = CubeBoard.Advance(top, CubeEdge.East, out var heading);
+        int second = CubeBoard.Advance(first, heading, out _);
+        var incoming = new InteractionBoard { Player = top };
+        incoming.Cells[first] = Water;
+        incoming.Cells[second] = Dirt;
+        ShowBoard(incoming, CubeEdge.East);
+        Check(TryBeginStep(Vector2.right, 3f, out time), "회전 밀기 시작");
+        AnimateStep(time * 0.5f, curve);
+        var delta = StepVector(heading) * _transition.WalkProgress;
+        Check(_objects[first].transform.localPosition == LocalPosition(first) + delta &&
+            _objects[second].transform.localPosition == LocalPosition(second) + delta, "도착 면에서 함께 이동");
+        FinishStep();
+        Check(_interaction.Cells[second] == Water && _interaction.Player == first, "회전 밀기 확정");
+
+        void Check(bool ok, string reason)
+        {
+            if (!ok) throw new InvalidOperationException($"경계 밀기 검사 실패 · {reason}");
+        }
+    }
+
+    /// <summary>양쪽 면의 실제 좌표를 기준으로 회전 전반과 후반의 발 위치를 검사합니다.</summary>
+    private void VerifyEdgeWalk()
+    {
+        var curve = AnimationCurve.Linear(0, 0, 1, 1);
+        var walker = _player.transform;
+        var original = walker.localScale;
+        using var settings = new UnityEditor.SerializedObject(_transition);
+        var foot = walker.TransformVector(Vector3.down * settings.FindProperty("_playerFootOffset").floatValue);
+        var rotation = settings.FindProperty("_rotationCurve").animationCurveValue;
+        foreach (FaceType face in Enum.GetValues(typeof(FaceType)))
+        foreach (var input in new[] { Vector2.up, Vector2.right, Vector2.down, Vector2.left })
+        {
+            int start = StageData.GetIndex(face, 2 + (int)input.x * 2, 2 + (int)input.y * 2);
+            ShowBoard(new InteractionBoard { Player = start }, CubeEdge.East);
+            if (!TryBeginStep(input, 4f, out var duration) || !_plan.ChangesFace ||
+                !Mathf.Approximately(duration, 0.25f + _transition.Duration))
+                throw new InvalidOperationException($"모서리 출발 또는 시간 오류 · {face} {input}");
+            for (int i = 0; i <= 4; i++)
+            {
+                float progress = i * 0.25f;
+                AnimateStep(_halfStep + progress * _rotationTime, curve);
+                float t = Mathf.Clamp01(rotation.Evaluate(progress));
+                float distance = _transition.ApproachDistance + t * (1f - 2f * _transition.ApproachDistance);
+                var index = distance <= 0.5f ? start : _plan.Target;
+                var root = _faces[(int)CubeBoard.FaceOf(index)];
+                var direction = index == start ? (Vector3)input : EdgeVector(_plan.Arrival);
+                var point = root.TransformPoint(LocalPosition(index) + direction * (index == start ? distance : distance - 1f));
+                float scale = root.localScale.x;
+                if (Vector3.Distance(walker.localScale, original * scale) > 0.0001f ||
+                    Vector3.Distance(walker.position + foot * scale, point + foot) > 0.0001f)
+                    throw new InvalidOperationException($"회전 중 접지 오류 · {face} {input} {progress}");
+            }
+            FinishStep();
+            if (walker.localScale != original || walker.position != TargetPosition())
+                throw new InvalidOperationException("플레이어 도착 후 위치 또는 크기 복원 실패");
+        }
+
+        Vector3 EdgeVector(CubeEdge edge) => edge switch
+        {
+            CubeEdge.North => Vector3.up, CubeEdge.East => Vector3.right,
+            CubeEdge.South => Vector3.down, _ => Vector3.left
+        };
     }
 
     /// <summary>실제 에셋과 메모리에서 만든 배치를 번갈아 열어 이동 취소와 상호작용을 확인합니다.</summary>
@@ -132,10 +259,11 @@ public sealed partial class PlayableCubemap
             for (int i = 0; i < 3; i++)
             {
                 ShowExample(33);
+                var originalScale = _player.transform.localScale;
                 if (!TryBeginStep(UnityEngine.Vector2.up, 4, out var duration) || !_plan.ChangesFace)
                     throw new InvalidOperationException("면 회전을 시작하지 못했습니다.");
                 AnimateStep(duration * 0.5f, curve);
-                if (!LoadStage(sample) || _pending != null || _example != 33 ||
+                if (!LoadStage(sample) || _player.transform.localScale != originalScale || _pending != null || _example != 33 ||
                     _testMode != TestMode.CustomStage || _interaction.HoleA != 0 || _interaction.HoleB != 25)
                     throw new InvalidOperationException("회전 중 커스텀 맵 전환에 실패했습니다.");
                 for (int f = 0; f < _faces.Length; f++)

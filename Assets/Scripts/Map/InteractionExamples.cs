@@ -34,9 +34,7 @@ internal static class InteractionExamples
         }
         if (target == Hole)
         {
-            board.HoleA = 13;
-            board.HoleB = StageData.GetIndex(FaceType.Back, 1, 2);
-            cells[board.HoleB] = Hole;
+            cells[CubeTopology.GetOppositeIndex(13)] = Hole;
         }
         switch (number)
         {

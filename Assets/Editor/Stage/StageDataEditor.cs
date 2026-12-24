@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>전개도와 개별 면에서 스테이지 초기 배치를 편집하고 검사합니다.</summary>
 [CustomEditor(typeof(StageData))]
-public sealed class StageDataEditor : Editor
+public sealed partial class StageDataEditor : Editor
 {
     #region Constants and Fields
 
@@ -92,10 +92,15 @@ public sealed class StageDataEditor : Editor
                 return;
             }
             DrawPalette();
+            if (IsHoleBrush(_brush))
+                EditorGUILayout.HelpBox("반대편 빈칸에도 구멍을 배치합니다. 구멍을 지우거나 교체하면 짝도 제거됩니다.", MessageType.Info);
             _mode = GUILayout.Toolbar(_mode, _Modes);
             if (_mode == 1) _face = (FaceType)EditorGUILayout.EnumPopup("편집할 면", _face);
 
             DrawBoard();
+            if (_blockedHoles.Count > 0)
+                EditorGUILayout.HelpBox($"구멍 배치 차단 {_blockedHoles.Count}건\n" + string.Join("\n", _blockedHoles.Values),
+                    MessageType.Warning);
             EditorGUILayout.LabelField("왼쪽 드래그 배치 · 오른쪽 삭제 · Shift + 클릭 선택", EditorStyles.wordWrappedMiniLabel);
             DrawSummary();
         }
@@ -187,6 +192,7 @@ public sealed class StageDataEditor : Editor
         var start = area.center.x - (columns * side + (columns - 1) * gap) / 2f;
         var step = side / _SIZE;
         var hint = "경계 칸에 마우스를 올리면 도착 위치가 표시됩니다.";
+        int preview = -1;
 
         for (var f = 0; f < _Layout.Length; f++)
         {
@@ -203,11 +209,19 @@ public sealed class StageDataEditor : Editor
                 {
                     Rect rect = new(left + x * step, top + title + (_SIZE - 1 - y) * step, step, step);
                     var index = StageData.GetIndex(face, x, y);
+                    _cellRects[index] = rect;
                     var hover = rect.Contains(Event.current.mousePosition);
                     if (hover)
                     {
                         var hovered = DefinitionAt(index);
                         hint = DescribeCell(face, x, y) + (hovered ? $"  ·  {hovered.DisplayName}" : "");
+                        if (IsHoleBrush(_brush) || IsHole(index))
+                        {
+                            preview = CubeTopology.GetOppositeIndex(index);
+                            hint = $"{CubeTopology.CellLabel(index)} · {CellName(index)}\n반대편 {CubeTopology.CellLabel(preview)} · {CellName(preview)}\n" +
+                                (IsHole(preview) ? (IsHole(index) ? "연결 정상" : "기존 구멍과 연결 가능") :
+                                    IsEmpty(preview) ? "빈칸 · 자동 배치 가능" : "점유 중 · 구멍 배치 불가");
+                        }
                         if (GUI.enabled) HandleBrush(index);
                     }
 
@@ -238,6 +252,9 @@ public sealed class StageDataEditor : Editor
             }
         }
 
+        if (preview >= 0 && !single && Event.current.type == EventType.Repaint)
+            DrawHoleOutline(preview);
+
         if (Event.current.rawType == EventType.MouseUp && _undoGroup >= 0)
         {
             Undo.CollapseUndoOperations(_undoGroup);
@@ -246,7 +263,7 @@ public sealed class StageDataEditor : Editor
             Repaint();
         }
 
-        EditorGUILayout.LabelField(hint, EditorStyles.wordWrappedLabel, GUILayout.Height(54));
+        EditorGUILayout.LabelField(hint, EditorStyles.wordWrappedLabel, GUILayout.Height(72));
     }
 
     /// <summary>칸에 마우스를 올렸을 때 좌표와 인접 면 진입 정보를 만듭니다.</summary>
@@ -300,6 +317,8 @@ public sealed class StageDataEditor : Editor
         if (input.button > 1) return;
         if (input.type == EventType.MouseDown)
         {
+            _blockedHoles.Clear();
+            _repairResult = null;
             GUI.FocusControl(null);
             if (input.shift && input.button == 0)
             {
@@ -325,6 +344,7 @@ public sealed class StageDataEditor : Editor
     /// <param name="definition">선택한 브러시입니다. null이면 지웁니다.</param>
     private void Paint(int index, MapObjectDefinition definition)
     {
+        if (!PrepareHolePair(index, definition)) return;
         if (definition && definition.ObjectType == MapObjectType.Player)
         {
             for (int i = 0; i < _cells.arraySize; i++)
@@ -334,8 +354,7 @@ public sealed class StageDataEditor : Editor
                 Subtype(i).intValue = 0;
             }
         }
-        Occupant(index).intValue = definition ? (int)definition.ObjectType : 0;
-        Subtype(index).intValue = definition ? definition.Subtype : 0;
+        WriteCell(index, definition);
     }
 
     /// <summary>해당 칸의 세부 종류를 편집할 직렬화 프로퍼티입니다.</summary>
@@ -363,9 +382,8 @@ public sealed class StageDataEditor : Editor
         int missing = 0;
         for (int i = 0; i < _cells.arraySize; i++)
         {
-            var cell = ((StageData)target).GetCell(i);
-            int type = (int)cell.Occupant;
-            if ((uint)type >= _counts.Length || (type != 0 && !_catalog.Find(cell.Occupant, cell.Subtype))) missing++;
+            int type = Occupant(i).intValue;
+            if ((uint)type >= _counts.Length || (type != 0 && !DefinitionAt(i))) missing++;
             else _counts[type]++;
         }
         EditorGUILayout.LabelField($"플레이어 {_counts[1]}    NPC {_counts[4]}    도착 지점 {_counts[5]}");
@@ -375,6 +393,7 @@ public sealed class StageDataEditor : Editor
             EditorGUILayout.HelpBox("플레이어를 한 명 배치하세요.", MessageType.Warning);
         if (_counts[4] != 1 || _counts[5] != 1)
             EditorGUILayout.HelpBox("NPC를 실행하려면 NPC와 도착 지점을 하나씩 배치하세요.", MessageType.Warning);
+        DrawHoleSummary();
     }
 
     #endregion

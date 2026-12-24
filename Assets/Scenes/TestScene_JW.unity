@@ -1279,7 +1279,7 @@ MonoBehaviour:
   _npcSeconds: 0.35
   _observerAlpha: 0.35
   _enableTestMode: 1
-  _stage: {fileID: 11400000, guid: 1d44709a2bdb6215f9cd96f150d8796c, type: 2}
+  _stage: {fileID: 11400000, guid: 613cc466d91dcd24682d6d0b0fddb49a, type: 2}
   _player: {fileID: 150006}
   _objectPool: {fileID: 171002}
   _tileSprite: {fileID: 3770795098822395512, guid: 3fe0a80cbb8217e4ea3dc192cf58803d, type: 3}
@@ -1352,6 +1352,57 @@ MonoBehaviour:
   _edgeWalkDistance: 0.4
   _playerFootOffset: 0.4
   _npcFootOffset: 0.35
+  _enableEdgePush: 1
+  _edgePushStart: 0.5
+  _edgeScaleCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: -1.5707964
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  _edgeFadeCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  _edgeMinimumBrightness: 0.65
 --- !u!1 &171000
 GameObject:
   m_ObjectHideFlags: 0

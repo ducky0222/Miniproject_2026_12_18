@@ -67,7 +67,7 @@ public sealed class CubeTransition : MonoBehaviour
     {
         _incoming = null;
         _outgoing = null;
-        for (int i = 0; i < _tiles.Length; i++)
+        for (var i = 0; i < _tiles.Length; i++)
         {
             var (tile, color) = _tiles[i];
             if (tile) tile.color = color;

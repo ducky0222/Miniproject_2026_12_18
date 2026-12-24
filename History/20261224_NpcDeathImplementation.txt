@@ -1,0 +1,16 @@
+요청
+승인된 NPC 사망 애니메이션 계획을 순서대로 구현하고 TestScene_JW에서만 검사한다.
+
+작업 내용
+Npc.cs, NpcRun.cs, PlayableCubemap.Npc.cs에 네 번째 반복부터 유지되는 경고와 사망 연출을 구현했다.
+Npc의 과부하 색상, 초당 점멸 횟수, 강도 기본값은 빨강, 3Hz, 1이다. 기존 다섯 번째 반복 실패 시점은 유지했다.
+구멍에서는 화면 방향별 Fade를 사용한다. 그 외 사망은 아래를 향해 회전한 뒤 Burst를 재생한다. 위쪽은 오른쪽을 경유한다.
+NPC.controller에 사망 상태 5개를 연결하고 사망 클립 5개의 반복을 해제했다. Animator에서 마지막 상태 재생이 끝나면 배치를 복구한다.
+NpcAnimationChecks.cs와 NpcChecks.cs에서 방향, 과부하, 사망 상태, 배치 복구, 면 전환 직후 구멍 진입을 검증한다.
+
+검증 결과
+수정 전후 TestScene_JW 단독 Play Mode에서 검사했다. 회전 검사 시간 계산과 기존 고립 시 대기 기대값을 수정한 후 최종 검사에 통과했다.
+Idle 4개, Walk 4개, Turn 8개, Fade 4방향, Burst 4방향 및 NPC 예제 15개와 첫 스테이지 풀이가 통과했다.
+Unity 컴파일 및 Console 오류 0건. 테스트에서 Animator.Update와 TickNpc를 직접 진행했으며 육안으로 연출 품질을 평가하지 않았다.
+Play Mode를 종료했다. 저장되지 않은 기존 씬 변경을 유지했으며 다른 씬을 열거나 저장하지 않았다.
+백업은 C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\ 아래 20261224_1112 원본 11개이며 SHA-256 일치를 확인했다.

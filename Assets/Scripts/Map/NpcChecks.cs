@@ -57,7 +57,11 @@ public sealed partial class PlayableCubemap
                 if (n == 1 || n == 13) Check(run.Exit == CubeEdge.South, "우측 우선");
                 if (n == 2) Check(run.Exit == CubeEdge.North, "좌측 회전");
                 int steps = 0;
-                while (run.State == NpcState.Moving && steps++ < 100) run.Arrive();
+                while (run.State == NpcState.Moving && steps++ < 100)
+                {
+                    run.Arrive();
+                    if (n == 10) Check(run.IsOverloaded == (steps >= 25), "네 번째 반복 경고");
+                }
                 var expected = n switch
                 {
                     3 => NpcState.Stuck,
@@ -82,14 +86,44 @@ public sealed partial class PlayableCubemap
                     map.TickNpc(map._npcTurnRemaining);
                     Check(map._actor.CurrentAction == Npc.NpcAction.Walk, "회전 후 걷기");
                 }
-                if (n == 3) Check(map._actor.CurrentAction == Npc.NpcAction.Idle, "고립 시 후진 금지");
+                if (n == 3) Check(map._run.Position == start && map._run.State == NpcState.Stuck &&
+                    map._actor.CurrentAction == Npc.NpcAction.Turn, "고립 시 후진 없이 사망 회전");
                 if (n == 11) Check(map._npcTurnRemaining == 0f, "면 경계 직진");
+                var sprite = map._actor.GetComponent<SpriteRenderer>();
+                var original = sprite.color;
+                bool flashed = false;
                 for (int i = 0; i < 500 && map._run.State == NpcState.Moving; i++)
+                {
                     map.TickNpc(Mathf.Max(0.05f, map._npcSeconds / 3f));
+                    if (map._run.IsOverloaded && sprite.color != original) flashed = true;
+                }
                 Check(map._run.State == expected && map._run.Position == run.Position, "실행 결과");
-                Check(map._actor.CurrentAction == Npc.NpcAction.Idle, "사망 또는 성공 시 대기");
+                if (n == 10) Check(flashed, "과부하 점멸");
                 Check(map.CurrentFace == CubeBoard.FaceOf(run.Position), "면 추적");
-                map.TickNpc(1f);
+                if (expected == NpcState.Cleared)
+                {
+                    Check(map._actor.CurrentAction == Npc.NpcAction.Idle, "성공 시 대기");
+                    map.TickNpc(1f);
+                }
+                else
+                {
+                    var animator = map._actor.GetComponent<Animator>();
+                    var position = map._actor.transform.position;
+                    Check(sprite.color == original, "사망 시작 색상");
+                    for (int i = 0; i < 2 && map._actor.CurrentAction == Npc.NpcAction.Turn; i++)
+                    {
+                        animator.Update(0.01f);
+                        animator.Update(1f);
+                        map.TickNpc(1f);
+                    }
+                    Check(map._actor.transform.position == position, "사망 중 제자리 회전");
+                    Check(map._actor.CurrentAction == (n == 6 ? Npc.NpcAction.Fade : Npc.NpcAction.Burst), "사망 종류");
+                    animator.Update(0.01f);
+                    map.TickNpc(1f);
+                    Check(map._run != null, "사망 연출 중 복구 방지");
+                    animator.Update(animator.GetCurrentAnimatorStateInfo(0).length);
+                    map.TickNpc(0.01f);
+                }
                 Check(clears == before + (expected == NpcState.Cleared ? 1 : 0), "성공 이벤트 횟수");
                 if (expected == NpcState.Cleared) map.RestoreRun();
                 Check(map._run == null && map._interaction.Player == player && map._observer.enabled, "복귀");
@@ -97,12 +131,33 @@ public sealed partial class PlayableCubemap
                     Check(map._interaction.Cells[i] == board.Cells[i] && map._interaction.Mobile[i] == board.Mobile[i]
                         && map._interaction.Goals[i] == board.Goals[i], "보드 보존");
                 Check(map.StartNpc(), "재실행");
+                if (n == 10)
+                {
+                    for (int i = 0; i < 500 && !map._run.IsOverloaded; i++)
+                        map.TickNpc(Mathf.Max(0.05f, map._npcSeconds / 3f));
+                    Check(map._run.IsOverloaded, "재실행 후 경고 진입");
+                }
                 map.TickNpc(0.01f);
                 map.RestoreRun();
                 Check(map._run == null && map._objects[start].transform.localPosition == LocalPosition(start), "수동 복구");
                 var restored = map._objects[start].GetComponent<Npc>();
+                Check(restored.GetComponent<SpriteRenderer>().color == original, "복귀 시 색상 복원");
                 Check(map._npcTurnRemaining == 0f && restored.CurrentAction == Npc.NpcAction.Idle &&
                     restored.CurrentDirection == Npc.NpcDirection.Right, "복귀 시 시선 복원");
+                if (n == 11)
+                {
+                    // 화면 오른쪽으로 면을 넘으면 새 면의 로컬 진행 방향은 남쪽입니다.
+                    int destination = run.Position;
+                    board.Goals[destination] = false;
+                    board.Goals[1] = true;
+                    board.Cells[destination] = InteractionPiece.Hole;
+                    map.ShowBoard(board, CubeEdge.East);
+                    Check(map.StartNpc(), "면 경계 구멍 출발");
+                    map.TickNpc(map._npcSeconds + map._transition.Duration + 0.01f);
+                    Check(map._run.State == NpcState.Trapped && map._actor.CurrentAction == Npc.NpcAction.Fade &&
+                        map._actor.CurrentDirection == Npc.NpcDirection.Right, "면 전환 후 화면 방향 유지");
+                    map.RestoreRun();
+                }
             }
         }
         finally

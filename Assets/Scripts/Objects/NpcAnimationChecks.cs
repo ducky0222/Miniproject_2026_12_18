@@ -21,7 +21,8 @@ public static class NpcAnimationChecks
             var actor = host.GetComponent<Npc>();
             var animator = host.GetComponent<Animator>();
             var renderer = host.GetComponent<SpriteRenderer>();
-            if (animator.runtimeAnimatorController.animationClips.Length != 16 || animator.applyRootMotion)
+            actor.Begin(renderer);
+            if (animator.runtimeAnimatorController.animationClips.Length != 21 || animator.applyRootMotion)
                 throw new InvalidOperationException("NPC 컨트롤러의 클립 수와 루트 모션 설정을 확인하세요.");
             const string codes = "URDL";
             void CheckClip(string expected)
@@ -31,6 +32,20 @@ public static class NpcAnimationChecks
                 if (info.Length != 1 || info[0].clip.name != expected || !renderer.sprite ||
                     !UnityEditor.AssetDatabase.GetAssetPath(info[0].clip).StartsWith("Assets/animation/NPC1/"))
                     throw new InvalidOperationException($"NPC 클립 선택 실패 · {expected}");
+            }
+
+            void CheckDeathStage(string name, bool final)
+            {
+                CheckClip(name);
+                var info = animator.GetCurrentAnimatorStateInfo(0);
+                if (info.loop || actor.AdvanceDeath())
+                    throw new InvalidOperationException($"반복 재생 또는 조기 종료 · {name}");
+                float duration = animator.GetCurrentAnimatorClipInfo(0)[0].clip.length / info.speedMultiplier;
+                animator.Update(duration + 0.02f);
+                if (final && animator.GetCurrentAnimatorStateInfo(0).normalizedTime < 1f)
+                    throw new InvalidOperationException($"사망 클립 미완료 · {name}");
+                if (actor.AdvanceDeath() != final)
+                    throw new InvalidOperationException($"사망 연출 종료 판정 오류 · {name}");
             }
 
             for (int i = 0; i < 4; i++)
@@ -55,8 +70,18 @@ public static class NpcAnimationChecks
                     actor.Idle();
                     CheckClip($"Idle_{codes[target]}");
                 }
+                actor.ResetState((CubeEdge)i);
+                actor.BeginDeath(true);
+                CheckDeathStage($"Fade_{codes[i]}", true);
+                actor.ResetState((CubeEdge)i);
+                CheckClip($"Idle_{codes[i]}");
+                actor.BeginDeath(false);
+                if (i == 0) CheckDeathStage("Turn_U_R", false);
+                if (i == 0 || i == 1) CheckDeathStage("Turn_R_D", false);
+                if (i == 3) CheckDeathStage("Turn_L_D", false);
+                CheckDeathStage("Burst", true);
             }
-            return "NPC 대기 4개, 걷기 4개, 회전 8개 검증 완료";
+            return "NPC 대기 4개, 걷기 4개, 회전 8개, Fade 4방향 및 Burst 4방향 검증 완료";
         }
         finally
         {

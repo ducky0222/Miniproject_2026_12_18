@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 /// <summary>실행 직전의 보드는 보존하고 NPC와 관찰자만 이동시킵니다.</summary>
 public sealed partial class PlayableCubemap
@@ -119,6 +119,7 @@ public sealed partial class PlayableCubemap
         _npcTurnRemaining = 0f;
         _lastResult = null;
         if (_run == null) return;
+        _actor.ResetState(InitialHeading);
         Place(_actor.transform, _run.Start);
         _observer.enabled = true;
         _observer.color = _playerColor;
@@ -133,13 +134,13 @@ public sealed partial class PlayableCubemap
     {
         CurrentFace = face;
         _orientation = orientation;
-        for (int i = 0; i < _faces.Length; i++)
+        for (var i = 0; i < _faces.Length; i++)
         {
             _faces[i].gameObject.SetActive(i == (int)face);
             _faces[i].localRotation = i == (int)face
                 ? Quaternion.AngleAxis(-90 * orientation.QuarterTurns, Vector3.forward) : Quaternion.identity;
         }
-        for (int i = 0; i < _objects.Length; i++)
+        for (var i = 0; i < _objects.Length; i++)
             if (_objects[i]) _objects[i].transform.rotation = Quaternion.identity;
     }
 
@@ -150,7 +151,9 @@ public sealed partial class PlayableCubemap
         _npcTurnRemaining = 0f;
         if (_run.State != NpcState.Moving)
         {
-            _actor.Idle();
+            if (_run.State == NpcState.Cleared) _actor.Idle();
+            else _actor.BeginDeath(_run.State == NpcState.Trapped &&
+                _run.Board.Cells[_run.Position] == InteractionPiece.Hole);
             return;
         }
         var screen = (CubeEdge)(((int)_run.Exit + _orientation.QuarterTurns) & 3);
@@ -171,9 +174,10 @@ public sealed partial class PlayableCubemap
     private void TickNpc(float delta)
     {
         if (_run.State == NpcState.Cleared) return;
+        if (_run.State == NpcState.Moving && _run.IsOverloaded) _actor.TickOverload(delta);
         if (_npcTurnRemaining > 0f)
         {
-            float wait = Mathf.Min(delta, _npcTurnRemaining);
+            var wait = Mathf.Min(delta, _npcTurnRemaining);
             _npcTurnRemaining -= wait;
             if (_npcTurnRemaining > 0f)
             {
@@ -186,9 +190,8 @@ public sealed partial class PlayableCubemap
         _npcTime += delta;
         if (_run.State != NpcState.Moving)
         {
-            _actor.Fade(_npcTime / 0.6f);
-            if (_npcTime < 0.6f) return;
-            string reason = RunLabel;
+            if (!_actor.AdvanceDeath()) return;
+            var reason = RunLabel;
             RestoreRun();
             _lastResult = reason + " · 배치 복구 완료";
             return;

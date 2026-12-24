@@ -279,8 +279,6 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         tile.sprite = _tileSprite;
         tile.sharedMaterial = _tileMaterial;
         tile.sortingOrder = -1;
-        // TODO 현재 테스트 맵의 색깔로 체스판처럼 약간의 명암이 들어가있음. 리소스가 많이 들어오면 색깔은 하얀색을 할것.
-        //tile.color = index % 2 == 0 ? new Color(0.19f, 0.24f, 0.31f) : new Color(0.22f, 0.28f, 0.36f);
         tile.transform.localScale = new Vector3(0.96f, 0.96f, 1f);
         Place(tile.transform, index);
 

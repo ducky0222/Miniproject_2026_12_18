@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using System;
 using UnityEditor;
 using UnityEngine;
@@ -35,12 +35,6 @@ public sealed partial class PlayableCubemap
         {
             using var data = new SerializedObject(sample);
             var cells = data.FindProperty("_cells");
-            void Put(int index, MapObjectType type, int subtype = 0)
-            {
-                var cell = cells.GetArrayElementAtIndex(index);
-                cell.FindPropertyRelative("_occupant").intValue = (int)type;
-                cell.FindPropertyRelative("_subtype").intValue = subtype;
-            }
             Put(12, MapObjectType.Npc);
             Put(15, MapObjectType.Player);
             Put(16, MapObjectType.Item, (int)ItemType.Water);
@@ -48,6 +42,12 @@ public sealed partial class PlayableCubemap
             Put(22, MapObjectType.Goal);
             data.FindProperty("_npcStartDirection").intValue = (int)CubeEdge.North;
             data.ApplyModifiedPropertiesWithoutUndo();
+
+            var normal = CreateMap(false);
+            var test = CreateMap(true);
+            root.SetActive(true);
+            normal.CheckNormalStage();
+            return $"일반 모드 검증 완료, {VerifyNpc(test)}, {VerifyExamples(test)}";
 
             PlayableCubemap CreateMap(bool examples)
             {
@@ -65,11 +65,13 @@ public sealed partial class PlayableCubemap
                 map._player = player.GetComponent<Movement2D>();
                 return map;
             }
-            var normal = CreateMap(false);
-            var test = CreateMap(true);
-            root.SetActive(true);
-            normal.CheckNormalStage();
-            return $"일반 모드 검증 완료, {VerifyNpc(test)}, {VerifyExamples(test)}";
+
+            void Put(int index, MapObjectType type, int subtype = 0)
+            {
+                var cell = cells.GetArrayElementAtIndex(index);
+                cell.FindPropertyRelative("_occupant").intValue = (int)type;
+                cell.FindPropertyRelative("_subtype").intValue = subtype;
+            }
         }
         finally
         {
@@ -82,19 +84,14 @@ public sealed partial class PlayableCubemap
     /// <summary>북쪽 진행, 함정 사망, 배치 수정, 성공, 복귀 및 최초 배치 복원을 순서대로 검사합니다.</summary>
     private void CheckNormalStage()
     {
-        void Check(bool ok, string step)
-        {
-            if (!ok || _testMode != TestMode.None)
-                throw new InvalidOperationException($"일반 모드 검증 실패 · {step}");
-        }
-        int successes = 0;
+        var successes = 0;
         StageCleared += () => successes++;
         Check(CanStartNpc && StartNpc() && _run.Direction == CubeEdge.North, "초기 방향");
         TickNpc(1f);
         Check(_run.State == NpcState.Trapped, "함정 진입");
         TickNpc(1f);
         Check(CanStartNpc && successes == 0 && _interaction.Player == 15, "실패 복구");
-        Check(TryBeginStep(Vector2.right, 4f, out float duration) && !StartNpc(), "이동 중 출발 차단");
+        Check(TryBeginStep(Vector2.right, 4f, out var duration) && !StartNpc(), "이동 중 출발 차단");
         AnimateStep(duration, AnimationCurve.Linear(0, 0, 1, 1));
         FinishStep();
         Check(_interaction.Cells[17] == InteractionPiece.Dirt, "물과 불구덩이 반응");
@@ -108,6 +105,13 @@ public sealed partial class PlayableCubemap
         Check(CanStartNpc && _interaction.Player == 16 && _interaction.Cells[17] == InteractionPiece.Dirt, "배치 유지");
         RestartStage();
         Check(CanStartNpc && _interaction.Player == 15 && _interaction.Cells[17] == InteractionPiece.Pit, "초기화");
+        return;
+
+        void Check(bool ok, string step)
+        {
+            if (!ok || _testMode != TestMode.None)
+                throw new InvalidOperationException($"일반 모드 검증 실패 · {step}");
+        }
     }
 
     #endregion

@@ -20,7 +20,8 @@ public sealed partial class PlayableCubemap
     {
         int count = NpcExamples.Names.Length;
         _npcExample = (page + count) % count;
-        ShowBoard(TestMode.NpcExample, NpcExamples.Create(_npcExample));
+        _testMode = TestMode.NpcExample;
+        ShowBoard(NpcExamples.Create(_npcExample), CubeEdge.East);
     }
 
     /// <summary>시작과 재시작은 현재 상태에 맞춰 활성화하고 초기화는 항상 허용합니다.</summary>
@@ -41,7 +42,7 @@ public sealed partial class PlayableCubemap
         bool enabled = GUI.enabled;
         GUI.enabled = enabled && CanStartNpc;
         if (GUI.Button(new Rect(8, 86, 165, 26), "NPC 시작 (Space)")) StartNpc();
-        GUI.enabled = enabled && _run != null;
+        GUI.enabled = enabled && CanRestoreRun;
         if (GUI.Button(new Rect(173, 86, 165, 26), "배치 복귀 (T)")) RestoreRun();
         GUI.enabled = enabled;
         if (GUI.Button(new Rect(338, 86, 130, 26), "초기화 (R)")) RestartStage();

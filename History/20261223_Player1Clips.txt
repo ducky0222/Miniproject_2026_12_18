@@ -1,0 +1,7 @@
+요청
+기존 플레이어 컨트롤러의 애니메이션을 Player1 폴더의 같은 이름으로 교체한다.
+
+구현 및 검증
+Assets/animation/Player/Player.controller에서 Idle, Walk, Push의 상하좌우 12개 Motion 참조를 Player1의 같은 상대 경로와 이름을 가진 클립으로 교체했다.
+원본 Player_backup_20261223_1624.controller.txt와 비교해 나머지 설정이 동일함을 확인했다.
+Unity 편집 모드에서 12개 상태의 이름과 클립 경로를 확인했다. Play 모드에서 실제 플레이어 Animator로 각 상태를 직접 재생하고 해당 클립과 스프라이트를 확인했다. 최종 Console 오류와 경고는 0건이다.

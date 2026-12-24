@@ -1,104 +1,27 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using static InteractionPiece;
 
-/// <summary>상호작용 예제의 선택, 밀기 연출과 확정된 보드의 화면 반영을 담당합니다.</summary>
+/// <summary>공통 보드의 배치, 밀기 연출과 확정된 보드의 화면 반영을 담당합니다.</summary>
 public sealed partial class PlayableCubemap
 {
     #region Constants and Fields
 
-    /// <summary>일반 씬과 테스트 배치의 입력 및 표시 범위를 구분합니다.</summary>
-    private enum TestMode { None, InteractionExample, CustomStage, NpcExample }
-
-    // 일반 씬에서는 기본값을 유지해 테스트 입력과 GUI를 비활성화합니다.
-    private TestMode _testMode;
-
-    // 현재 확정된 상호작용 보드이며 일반 스테이지에서는 null입니다.
+    // 현재 이동과 NPC 실행에서 공유하는 확정 보드입니다.
     private InteractionBoard _interaction;
     // 걸음이 끝나면 적용할 다음 보드입니다. 적용하거나 이동을 취소하면 비웁니다.
     private InteractionBoard _pending;
-    // 화면의 예제 번호보다 1 작은 배열 인덱스입니다.
-    private int _example;
-
-    #endregion
-
-    #region MonoBehaviour Methods
-
-    /// <summary>숫자키로 모드를 바꾸고 R로 초기화합니다. 예제에서만 페이지 키를 처리합니다.</summary>
-    private void Update()
-    {
-        if (_run != null && Time.deltaTime > 0f) TickNpc(Time.deltaTime);
-        if (_testMode == TestMode.None || Keyboard.current == null) return;
-        var keyboard = Keyboard.current;
-        if (keyboard.digit1Key.wasPressedThisFrame || keyboard.numpad1Key.wasPressedThisFrame) ShowExample(_example);
-        else if (keyboard.digit2Key.wasPressedThisFrame || keyboard.numpad2Key.wasPressedThisFrame) LoadStage(_stage);
-        else if (keyboard.digit3Key.wasPressedThisFrame || keyboard.numpad3Key.wasPressedThisFrame) ShowNpcExample(_npcExample);
-        else if (keyboard.rKey.wasPressedThisFrame) RestartStage();
-        else if (keyboard.spaceKey.wasPressedThisFrame) StartNpc();
-        else if (keyboard.tKey.wasPressedThisFrame) RestoreRun();
-        else if (_testMode == TestMode.NpcExample)
-        {
-            if (keyboard.pageDownKey.wasPressedThisFrame) ShowNpcExample(_npcExample + 1);
-            else if (keyboard.pageUpKey.wasPressedThisFrame) ShowNpcExample(_npcExample - 1);
-        }
-        else if (_testMode != TestMode.InteractionExample) return;
-        else if (keyboard.pageDownKey.wasPressedThisFrame) ShowExample(_example + 1);
-        else if (keyboard.pageUpKey.wasPressedThisFrame) ShowExample(_example - 1);
-    }
-
-    /// <summary>테스트 모드 선택 버튼과 현재 배치에 맞는 조작 버튼을 그립니다.</summary>
-    private void OnGUI() => DrawGUI();
-
-    /// <summary>기존 모드 선택과 NPC 테스트 조작을 같은 IMGUI 패널에 표시합니다.</summary>
-    private void DrawGUI()
-    {
-        if (_testMode == TestMode.None) return;
-        if (GUI.Button(new Rect(8, 8, 165, 25), "1  상호작용 예제")) ShowExample(_example);
-        if (GUI.Button(new Rect(173, 8, 165, 25), "2  커스텀 맵")) LoadStage(_stage);
-        if (GUI.Button(new Rect(338, 8, 130, 25), "3  NPC 테스트")) ShowNpcExample(_npcExample);
-        if (_testMode is TestMode.CustomStage or TestMode.NpcExample)
-        {
-            DrawNpcPanel();
-            return;
-        }
-        var examples = InteractionExamples.Cases;
-        var (first, target, expected) = examples[_example];
-        string label = _example switch
-        {
-            29 => "Water + Fire + Ice",
-            30 => "Water + Ice / Fire",
-            31 or 32 => "Blocked",
-            33 => "Front > Top",
-            34 => "Dirt > Goal",
-            35 => "Player > Pit",
-            _ => $"{(first is Ice or InteractionPiece.Tree or Rock ? "Wind > " : "")}{first} + {target} > {expected}"
-        };
-        GUI.Box(new Rect(8, 34, 330, 25), $"{_example + 1:00}/{examples.Length}   {label}   [{CurrentFace}]");
-        if (GUI.Button(new Rect(8, 60, 110, 25), "< PgUp")) ShowExample(_example - 1);
-        if (GUI.Button(new Rect(120, 60, 106, 25), "초기화 (R)")) RestartStage();
-        if (GUI.Button(new Rect(228, 60, 110, 25), "PgDn >")) ShowExample(_example + 1);
-    }
 
     #endregion
 
     #region Private Methods
 
-    /// <summary>진행 중인 이동을 취소하고 앞면에서 예제를 다시 구성합니다.</summary>
-    /// <param name="number">0부터 시작하는 인덱스입니다. 양 끝에서 한 칸 넘으면 반대편으로 순환합니다.</param>
-    private void ShowExample(int number)
-    {
-        int count = InteractionExamples.Cases.Length;
-        _example = (number + count) % count;
-        ShowBoard(TestMode.InteractionExample, InteractionExamples.Create(_example));
-    }
-
     /// <summary>이전 걸음을 취소하고 새 배치의 시작 면을 표시합니다.</summary>
-    /// <param name="mode">예제 또는 커스텀 맵 모드입니다.</param>
     /// <param name="state">화면에 반영할 독립적인 보드입니다.</param>
-    private void ShowBoard(TestMode mode, InteractionBoard state)
+    /// <param name="heading">배치에서 지정한 NPC 최초 방향입니다.</param>
+    private void ShowBoard(InteractionBoard state, CubeEdge heading)
     {
         ResetPlacement();
-        _testMode = mode;
+        InitialHeading = heading;
         CurrentFace = CubeBoard.FaceOf(state.Player);
         _faces[(int)CurrentFace].gameObject.SetActive(true);
         ApplyInteraction(state);
@@ -154,6 +77,7 @@ public sealed partial class PlayableCubemap
     /// <param name="state">새로 선택한 배치 또는 이동이 완료된 보드입니다.</param>
     private void ApplyInteraction(InteractionBoard state)
     {
+        bool placing = _interaction == null;
         _interaction = state;
         FindActors(state);
         var face = CubeBoard.FaceOf(state.Player);
@@ -180,14 +104,23 @@ public sealed partial class PlayableCubemap
                 var item = _objects[i];
                 item.transform.localPosition = LocalPosition(i);
                 item.transform.rotation = Quaternion.identity;
-                item.ResetAppearance();
+                item.transform.localScale = definition.Prefab.transform.localScale;
+                if (placing || state.Cells[i] != InteractionPiece.Npc) item.ResetAppearance();
                 if (state.Mobile[i]) item.Renderer.color = new Color(0.55f, 1f, 0.75f);
             }
             _transition.Register(i, _tiles[i], _objects[i] ? _objects[i].Renderer : null);
         }
         _player.transform.position = _faces[(int)face].TransformPoint(LocalPosition(state.Player));
-        if (_testMode == TestMode.InteractionExample && state.Pushed.Count > 0)
-            Debug.Log($"상호작용 테스트 {_example + 1}번 밀기 완료. 이동한 오브젝트 {state.Pushed.Count}개", this);
+        if (placing || _plan.ChangesFace) RefreshNpcFacing();
+    }
+
+    /// <summary>배치 중 화면이 회전해도 실제 출발 방향을 화면에 맞춰 표시합니다.</summary>
+    private void RefreshNpcFacing()
+    {
+        if (_npcStart < 0 || !_objects[_npcStart].TryGetComponent<Npc>(out var npc)) return;
+        int turns = CubeBoard.FaceOf(_npcStart) == CurrentFace ? _orientation.QuarterTurns : 0;
+        var heading = (CubeEdge)(((int)InitialHeading + turns) & 3);
+        npc.ResetState(heading);
     }
 
     #endregion

@@ -1,0 +1,637 @@
+fileFormatVersion: 2
+guid: a08f1dd8f929aa84eb2bf93ce893592c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4566101240184268822
+    second: Robot_Burst_17_0
+  - first:
+      213: -5386110664521892790
+    second: Robot_Burst_17_1
+  - first:
+      213: 8780962983091576928
+    second: Robot_Burst_17_2
+  - first:
+      213: 239137343279760185
+    second: Robot_Burst_17_3
+  - first:
+      213: -7674290004786151419
+    second: Robot_Burst_17_4
+  - first:
+      213: 1791054132416632367
+    second: Robot_Burst_17_5
+  - first:
+      213: -1972443855322946756
+    second: Robot_Burst_17_6
+  - first:
+      213: 6436619837319564393
+    second: Robot_Burst_17_7
+  - first:
+      213: 4330877412204626564
+    second: Robot_Burst_17_8
+  - first:
+      213: 7565197198075415158
+    second: Robot_Burst_17_9
+  - first:
+      213: -9079631518157122358
+    second: Robot_Burst_17_10
+  - first:
+      213: 3326432547142684360
+    second: Robot_Burst_17_11
+  - first:
+      213: -8487692229321434721
+    second: Robot_Burst_17_12
+  - first:
+      213: -7321914990666558268
+    second: Robot_Burst_17_13
+  - first:
+      213: -2037958726642737364
+    second: Robot_Burst_17_14
+  - first:
+      213: -5000710898991210092
+    second: Robot_Burst_17_15
+  - first:
+      213: -8088454760755505711
+    second: Robot_Burst_17_16
+  - first:
+      213: -7712067130555638318
+    second: Robot_Burst_17_17
+  - first:
+      213: 8682609695555163992
+    second: Robot_Burst_17_18
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 256
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Robot_Burst_17_0
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 211
+        width: 12
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61867adb2ec0e5f30800000000000000
+      internalID: 4566101240184268822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Robot_Burst_17_1
+      rect:
+        serializedVersion: 2
+        x: 133
+        y: 215
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4cba3033e0b045b0800000000000000
+      internalID: -5386110664521892790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Robot_Burst_17_2
+      rect:
+        serializedVersion: 2
+        x: 71
+        y: 195
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06027014f4f3cd970800000000000000
+      internalID: 8780962983091576928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Robot_Burst_17_3
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 194
+        width: 8
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93388be8526915300800000000000000
+      internalID: 239137343279760185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Robot_Burst_17_4
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 153
+        width: 21
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 500046996e17f7590800000000000000
+      internalID: -7674290004786151419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Robot_Burst_17_5
+      rect:
+        serializedVersion: 2
+        x: 171
+        y: 162
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2650387e3a1bd810800000000000000
+      internalID: 1791054132416632367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Robot_Burst_17_6
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 154
+        width: 25
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c33e21893c870a4e0800000000000000
+      internalID: -1972443855322946756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Robot_Burst_17_7
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 128
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96c4aada3a7735950800000000000000
+      internalID: 6436619837319564393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Robot_Burst_17_8
+      rect:
+        serializedVersion: 2
+        x: 187
+        y: 114
+        width: 25
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48248387f0e5a1c30800000000000000
+      internalID: 4330877412204626564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Robot_Burst_17_9
+      rect:
+        serializedVersion: 2
+        x: 188
+        y: 130
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67ac01ff4cafcf860800000000000000
+      internalID: 7565197198075415158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Robot_Burst_17_10
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 113
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac4ddcc7d3baef180800000000000000
+      internalID: -9079631518157122358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Robot_Burst_17_11
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 89
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ceccb507ccd92e20800000000000000
+      internalID: 3326432547142684360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Robot_Burst_17_12
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 81
+        width: 17
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f99d37c13e8a53a80800000000000000
+      internalID: -8487692229321434721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Robot_Burst_17_13
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 63
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c456b1fb15536a90800000000000000
+      internalID: -7321914990666558268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Robot_Burst_17_14
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 54
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2f5d8fe557b7b3e0800000000000000
+      internalID: -2037958726642737364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Robot_Burst_17_15
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 21
+        width: 24
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4916439aee7e99ab0800000000000000
+      internalID: -5000710898991210092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Robot_Burst_17_16
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 57
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d5d953ef3900cf80800000000000000
+      internalID: -8088454760755505711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Robot_Burst_17_17
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 44
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ddd3471ecb39f490800000000000000
+      internalID: -7712067130555638318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Robot_Burst_17_18
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 23
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8579de20483de7870800000000000000
+      internalID: 8682609695555163992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Robot_Burst_17_0: 4566101240184268822
+      Robot_Burst_17_1: -5386110664521892790
+      Robot_Burst_17_10: -9079631518157122358
+      Robot_Burst_17_11: 3326432547142684360
+      Robot_Burst_17_12: -8487692229321434721
+      Robot_Burst_17_13: -7321914990666558268
+      Robot_Burst_17_14: -2037958726642737364
+      Robot_Burst_17_15: -5000710898991210092
+      Robot_Burst_17_16: -8088454760755505711
+      Robot_Burst_17_17: -7712067130555638318
+      Robot_Burst_17_18: 8682609695555163992
+      Robot_Burst_17_2: 8780962983091576928
+      Robot_Burst_17_3: 239137343279760185
+      Robot_Burst_17_4: -7674290004786151419
+      Robot_Burst_17_5: 1791054132416632367
+      Robot_Burst_17_6: -1972443855322946756
+      Robot_Burst_17_7: 6436619837319564393
+      Robot_Burst_17_8: 4330877412204626564
+      Robot_Burst_17_9: 7565197198075415158
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

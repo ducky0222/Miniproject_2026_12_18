@@ -6,6 +6,12 @@ public sealed partial class PlayableCubemap : MonoBehaviour
 {
     #region Constants and Fields
 
+    // 초기화할 때만 읽고 실행 중에는 선택한 예제 모드로 입력을 구분합니다.
+    [Header("테스트 설정")]
+    [Tooltip("플레이 전에 켜면 테스트 UI와 숫자키 1·2·3을 사용합니다. 끄면 지정된 스테이지로 시작합니다.")]
+    [SerializeField] private bool _enableTestMode = false;
+
+    [Header("스테이지 설정")]
     // 재시작 시 복원할 원본 배치입니다.
     [Tooltip("처음 배치할 StageData를 지정하세요.")]
     [SerializeField] private StageData _stage;
@@ -28,12 +34,6 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     private readonly MapObject[] _objects = new MapObject[StageData.CellCount];
     // 칸별 바닥 렌더러를 전환 연출에 등록합니다.
     private readonly SpriteRenderer[] _tiles = new SpriteRenderer[StageData.CellCount];
-    // 스테이지를 읽어 일반 보드에 전달할 점유 배열입니다.
-    private readonly MapObjectType[] _cells = new MapObjectType[StageData.CellCount];
-    // 일반 밀기 연출에서 상자의 출발 위치입니다.
-    private Vector3 _itemStart;
-    // 일반 스테이지의 이동 판정과 점유 상태를 관리합니다.
-    private CubeBoard _board;
     // 두 면 사이의 회전과 음영 처리를 담당합니다.
     private CubeTransition _transition;
     // 화면 입력을 현재 면의 방향으로 변환할 기준입니다.
@@ -61,8 +61,8 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     public FaceType CurrentFace { get; private set; }
     /// <summary>애니메이션에 전달할 화면 기준 진행 방향입니다.</summary>
     internal CubeEdge ScreenDirection { get; private set; }
-    /// <summary>일반 상자 또는 상호작용 물체를 밀 예정이면 true입니다.</summary>
-    internal bool IsPushStep => _plan.BoxTarget >= 0 || _pending?.Pushed.Count > 0;
+    /// <summary>원소 또는 장애물를 밀 예정이면 true입니다.</summary>
+    internal bool IsPushStep => _pending?.Pushed.Count > 0;
 
     #endregion
 
@@ -88,9 +88,16 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         }
 
         for (int i = 0; i < _tiles.Length; i++) CreateFloor(i);
-        if (gameObject.scene.path == "Assets/Scenes/TestScene_JW.unity")
+        if (_enableTestMode)
             ShowExample(0);
         else LoadStage(_stage);
+    }
+
+    /// <summary>NPC 진행은 입력 장치와 테스트 모드에 관계없이 갱신합니다.</summary>
+    private void Update()
+    {
+        if (_run != null && Time.deltaTime > 0f) TickNpc(Time.deltaTime);
+        if (_testMode != TestMode.None) ReadTestInput();
     }
 
     #endregion
@@ -106,7 +113,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         else LoadStage(_stage);
     }
 
-    /// <summary>배치를 검증한 뒤 테스트 씬에서는 커스텀 상호작용 모드로, 일반 씬에서는 기본 보드로 엽니다.</summary>
+    /// <summary>배치를 검증한 뒤 모든 모드에서 동일한 상호작용 보드를 생성합니다.</summary>
     /// <param name="stage">표시할 스테이지의 원본 데이터입니다.</param>
     /// <returns>검증 후 배치를 완료하면 true이고 잘못된 배치이면 false입니다.</returns>
     public bool LoadStage(StageData stage)
@@ -149,53 +156,25 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             return false;
         }
 
-        if (_testMode != TestMode.None)
-        {
-            var state = InteractionBoardFactory.Create(stage, start, out int holes);
-            if (holes != 0 && holes != 2)
-                Debug.LogWarning($"{stage.name}의 구멍이 {holes}개입니다. 정확히 2개일 때만 연결됩니다.", stage);
-            _stage = stage;
-            ShowBoard(TestMode.CustomStage, state);
-            return true;
-        }
-        ResetPlacement();
-
-        for (int i = 0; i < _objects.Length; i++)
-        {
-            if (!_objects[i]) continue;
-            var cell = stage.GetCell(i);
-            var previous = _objects[i].Definition;
-            if (previous.IsPooled && previous == catalog.Find(cell.Occupant, cell.Subtype))
-            {
-                _objects[i].ResetAppearance();
-                var item = _objects[i].transform;
-                item.SetLocalPositionAndRotation(LocalPosition(i), previous.Prefab.transform.localRotation);
-                item.localScale = previous.Prefab.transform.localScale;
-                continue;
-            }
-            _objectPool.Release(_objects[i]);
-            _objects[i] = null;
-        }
-
+        var state = InteractionBoardFactory.Create(stage, start, out int holes);
+        if (holes != 0 && holes != 2)
+            Debug.LogWarning($"{stage.name}의 구멍이 {holes}개입니다. 정확히 2개일 때만 연결됩니다.", stage);
         _stage = stage;
-        for (int i = 0; i < _cells.Length; i++)
-        {
-            var cell = stage.GetCell(i);
-            _cells[i] = cell.Occupant;
-            if (!_objects[i] && cell.Occupant != MapObjectType.None && cell.Occupant != MapObjectType.Player)
-            {
-                var definition = catalog.Find(cell.Occupant, cell.Subtype);
-                _objects[i] = _objectPool.Get(definition, _faces[(int)CubeBoard.FaceOf(i)], LocalPosition(i));
-            }
-            _transition.Register(i, _tiles[i], _objects[i] ? _objects[i].Renderer : null);
-        }
-        if (_board == null) _board = new CubeBoard(_cells, start);
-        else _board.ResetPlayer(start);
-        CurrentFace = CubeBoard.FaceOf(start);
-        _faces[(int)CurrentFace].gameObject.SetActive(true);
-        _player.transform.position = transform.TransformPoint(LocalPosition(start));
+        if (_testMode != TestMode.None) _testMode = TestMode.CustomStage;
+        ShowBoard(state, stage.NpcStartDirection);
         return true;
     }
+
+    /// <summary>회전과 이동에 공통으로 사용할 주축을 정합니다.</summary>
+    /// <param name="input">0이 아닌 화면 입력입니다.</param>
+    /// <returns>두 축의 크기가 같으면 가로 방향을 우선합니다.</returns>
+    internal static CubeEdge GetScreenDirection(Vector2 input) =>
+        Mathf.Abs(input.x) >= Mathf.Abs(input.y)
+            ? input.x > 0 ? CubeEdge.East : CubeEdge.West
+            : input.y > 0 ? CubeEdge.North : CubeEdge.South;
+
+    /// <summary>배치가 준비되고 진행 중인 이동이나 NPC 실행이 없을 때만 방향 입력을 받습니다.</summary>
+    internal bool CanAcceptStep => _run == null && _interaction != null && _pending == null && !_player.IsTurning;
 
     /// <summary>화면 입력을 논리 방향으로 변환하고 한 칸 이동의 전체 시간을 계산합니다.</summary>
     /// <param name="input">화면 기준 이동 입력입니다.</param>
@@ -205,20 +184,12 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     public bool TryBeginStep(Vector2 input, float speed, out float duration)
     {
         duration = 0f;
-        if (_run != null) return false;
-        if ((_board == null && _interaction == null) || input == Vector2.zero || speed <= 0f) return false;
-        var screen = Mathf.Abs(input.x) >= Mathf.Abs(input.y)
-            ? input.x > 0 ? CubeEdge.East : CubeEdge.West
-            : input.y > 0 ? CubeEdge.North : CubeEdge.South;
+        if (!CanAcceptStep || input == Vector2.zero || speed <= 0f) return false;
+        var screen = GetScreenDirection(input);
         ScreenDirection = screen;
         var direction = _orientation.ToLocalDirection(screen);
-        if (_interaction != null)
-        {
-            if (_pending != null) return false;
-            _pending = _interaction.Plan(direction, out _plan);
-            if (_pending == null) return false;
-        }
-        else if (!_board.TryPlanStep(direction, out _plan)) return false;
+        _pending = _interaction.Plan(direction, out _plan);
+        if (_pending == null) return false;
 
         _offset = screen switch
         {
@@ -238,7 +209,6 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             _transition.Prepare(_plan, _faces, _nextOrientation, _offset,
                 transform.InverseTransformPoint(_start));
         }
-        else if (_plan.BoxTarget >= 0) _itemStart = _objects[_plan.Target].transform.position;
         return true;
     }
 
@@ -252,7 +222,6 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             var progress = Mathf.Clamp01(curve.Evaluate(elapsed / (2f * _halfStep)));
             _player.transform.position = _start + _offset * progress;
             AnimatePush(progress);
-            if (_plan.BoxTarget >= 0) _objects[_plan.Target].transform.position = _itemStart + _offset * progress;
             return;
         }
 
@@ -273,36 +242,22 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         var entry = Mathf.Clamp01(curve.Evaluate(afterRotation / _halfStep));
         _player.transform.position = TargetPosition() - _offset * (0.5f * (1f - entry));
         AnimatePush(entry);
-        if (_plan.BoxTarget >= 0) _objects[_plan.Target].transform.position = _itemStart + _offset * entry;
     }
 
     /// <summary>프레임이 건너뛴 경우에도 최종 자세를 맞춘 후 이동을 한 번 확정합니다.</summary>
     public void FinishStep()
     {
+        if (_pending == null) return;
         if (_plan.ChangesFace) EnterFace();
-        if (_pending != null)
-        {
-            ApplyInteraction(_pending);
-            _pending = null;
-            return;
-        }
-        if (_plan.BoxTarget >= 0)
-        {
-            var item = _objects[_plan.Target];
-            _objects[_plan.Target] = null;
-            _objects[_plan.BoxTarget] = item;
-            Place(item.transform, _plan.BoxTarget);
-            _transition.MoveObject(_plan.Target, _plan.BoxTarget);
-        }
-        _player.transform.position = TargetPosition();
-        _board.CommitStep(_plan);
+        ApplyInteraction(_pending);
+        _pending = null;
     }
 
     #endregion
 
     #region Private Methods
 
-    /// <summary>회전이 끝난 면을 고정하고 그 면의 아이템가 움직일 준비를 합니다.</summary>
+    /// <summary>회전이 끝난 면과 입력 기준 방향을 확정합니다.</summary>
     private void EnterFace()
     {
         if (_entered) return;
@@ -310,7 +265,6 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         _transition.Complete();
         CurrentFace = CubeBoard.FaceOf(_plan.Target);
         _orientation = _nextOrientation;
-        if (_plan.BoxTarget >= 0) _itemStart = _objects[_plan.Target].transform.position;
     }
 
     /// <summary>현재 표시 회전을 반영한 플레이어의 도착 지점을 구합니다.</summary>

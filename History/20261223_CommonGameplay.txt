@@ -1,0 +1,17 @@
+요청
+테스트 UI와 실제 게임 시스템을 분리하고 일반 모드와 예제의 이동 및 NPC 실행 로직을 통합한다.
+
+구현
+스테이지 초기화와 플레이어 이동을 InteractionBoardFactory와 InteractionBoard로 통합했다.
+CubeBoard에는 면 좌표 계산만 남기고 단일 상자 전용 이동 경로와 CubeMovePlan.BoxTarget을 제거했다.
+PlayableCubemap.TestMode에 단축키와 예제 UI를 분리했다. NPC 방향과 시작 조건은 배치에서 가져온다.
+게임 버튼은 RequestNpcStart, RestoreRun, RestartStage를 호출한다. 시작과 복구 가능 여부는 CanStartNpc와 CanRestoreRun으로 확인한다.
+일반 모드용 UI나 신규 키 바인딩은 추가하지 않았다. 씬, 프리팹, 스테이지 원본은 수정하지 않았다.
+
+검증
+Tools/Test JW/공통 게임 로직 검증에서 별도 일반 모드와 예제 맵을 생성하여 확인했다.
+일반 모드의 북쪽 진행, 사망과 복구, 원소 반응, 성공 이벤트 1회, 재시작과 초기화가 통과했다.
+상호작용 36개, NPC 15개, 첫 스테이지 풀이와 커스텀 맵 전환이 통과했다.
+TestScene_JW의 일반 모드에서 숫자키 1~3과 Space 차단, RequestNpcStart 실행 및 RestoreRun 복귀를 확인했다.
+Unity 최종 Console과 Editor 보조 빌드 오류 및 경고 0건. Play 모드 종료 및 백그라운드 실행 설정 원복.
+기존 파일은 Miniproject_2026_12_18_Backup의 20261223_1607 백업을 사용한다.

@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 4519884284322282190}
   - component: {fileID: 11400001}
   - component: {fileID: 11400002}
+  - component: {fileID: 9500000}
   m_Layer: 0
   m_Name: Npc
   m_TagString: Untagged
@@ -117,3 +118,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3288477395728e448cc5efb96be1b64, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _turn90Duration: 0.15
+--- !u!95 &9500000
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330622308269436472}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: e48f228d98fb3984483b28e2e7015fef, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0

@@ -24,7 +24,7 @@ public sealed class CubeTransition : MonoBehaviour
     [Tooltip("음영 적용 시 유지할 최소 밝기 비율입니다.")]
     [SerializeField, Range(0f, 1f)] private float _minimumBrightness = 0.65f;
     // 회전 중 오브젝트의 표시 방향을 보정합니다.
-    [Tooltip("오브젝트가 화면에서 똑바로 보이도록 하려면 켜세요.")]
+    [Tooltip("켜면 오브젝트가 면의 기울기를 따라가고 회전이 끝나면 화면 위쪽을 향합니다.")]
     [SerializeField] private bool _keepObjectsUpright = true;
     // 면의 노출 정도를 오브젝트 알파로 변환합니다.
     [Tooltip("X는 면의 가시성, Y는 불투명도 비율입니다.")]
@@ -130,7 +130,7 @@ public sealed class CubeTransition : MonoBehaviour
     {
         _objects[target] = _objects[source];
         _objects[source] = default;
-        SetObject(target, 1f);
+        SetObject(target, 1f, Quaternion.identity);
     }
 
     /// <summary>화면 방향에 수직인 회전축과 양쪽 면의 기준 자세를 저장합니다.</summary>
@@ -146,13 +146,25 @@ public sealed class CubeTransition : MonoBehaviour
         _walker = walker;
         _originalScale = walker.localScale;
         _footOffset = walker.TransformVector(Vector3.down * (isNpc ? _npcFootOffset : _playerFootOffset));
+        _edge = transform.InverseTransformPoint(walker.position) + direction * 0.5f;
+        PrepareFaces(CubeBoard.FaceOf(plan.Start), CubeBoard.FaceOf(plan.Target), faces, orientation, direction);
+    }
+
+    /// <summary>이동과 관찰에 공통으로 사용할 두 면과 회전축을 설정합니다.</summary>
+    /// <param name="source">현재 화면의 면입니다.</param>
+    /// <param name="destination">다음에 표시할 인접 면입니다.</param>
+    /// <param name="faces">면 번호 순으로 배치한 루트입니다.</param>
+    /// <param name="orientation">도착 면의 화면 방향입니다.</param>
+    /// <param name="direction">화면 기준 단위 방향입니다.</param>
+    internal void PrepareFaces(FaceType source, FaceType destination, Transform[] faces,
+        CubeOrientation orientation, Vector3 direction)
+    {
         _direction = direction;
-        _source = (int)CubeBoard.FaceOf(plan.Start);
-        _destination = (int)CubeBoard.FaceOf(plan.Target);
+        _source = (int)source;
+        _destination = (int)destination;
         _outgoing = faces[_source];
         _incoming = faces[_destination];
         _axis = Vector3.Cross(Vector3.forward, direction);
-        _edge = transform.InverseTransformPoint(walker.position) + direction * 0.5f;
         _from = _outgoing.localRotation;
         _to = Quaternion.AngleAxis(-90f * orientation.QuarterTurns, Vector3.forward);
     }
@@ -161,6 +173,22 @@ public sealed class CubeTransition : MonoBehaviour
     /// <param name="progress">회전 구간의 정규화 시간입니다.</param>
     /// <returns>발의 높이를 보정한 캐릭터 중앙 피벗의 월드 위치입니다.</returns>
     public Vector3 Rotate(float progress)
+    {
+        var (t, turn, next, scale) = RotateFaces(progress);
+        var center = Vector3.forward * _RADIUS;
+        // 모서리까지는 출발 면, 통과 후에는 도착 면의 접선 방향으로 걷습니다.
+        var distance = (t - 0.5f) * _edgeWalkDistance;
+        WalkProgress = 0.5f + distance;
+        var tangent = (distance < 0f ? turn : next) * _direction;
+        var surface = center + (turn * (_edge - center) + tangent * distance) * scale;
+        _walker.localScale = _originalScale * scale;
+        return transform.TransformPoint(surface) + _footOffset * (1f - scale);
+    }
+
+    /// <summary>캐릭터의 위치를 변경하지 않고 인접한 두 면을 회전합니다.</summary>
+    /// <param name="progress">0에서 1 사이의 진행 시간입니다.</param>
+    /// <returns>보행 연출에 사용할 보간값, 회전과 배율입니다.</returns>
+    internal (float, Quaternion, Quaternion, float) RotateFaces(float progress)
     {
         var t = Mathf.Clamp01(_rotationCurve.Evaluate(progress));
         var angle = t * 90f;
@@ -171,14 +199,7 @@ public sealed class CubeTransition : MonoBehaviour
         Pose(_incoming, _destination, next, _to, scale, Mathf.Sin(angle * Mathf.Deg2Rad));
         _incoming.gameObject.SetActive(true);
 
-        var center = Vector3.forward * _RADIUS;
-        // 모서리까지는 출발 면, 통과 후에는 도착 면의 접선 방향으로 걷습니다.
-        var distance = (t - 0.5f) * _edgeWalkDistance;
-        WalkProgress = 0.5f + distance;
-        var tangent = (distance < 0f ? turn : next) * _direction;
-        var surface = center + (turn * (_edge - center) + tangent * distance) * scale;
-        _walker.localScale = _originalScale * scale;
-        return transform.TransformPoint(surface) + _footOffset * (1f - scale);
+        return (t, turn, next, scale);
     }
 
     /// <summary>모서리를 넘는 물체를 이동축으로 접고, 중심이 가장자리를 따라가도록 이동 거리를 반환합니다.</summary>
@@ -242,18 +263,19 @@ public sealed class CubeTransition : MonoBehaviour
         {
             var (tile, color) = _tiles[i];
             tile.color = color * new Color(poseLight, poseLight, poseLight, 1f);
-            SetObject(i, alpha);
+            SetObject(i, alpha, turn);
         }
     }
 
-    /// <summary>벽과 상자는 타일 위치를 따라가면서 정면을 유지하고 옆면에서 사라집니다.</summary>
+    /// <summary>면의 기울기와 가시성을 반영하고 설정에 따라 면 내부의 회전을 보정합니다.</summary>
     /// <param name="index">오브젝트가 있는 칸입니다.</param>
     /// <param name="alpha">원본 투명도에 곱할 값입니다.</param>
-    private void SetObject(int index, float alpha)
+    /// <param name="turn">면 내부의 방향을 제외한 큐브의 회전입니다.</param>
+    private void SetObject(int index, float alpha, Quaternion turn)
     {
         var (sprite, color) = _objects[index];
         if (!sprite) return;
-        if (_keepObjectsUpright) sprite.transform.rotation = Quaternion.identity;
+        if (_keepObjectsUpright) sprite.transform.rotation = turn;
         else sprite.transform.localRotation = Quaternion.identity;
         color.a *= alpha;
         sprite.color = color;

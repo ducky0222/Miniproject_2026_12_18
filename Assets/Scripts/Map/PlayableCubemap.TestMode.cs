@@ -31,7 +31,6 @@ public sealed partial class PlayableCubemap
         else if (keyboard.digit2Key.wasPressedThisFrame || keyboard.numpad2Key.wasPressedThisFrame) LoadStage(_stage);
         else if (keyboard.digit3Key.wasPressedThisFrame || keyboard.numpad3Key.wasPressedThisFrame) ShowNpcExample(_npcExample);
         else if (keyboard.rKey.wasPressedThisFrame) RestartStage();
-        else if (keyboard.spaceKey.wasPressedThisFrame) StartNpc();
         else if (keyboard.tKey.wasPressedThisFrame) RestoreRun();
         else if (_testMode == TestMode.NpcExample)
         {

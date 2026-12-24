@@ -1,0 +1,4 @@
+요청: TestScene_JW 방향 버튼으로 다른 면을 살펴보고 Space로 복귀하는 두 설계안 비교.
+조사: 네 Button의 OnClick은 비어 있으며 테스트 모드에서 Space는 NPC 시작에 사용된다.
+제안: PlayableCubemap 래퍼 방식과 전용 CubePreviewController 방식을 비교했다. 전용 클래스에서 관찰 상태를 관리하고 기존 면 연출을 공유하는 방식을 권장한다.
+범위: 계획 보고만 수행했다. 소스와 씬은 수정하지 않았다.

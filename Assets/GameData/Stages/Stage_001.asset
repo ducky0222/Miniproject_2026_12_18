@@ -47,9 +47,9 @@ MonoBehaviour:
     _subtype: 0
   - _occupant: 3
     _subtype: 0
-  - _occupant: 0
-    _subtype: 0
-  - _occupant: 0
+  - _occupant: 3
+    _subtype: 4
+  - _occupant: 7
     _subtype: 0
   - _occupant: 0
     _subtype: 0
@@ -59,8 +59,8 @@ MonoBehaviour:
     _subtype: 0
   - _occupant: 0
     _subtype: 0
-  - _occupant: 0
-    _subtype: 0
+  - _occupant: 3
+    _subtype: 4
   - _occupant: 0
     _subtype: 0
   - _occupant: 0

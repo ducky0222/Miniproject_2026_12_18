@@ -7,7 +7,7 @@ public class Npc : MonoBehaviour
     #region Constants and Fields
 
     /// <summary>플레이어와 같은 Animator 행동 번호를 사용하며 밀기는 제외합니다.</summary>
-    public enum NpcAction { Idle = 0, Walk = 1, Turn = 3 }
+    public enum NpcAction { Idle = 0, Walk = 1, Turn = 3, Burst = 4, Fade = 5 }
     /// <summary>화면 방향별 Animator 파라미터 값입니다.</summary>
     public enum NpcDirection { Down, Left, Right, Up }
 
@@ -23,6 +23,20 @@ public class Npc : MonoBehaviour
     [Header("방향 전환 설정")]
     [Tooltip("NPC가 90도 회전을 마치고 걷기까지 걸리는 시간(초)입니다.")]
     [SerializeField, Min(0.01f)] private float _turn90Duration = 0.15f;
+    // 네 번째 반복부터 사망 연출 직전까지 적용하는 경고 설정입니다.
+    [Header("과부하 연출 설정")]
+    [Tooltip("동일 경로가 네 번 반복되면 이 색으로 점멸합니다.")]
+    [SerializeField] private Color _overloadColor = Color.red;
+    [Tooltip("과부하 상태에서 초당 점멸하는 횟수입니다.")]
+    [SerializeField, Min(0.1f)] private float _overloadFrequency = 3f;
+    [Tooltip("원래 색상에 경고 색상을 섞는 최대 비율입니다. 0이면 색상이 변하지 않습니다.")]
+    [SerializeField, Range(0f, 1f)] private float _overloadIntensity = 1f;
+    // 풀에 반환할 때 복원할 원래 색과 경고 시작 후의 경과 시간입니다.
+    private Color _baseColor;
+    private float _overloadTime;
+    // 전환 직전의 이전 상태를 완료로 오인하지 않도록 재생할 상태를 기억합니다.
+    private int _deathStateHash;
+    private const string DirectionCodes = "DLRU";
     // 비활성 면에서 최초 방향을 받으면 활성화 시 적용합니다.
     private Animator _animator;
     // 원소와 겹칠 때 NPC를 앞에 표시합니다.
@@ -49,14 +63,13 @@ public class Npc : MonoBehaviour
         _animator = GetComponent<Animator>();
         var controller = _animator.runtimeAnimatorController;
         if (!controller) return;
-        const string codes = "DLRU";
         foreach (var clip in controller.animationClips)
         {
             if (!clip) continue;
             var key = clip.name;
             if (key.Length != 8 || !key.StartsWith("Turn_") || key[6] != '_') continue;
-            int from = codes.IndexOf(key[5]);
-            int to = codes.IndexOf(key[7]);
+            int from = DirectionCodes.IndexOf(key[5]);
+            int to = DirectionCodes.IndexOf(key[7]);
             if (from >= 0 && to >= 0) _lengths[from, to] = clip.length;
         }
     }
@@ -72,6 +85,9 @@ public class Npc : MonoBehaviour
     /// <param name="screen">배치 방향을 현재 화면 방향으로 변환한 값입니다.</param>
     internal void ResetState(CubeEdge screen)
     {
+        _deathStateHash = 0;
+        _overloadTime = 0f;
+        if (_sprite) _sprite.color = _baseColor;
         PreviousDirection = CurrentDirection = ToDirection(screen);
         CurrentAction = NpcAction.Idle;
         ApplyAnimation();
@@ -118,6 +134,7 @@ public class Npc : MonoBehaviour
     internal void Begin(SpriteRenderer sprite)
     {
         _sprite = sprite;
+        _baseColor = sprite.color;
         _sprite.sortingOrder = 3;
     }
 
@@ -125,11 +142,43 @@ public class Npc : MonoBehaviour
     /// <param name="position">현재 프레임의 월드 좌표입니다.</param>
     internal void Display(Vector3 position) => transform.position = position;
 
-    /// <summary>복구 직전 붉게 변하면서 사라지게 합니다.</summary>
-    /// <param name="progress">0부터 1까지의 사망 연출 진행률입니다.</param>
-    internal void Fade(float progress)
+    /// <summary>회전이나 면 전환 중에도 같은 주기로 과부하 경고를 표시합니다.</summary>
+    internal void TickOverload(float delta)
     {
-        _sprite.color = new Color(1f, 0.35f, 0.35f, 1f - Mathf.Clamp01(progress));
+        _overloadTime += delta;
+        float blend = 0.5f - 0.5f * Mathf.Cos(2f * Mathf.PI * _overloadFrequency * _overloadTime);
+        _sprite.color = Color.Lerp(_baseColor, _overloadColor, blend * _overloadIntensity);
+    }
+
+    /// <summary>구멍은 현재 방향으로 사라지고, 그 외 사망은 아래를 향한 뒤 폭발합니다.</summary>
+    internal void BeginDeath(bool fellIntoHole)
+    {
+        _sprite.color = _baseColor;
+        if (!fellIntoHole && CurrentDirection != NpcDirection.Down)
+        {
+            // 위에서 아래로 향할 때는 오른쪽을 거쳐 직각으로 두 번 회전합니다.
+            var next = CurrentDirection == NpcDirection.Up ? CubeEdge.East : CubeEdge.South;
+            if (BeginTurn(next) > 0f)
+            {
+                _deathStateHash = Animator.StringToHash(
+                    $"Turn_{DirectionCodes[(int)PreviousDirection]}_{DirectionCodes[(int)CurrentDirection]}");
+                return;
+            }
+        }
+        CurrentAction = fellIntoHole ? NpcAction.Fade : NpcAction.Burst;
+        _deathStateHash = Animator.StringToHash(fellIntoHole
+            ? $"Fade_{DirectionCodes[(int)CurrentDirection]}" : "Burst");
+        ApplyAnimation();
+    }
+
+    /// <summary>현재 회전이 끝나면 다음 연출로 넘어가고 사망 클립이 끝나면 true를 반환합니다.</summary>
+    internal bool AdvanceDeath()
+    {
+        var state = _animator.GetCurrentAnimatorStateInfo(0);
+        if (state.shortNameHash != _deathStateHash || state.normalizedTime < 1f) return false;
+        if (CurrentAction != NpcAction.Turn) return true;
+        BeginDeath(false);
+        return false;
     }
 
     #endregion

@@ -93,7 +93,8 @@ internal sealed class InteractionBoard
         (Fire, Ice) or (Water, Hole) => Puddle,
         (Fire, Tree or Hole) => Pit,
         (Dirt, Tree) or (Tree, Puddle or Spikes) => Grass,
-        (Grass, Rock) or (Dirt, Hole) or (Ice, Pit) or (Rock, Puddle or Pit) => Empty,
+        (Grass, Rock) or (Dirt, Hole) or (Ice, Pit) or (Rock, Puddle or Pit)
+            => Empty,
         (Wind, Ice or Tree or Rock) => target,
         (Water, Pit) => Dirt,
         (Fire, Puddle) or (Ice, Spikes) => Water,
@@ -117,12 +118,14 @@ internal sealed class InteractionBoard
         if (result == Blocked) return false;
         if (piece == Wind)
         {
+            if (Mobile[index]) return false;
+
             Mobile[index] = true;
             return true;
         }
         if (target == Hole)
         {
-            int other = index == HoleA ? HoleB : index == HoleB ? HoleA : -1;
+            var other = index == HoleA ? HoleB : index == HoleB ? HoleA : -1;
             if (other < 0 || other == index || Cells[other] != Hole) return false;
             Cells[other] = IsItem(piece) ? Empty : piece;
             Mobile[other] = !IsItem(piece);

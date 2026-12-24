@@ -17,8 +17,8 @@ public readonly struct CubeOrientation
 
     /// <summary>화면 입력에 해당하는 원본 면의 진행 방향을 구합니다.</summary>
     /// <param name="screen">화면 기준 방향입니다.</param>
-    // % 4또한 4개의 상태를 나타낼 때 유용하지만, 여기서는 음수가 나올 수 있으므로 더 보편적인 상황을 위해 & 3을 적용한다.
     /// <returns>현재 면의 회전을 보정한 로컬 진행 방향입니다.</returns>
+    // % 4또한 4개의 상태를 나타낼 때 유용하지만, 여기서는 음수가 나올 수 있으므로 더 보편적인 상황을 위해 & 3을 적용한다.
     public CubeEdge ToLocalDirection(CubeEdge screen) => (CubeEdge)(((int)screen - QuarterTurns) & 3);  
 
     /// <summary>진입 후에도 같은 화면 방향을 향하는 도착 면의 회전을 구합니다.</summary>

@@ -27,9 +27,7 @@ internal static class NpcExamples
             case 4: cells[12] = Water; cells[13] = Fire; break;
             case 5: board.Player = 12; break;
             case 6:
-                board.HoleA = 12;
-                board.HoleB = StageData.GetIndex(FaceType.Back, 2, 2);
-                cells[12] = cells[board.HoleB] = Hole;
+                cells[12] = cells[CubeTopology.GetOppositeIndex(12)] = Hole;
                 break;
             case 7: cells[12] = Puddle; break;
             case 8: cells[12] = Pit; break;

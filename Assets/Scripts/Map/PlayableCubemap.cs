@@ -156,9 +156,15 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             return false;
         }
 
-        var state = InteractionBoardFactory.Create(stage, start, out int holes);
-        if (holes != 0 && holes != 2)
-            Debug.LogWarning($"{stage.name}의 구멍이 {holes}개입니다. 정확히 2개일 때만 연결됩니다.", stage);
+        var state = InteractionBoardFactory.Create(stage, start);
+        for (int i = 0; i < state.Cells.Length; i++)
+        {
+            if (state.Cells[i] != InteractionPiece.Hole) continue;
+            int other = CubeTopology.GetOppositeIndex(i);
+            if (state.Cells[other] != InteractionPiece.Hole)
+                Debug.LogWarning($"{stage.name}의 {CubeTopology.CellLabel(i)} 구멍은 반대편 " +
+                    $"{CubeTopology.CellLabel(other)}에 구멍이 없어 연결되지 않습니다.", stage);
+        }
         _stage = stage;
         if (_testMode != TestMode.None) _testMode = TestMode.CustomStage;
         ShowBoard(state, stage.NpcStartDirection);

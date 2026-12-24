@@ -22,6 +22,7 @@ public sealed partial class PlayableCubemap
     {
         if (UnityEngine.Application.isPlaying && (!map || map._testMode == TestMode.None || map._interaction == null))
             throw new InvalidOperationException("플레이 전에 PlayableCubemap의 테스트 모드를 켜세요.");
+        VerifyOppositeHoles();
         int count = InteractionExamples.Cases.Length;
         var previousMode = map ? map._testMode : TestMode.None;
         int previousExample = map ? map._example : 0;
@@ -72,7 +73,7 @@ public sealed partial class PlayableCubemap
                     Check(state.Cells[13] == expected && state.Mobile[13] == (first == Wind));
                     Check(state.Player == (n == 3 ? 11 : 12));
                     if (target == Hole)
-                        Check(state.Cells[state.HoleB] == (n >= 17 ? first : Empty));
+                        Check(state.Cells[StageData.GetIndex(FaceType.Back, 1, 2)] == (n >= 17 ? first : Empty));
                     if (n == 2 || n == 18 || n == 23 || n == 28)
                         Check(state.Cells[8] == target && state.Cells[18] == target);
                     if (n == 3 || n == 18 || n == 23 || n == 28)
@@ -110,7 +111,58 @@ public sealed partial class PlayableCubemap
                 else map.ShowExample(previousExample);
             }
         }
-        return $"상호작용 {count}개 배치 검증 완료" + (map ? ", 모서리 24방향, 경계 밀기 8종 4방향, 연속 밀기와 회전 및 커스텀 맵 검증 완료" : "");
+        return $"반대편 150칸, 다중 구멍 및 상호작용 {count}개 배치 검증 완료" + (map ? ", 모서리 24방향, 경계 밀기 8종 4방향, 연속 밀기와 회전 및 커스텀 맵 검증 완료" : "");
+    }
+
+    /// <summary>모든 면의 좌표 반전과 여러 쌍 중 접촉한 한 쌍만 반응하는지 확인합니다.</summary>
+    private static void VerifyOppositeHoles()
+    {
+        int[] oppositeFaces = { 1, 0, 3, 2, 5, 4 };
+        for (int i = 0; i < StageData.CellCount; i++)
+        {
+            int other = CubeTopology.GetOppositeIndex(i);
+            int x = i % 5, y = i / 5 % 5;
+            int offset = i < 100 ? y * 5 + 4 - x : (4 - y) * 5 + x;
+            if (other == i || other != oppositeFaces[i / 25] * 25 + offset || CubeTopology.GetOppositeIndex(other) != i)
+                throw new InvalidOperationException($"반대편 좌표 오류 · {i}");
+        }
+
+        foreach (int pairs in new[] { 1, 2, 3, 6 })
+        foreach (var piece in new[] { Water, Fire, Dirt, Ice, InteractionPiece.Tree, Rock })
+        {
+            var board = new InteractionBoard { Player = 11 };
+            bool movable = !InteractionBoard.IsItem(piece);
+            board.Cells[12] = piece;
+            board.Mobile[12] = movable;
+            board.Cells[13] = board.Cells[36] = Hole;
+            for (int i = 0; i < pairs - 1; i++)
+                board.Cells[i] = board.Cells[29 - i] = Hole;
+            var result = board.Plan(CubeEdge.East, out _);
+            var entry = piece == Water ? Puddle : piece == Fire ? Pit : Empty;
+            if (result == null || result.Cells[13] != entry || result.Cells[36] != (movable ? piece : Empty) ||
+                result.Mobile[36] != movable || result.Player != 12 || result.Cells[12] != Empty)
+                throw new InvalidOperationException($"구멍 반응 오류 · {pairs}쌍 · {piece}");
+            for (int i = 0; i < pairs - 1; i++)
+                if (result.Cells[i] != Hole || result.Cells[29 - i] != Hole)
+                    throw new InvalidOperationException("무관한 구멍 쌍 변경");
+
+            board.Cells[36] = Empty;
+            if (board.Plan(CubeEdge.East, out _) != null || board.Cells[12] != piece || board.Mobile[12] != movable)
+                throw new InvalidOperationException("미연결 구멍 밀기 차단 오류");
+            board.Cells[36] = Fire;
+            board.Cells[37] = Hole;
+            if (board.Plan(CubeEdge.East, out _) != null || board.Cells[36] != Fire)
+                throw new InvalidOperationException("대응하지 않는 구멍 연결 오류");
+            board.Cells[36] = Hole;
+            if (board.Plan(CubeEdge.East, out _) == null)
+                throw new InvalidOperationException("미연결 구멍이 다른 쌍을 차단함");
+            board.Player = 12;
+            board.Cells[12] = Empty;
+            board.Mobile[12] = false;
+            var pass = board.Plan(CubeEdge.East, out _);
+            if (pass == null || pass.Player != 13 || pass.Cells[13] != Hole || pass.Cells[36] != Hole)
+                throw new InvalidOperationException("플레이어 통과 시 구멍 변경");
+        }
     }
 
     /// <summary>경계를 넘는 물체의 외형, 이동 확정 후 배치, 연속 밀기와 면 회전을 검증합니다.</summary>
@@ -252,7 +304,7 @@ public sealed partial class PlayableCubemap
             Put(10, MapObjectType.Npc);
             Put(14, MapObjectType.Goal);
             Put(0, MapObjectType.Dig);
-            Put(25, MapObjectType.Dig);
+            Put(29, MapObjectType.Dig);
             data.ApplyModifiedPropertiesWithoutUndo();
 
             var curve = UnityEngine.AnimationCurve.Linear(0, 0, 1, 1);
@@ -264,7 +316,7 @@ public sealed partial class PlayableCubemap
                     throw new InvalidOperationException("면 회전을 시작하지 못했습니다.");
                 AnimateStep(duration * 0.5f, curve);
                 if (!LoadStage(sample) || _player.transform.localScale != originalScale || _pending != null || _example != 33 ||
-                    _testMode != TestMode.CustomStage || _interaction.HoleA != 0 || _interaction.HoleB != 25)
+                    _testMode != TestMode.CustomStage || _interaction.Cells[0] != Hole || _interaction.Cells[29] != Hole)
                     throw new InvalidOperationException("회전 중 커스텀 맵 전환에 실패했습니다.");
                 for (int f = 0; f < _faces.Length; f++)
                     if (_faces[f].gameObject.activeSelf != (f == 0) || _faces[f].localRotation != UnityEngine.Quaternion.identity)

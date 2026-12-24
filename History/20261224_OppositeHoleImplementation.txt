@@ -1,0 +1,14 @@
+요청
+반대편 좌표 실시간 계산과 구멍 쌍 자동 배치 및 충돌 경고를 구현한다.
+
+구현
+CubeTopology.GetOppositeIndex에서 앞뒤·좌우의 X와 상하의 Y를 반전한다. InteractionBoard, InteractionBoardFactory와 PlayableCubemap에서 단일 쌍 제한을 없애고 대응 칸만 확인한다. 미연결 위치는 로드 시 안내하고 해당 위치의 원소 및 장애물 반응만 차단한다.
+StageDataEditor와 StageDataEditor.Holes에 자동 배치, 삭제·교체, 점유 보호, 전개도 강조, 좌표 안내, 연결 집계와 누락된 빈칸 수동 복구 버튼을 추가했다.
+InteractionExamples, NpcExamples, InteractionChecks, NpcChecks를 갱신하고 StageDataEditor.HoleChecks에 편집 검사를 추가했다.
+
+검증
+Unity 6000.3.26f1에서 TestScene_JW만 연 상태로 진행했다. 반대편 150칸 왕복과 1·2·3·6쌍의 원소 및 장애물 6종 반응, 미연결 차단 및 정상 쌍 독립성, 기존 상호작용 36개, 경계 이동, NPC 경로와 애니메이션 검사가 통과했다.
+임시 데이터로 브러시 양방향 배치, 삭제, 교체, 점유 보호, Undo·Redo, 빈칸 복구 및 Unity 임시 직렬화 파일 재열기를 검증했다. Inspector 마우스 조작과 색상은 육안으로 확인하지 않았다.
+11개 스테이지 복사본에서 52개 구멍 중 25쌍 정상, 2개 미연결을 확인했다. 09.Ravastage 복사본만 복구했을 때 99번만 변경됐고 20번 원소는 유지됐다. 원본 스테이지와 TestScene_JW 및 프로젝트 설정 파일 해시가 작업 전과 일치했다.
+최종 Unity 컴파일과 Console 오류 0건. 런타임과 Editor의 dotnet build는 모두 오류 및 경고 0건이었다. Windows Player 빌드는 진행하지 않았다. Play Mode 종료 후 Unity의 씬 미저장 표시가 있어 저장하거나 되돌리지 않았다.
+원본 9개는 C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\ 아래 20261224_1312로 백업하고 SHA-256 일치를 확인했다.

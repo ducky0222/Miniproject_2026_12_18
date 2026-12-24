@@ -168,8 +168,10 @@ public sealed partial class PlayableCubemap
                     board.Goals[destination] = false;
                     board.Goals[1] = true;
                     board.Cells[destination] = InteractionPiece.Hole;
+                    Check(board.Cells[CubeTopology.GetOppositeIndex(destination)] != InteractionPiece.Hole,
+                        "미연결 구멍 배치 확인");
                     map.ShowBoard(board, CubeEdge.East);
-                    Check(map.StartNpc(), "면 경계 구멍 출발");
+                    Check(map.StartNpc(), "면 경계 미연결 구멍 출발");
                     map.TickNpc(map._npcSeconds + map._transition.Duration + 0.01f);
                     Check(map._run.State == NpcState.Trapped && map._actor.CurrentAction == Npc.NpcAction.Fade &&
                         map._actor.CurrentDirection == Npc.NpcDirection.Right, "면 전환 후 화면 방향 유지");

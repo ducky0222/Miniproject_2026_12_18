@@ -21,8 +21,6 @@ internal sealed class InteractionBoard
     internal readonly bool[] Goals = new bool[StageData.CellCount];
     // 현재 상태에서 플레이어가 차지하는 칸 번호입니다.
     internal int Player;
-    // 서로 연결된 두 구멍의 인덱스이며 미지정 값은 -1입니다.
-    internal int HoleA = -1, HoleB = -1;
     // 밀기 연출에 사용할 출발 칸을 플레이어와 가까운 순서로 기록합니다.
     internal readonly List<int> Pushed = new();
     // 같은 단계의 확산 후보를 도착 칸별로 합쳐 충돌을 판정합니다.
@@ -40,7 +38,7 @@ internal sealed class InteractionBoard
     {
         int target = Advance(Player, direction, out var arrival);
         move = new CubeMovePlan(Player, target, arrival);
-        var next = new InteractionBoard { Player = target, HoleA = HoleA, HoleB = HoleB };
+        var next = new InteractionBoard { Player = target };
         Cells.CopyTo(next.Cells, 0);
         Mobile.CopyTo(next.Mobile, 0);
         Goals.CopyTo(next.Goals, 0);
@@ -125,8 +123,8 @@ internal sealed class InteractionBoard
         }
         if (target == Hole)
         {
-            var other = index == HoleA ? HoleB : index == HoleB ? HoleA : -1;
-            if (other < 0 || other == index || Cells[other] != Hole) return false;
+            int other = CubeTopology.GetOppositeIndex(index);
+            if (Cells[other] != Hole) return false;
             Cells[other] = IsItem(piece) ? Empty : piece;
             Mobile[other] = !IsItem(piece);
             if (!IsItem(piece)) result = Empty;

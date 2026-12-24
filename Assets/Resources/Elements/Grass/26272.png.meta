@@ -1,13 +1,16 @@
 fileFormatVersion: 2
-guid: 0d5cddcc596d82648a818ca0694aab5c
+guid: 0a62e9c598cf322498177b2c2650c504
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -6337177599481488050
-    second: Ice_Melt_05_0
+      213: 2160919156030949757
+    second: 26272_0
   - first:
-      213: -6813016020886673327
-    second: Ice_Melt_05_1
+      213: -5072433764583055824
+    second: 26272_1
+  - first:
+      213: -803167267252712440
+    second: 26272_2
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -129,13 +132,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Ice_Melt_05_0
+      name: 26272_0
       rect:
         serializedVersion: 2
         x: 0
-        y: 128
-        width: 256
-        height: 128
+        y: 1
+        width: 250
+        height: 214
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -144,20 +147,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: e4dd7509c82dd08a0800000000000000
-      internalID: -6337177599481488050
+      spriteID: d79cf8bf5802dfd10800000000000000
+      internalID: 2160919156030949757
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Ice_Melt_05_1
+      name: 26272_1
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 256
-        height: 244
+        x: 55
+        y: 209
+        width: 13
+        height: 11
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -166,8 +169,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 1582102a60e4371a0800000000000000
-      internalID: -6813016020886673327
+      spriteID: 03e5453bd581b99b0800000000000000
+      internalID: -5072433764583055824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 26272_2
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 205
+        width: 12
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80c4e2430a39ad4f0800000000000000
+      internalID: -803167267252712440
       vertices: []
       indices: 
       edges: []
@@ -186,8 +211,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Ice_Melt_05_0: -6337177599481488050
-      Ice_Melt_05_1: -6813016020886673327
+      26272_0: 2160919156030949757
+      26272_1: -5072433764583055824
+      26272_2: -803167267252712440
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

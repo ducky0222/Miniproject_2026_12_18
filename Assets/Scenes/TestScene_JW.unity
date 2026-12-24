@@ -1281,7 +1281,7 @@ MonoBehaviour:
   _observerAlpha: 0.35
   _enableTestMode: 1
   _startWithStage: 1
-  _stage: {fileID: 11400000, guid: 2742d404070c0634c8291568c5a392b2, type: 2}
+  _stage: {fileID: 11400000, guid: a31942619e1177c42b09a19674c57c1e, type: 2}
   _player: {fileID: 150006}
   _objectPool: {fileID: 171002}
   _tileSprite: {fileID: 3770795098822395512, guid: 3fe0a80cbb8217e4ea3dc192cf58803d, type: 3}

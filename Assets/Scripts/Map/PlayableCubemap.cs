@@ -9,7 +9,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     // 초기화할 때만 읽고 실행 중에는 선택한 예제 모드로 입력을 구분합니다.
     [Header("테스트 설정")]
     [Tooltip("플레이 전에 켜면 테스트 UI와 숫자키 1·2·3을 사용합니다. 끄면 지정된 스테이지로 시작합니다.")]
-    [SerializeField] private bool _enableTestMode = false;
+    [SerializeField] private bool _enableTestMode;
 
     // 예제 전환 키를 유지하면서 인게임 UI를 바로 시험할 때 사용합니다.
     [Tooltip("테스트 모드에서도 상호작용 예제 대신 지정한 스테이지를 먼저 표시합니다.")]
@@ -213,6 +213,8 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     /// <param name="orientation">해당 면의 표시 방향입니다.</param>
     internal void DisplayPreview(FaceType face, CubeOrientation orientation)
     {
+        // TODO 현재 화면 회전 버튼을 클릭한 채로 강제 종료하면 여기서 씬을 종료하기 전에 null인 _player에 접속해 null exception이 발생한다.
+        if (!_player) return;
         var root = _faces[(int)CurrentFace];
         root.localRotation = Quaternion.AngleAxis(-90f * (face == CurrentFace
             ? orientation.QuarterTurns : _orientation.QuarterTurns), Vector3.forward);

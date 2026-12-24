@@ -30,6 +30,36 @@ public sealed class CubeTransition : MonoBehaviour
     [Tooltip("X는 면의 가시성, Y는 불투명도 비율입니다.")]
     [SerializeField] private AnimationCurve _objectFade = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
+    // 한 걸음 중 두 면이 회전하는 동안 걸을 구간과 중앙 피벗의 접지 기준입니다.
+    [Header("캐릭터 모서리 이동")]
+    [Tooltip("한 칸 중 회전하면서 걷는 거리입니다. 양쪽 면에 절반씩 배분합니다.")]
+    [SerializeField, Range(0f, 1f)] private float _edgeWalkDistance = 0.4f;
+    [Tooltip("플레이어 중심에서 발밑까지의 거리입니다. 원본 스프라이트 로컬 단위입니다.")]
+    [SerializeField, Min(0f)] private float _playerFootOffset = 0.40f;
+    [Tooltip("NPC 중심에서 발밑까지의 거리입니다. 원본 스프라이트 로컬 단위입니다.")]
+    [SerializeField, Min(0f)] private float _npcFootOffset = 0.35f;
+
+    // 한 칸 밀기의 후반부에 모서리 뒤로 넘어가는 물체의 외형을 조절합니다.
+    [Header("원소 및 장애물 모서리 이동")]
+    [Tooltip("물체만 면을 넘어갈 때도 경계에서 폭과 불투명도를 줄입니다.")]
+    [SerializeField] private bool _enableEdgePush = true;
+    [Tooltip("한 칸 이동 중 모서리 연출을 시작할 비율입니다. 0.5는 타일 경계입니다.")]
+    [SerializeField, Range(0f, 0.95f)] private float _edgePushStart = 0.5f;
+    [Tooltip("경계 통과 진행률에 따른 이동 방향의 크기 비율입니다. 1에서 0으로 설정하세요.")]
+    [SerializeField] private AnimationCurve _edgeScaleCurve = new(
+        new Keyframe(0f, 1f, 0f, 0f), new Keyframe(1f, 0f, -Mathf.PI / 2f, 0f));
+    [Tooltip("경계 통과 진행률에 따른 불투명도 비율입니다. 1에서 0으로 설정하세요.")]
+    [SerializeField] private AnimationCurve _edgeFadeCurve = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
+    [Tooltip("모서리를 넘어갈 때 원래 색상에 곱할 최소 밝기입니다.")]
+    [SerializeField, Range(0f, 1f)] private float _edgeMinimumBrightness = 0.65f;
+    // 도착 면의 투명도와 물체 자체의 경계 연출이 겹칠 때 사용합니다.
+    private float _incomingAlpha = 1f;
+    // 전환 중인 한 캐릭터의 크기와 화면 기준 발 위치를 원본에서 한 번만 계산합니다.
+    private Transform _walker;
+    private Vector3 _originalScale;
+    private Vector3 _footOffset;
+    private Vector3 _direction;
+
     // 면 음영을 계산할 때 기준으로 삼는 타일과 원래 색상입니다.
     private readonly (SpriteRenderer Sprite, Color Color)[] _tiles = new (SpriteRenderer, Color)[StageData.CellCount];
     // 전환 중 투명도를 변경할 렌더러와 기준 색상입니다.
@@ -58,6 +88,12 @@ public sealed class CubeTransition : MonoBehaviour
     /// <summary>이동 시간 계산에 사용할 회전 시간이며 최소 0.01초입니다.</summary>
     public float Duration => Mathf.Max(0.01f, _rotationDuration);
 
+    /// <summary>회전 직전과 직후에 각각 걸을 거리입니다.</summary>
+    public float ApproachDistance => (1f - _edgeWalkDistance) * 0.5f;
+
+    /// <summary>회전 중 캐릭터와 밀린 물체가 공유하는 한 칸 이동 진행률입니다.</summary>
+    public float WalkProgress { get; private set; }
+
     #endregion
 
     #region Public Methods
@@ -65,7 +101,9 @@ public sealed class CubeTransition : MonoBehaviour
     /// <summary>재배치 전에 회전 중인 면과 바닥 색상을 복원하고 이전 참조를 비웁니다.</summary>
     public void ResetStage()
     {
+        RestoreWalker();
         _incoming = null;
+        _incomingAlpha = 1f;
         _outgoing = null;
         for (var i = 0; i < _tiles.Length; i++)
         {
@@ -100,23 +138,28 @@ public sealed class CubeTransition : MonoBehaviour
     /// <param name="faces">면 번호 순서의 루트입니다.</param>
     /// <param name="orientation">도착 면을 정면에서 본 회전 상태입니다.</param>
     /// <param name="direction">화면 기준 이동 방향입니다.</param>
-    /// <param name="start">맵 원점 기준 플레이어 출발점입니다.</param>
+    /// <param name="walker">출발 타일에 있는 캐릭터입니다.</param>
+    /// <param name="isNpc">NPC의 발 위치 보정값을 사용할지 지정합니다.</param>
     public void Prepare(CubeMovePlan plan, Transform[] faces, CubeOrientation orientation,
-        Vector3 direction, Vector3 start)
+        Vector3 direction, Transform walker, bool isNpc)
     {
+        _walker = walker;
+        _originalScale = walker.localScale;
+        _footOffset = walker.TransformVector(Vector3.down * (isNpc ? _npcFootOffset : _playerFootOffset));
+        _direction = direction;
         _source = (int)CubeBoard.FaceOf(plan.Start);
         _destination = (int)CubeBoard.FaceOf(plan.Target);
         _outgoing = faces[_source];
         _incoming = faces[_destination];
         _axis = Vector3.Cross(Vector3.forward, direction);
-        _edge = start + direction * 0.5f;
+        _edge = transform.InverseTransformPoint(walker.position) + direction * 0.5f;
         _from = _outgoing.localRotation;
         _to = Quaternion.AngleAxis(-90f * orientation.QuarterTurns, Vector3.forward);
     }
 
-    /// <summary>공유 모서리 양쪽의 면을 투영하고 플레이어가 따라갈 월드 위치를 반환합니다.</summary>
+    /// <summary>두 면과 함께 캐릭터를 축소하고 발 위치를 유지하며 모서리를 걷습니다.</summary>
     /// <param name="progress">회전 구간의 정규화 시간입니다.</param>
-    /// <returns>회전 중 플레이어가 따라갈 모서리의 월드 위치입니다.</returns>
+    /// <returns>발의 높이를 보정한 캐릭터 중앙 피벗의 월드 위치입니다.</returns>
     public Vector3 Rotate(float progress)
     {
         var t = Mathf.Clamp01(_rotationCurve.Evaluate(progress));
@@ -129,12 +172,38 @@ public sealed class CubeTransition : MonoBehaviour
         _incoming.gameObject.SetActive(true);
 
         var center = Vector3.forward * _RADIUS;
-        return transform.TransformPoint(center + turn * ((_edge - center) * scale));
+        // 모서리까지는 출발 면, 통과 후에는 도착 면의 접선 방향으로 걷습니다.
+        var distance = (t - 0.5f) * _edgeWalkDistance;
+        WalkProgress = 0.5f + distance;
+        var tangent = (distance < 0f ? turn : next) * _direction;
+        var surface = center + (turn * (_edge - center) + tangent * distance) * scale;
+        _walker.localScale = _originalScale * scale;
+        return transform.TransformPoint(surface) + _footOffset * (1f - scale);
+    }
+
+    /// <summary>모서리를 넘는 물체를 이동축으로 접고, 중심이 가장자리를 따라가도록 이동 거리를 반환합니다.</summary>
+    internal float FoldPush(int index, float progress, Vector3 originalScale, Vector3 screenStep, Vector3 localStep)
+    {
+        var (sprite, color) = _objects[index];
+        if (!_enableEdgePush || !sprite) return progress;
+        float t = Mathf.InverseLerp(_edgePushStart, 1f, progress);
+        float width = Mathf.Clamp01(_edgeScaleCurve.Evaluate(t));
+        var axis = _keepObjectsUpright ? screenStep : localStep;
+        if (axis.x != 0f) originalScale.x *= width;
+        else originalScale.y *= width;
+        sprite.transform.localScale = originalScale;
+
+        float light = Mathf.Lerp(_edgeMinimumBrightness, 1f, width);
+        float alpha = Mathf.Clamp01(_edgeFadeCurve.Evaluate(t));
+        if (sprite.transform.parent == _incoming) alpha *= _incomingAlpha;
+        sprite.color = color * new Color(light, light, light, alpha);
+        return Mathf.Lerp(progress, 0.5f, 1f - width);
     }
 
     /// <summary>회전한 면을 정면에 고정하고 이전 면의 임시 변환과 명암을 복원합니다.</summary>
     public void Complete()
     {
+        RestoreWalker();
         _outgoing.gameObject.SetActive(false);
         Pose(_outgoing, _source, Quaternion.identity, Quaternion.identity, 1f, 1f);
         Pose(_incoming, _destination, Quaternion.identity, _to, 1f, 1f);
@@ -144,6 +213,13 @@ public sealed class CubeTransition : MonoBehaviour
     #endregion
 
     #region Private Methods
+
+    /// <summary>정상 도착과 회전 도중 재배치 모두에서 원래 크기를 복원합니다.</summary>
+    private void RestoreWalker()
+    {
+        if (_walker) _walker.localScale = _originalScale;
+        _walker = null;
+    }
 
     /// <summary>큐브 중심에서 반지름만큼 떨어진 면의 위치와 자세를 갱신합니다.</summary>
     /// <param name="root">면 루트입니다.</param>
@@ -160,6 +236,7 @@ public sealed class CubeTransition : MonoBehaviour
         root.localRotation = turn * orientation;
         var poseLight = _enableFaceShading ? Mathf.Lerp(_minimumBrightness, 1f, visibility) : 1f;
         var alpha = visibility >= 1f ? 1f : Mathf.Clamp01(_objectFade.Evaluate(Mathf.Clamp01(visibility)));
+        if (root == _incoming) _incomingAlpha = alpha;
         var first = face * StageData.FaceSize * StageData.FaceSize;
         for (var i = first; i < first + StageData.FaceSize * StageData.FaceSize; i++)
         {

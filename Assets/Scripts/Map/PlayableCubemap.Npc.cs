@@ -165,8 +165,7 @@ public sealed partial class PlayableCubemap
         };
         if (!_run.Step.ChangesFace) return;
         _nextOrientation = CubeOrientation.Align(screen, _run.Step.Arrival);
-        _transition.Prepare(_run.Step, _faces, _nextOrientation, _npcOffset,
-            transform.InverseTransformPoint(_actor.transform.position));
+        _transition.Prepare(_run.Step, _faces, _nextOrientation, _npcOffset, _actor.transform, isNpc: true);
     }
 
     /// <summary>한 프레임에 최대 한 번 도착을 확정하며 사망 시 짧은 연출 뒤 복구합니다.</summary>
@@ -202,15 +201,20 @@ public sealed partial class PlayableCubemap
         float half = walk * 0.5f;
         float rotate = step.ChangesFace ? _transition.Duration : 0f;
         var origin = _faces[(int)CurrentFace].TransformPoint(LocalPosition(step.Start));
+        float distance;
         if (!step.ChangesFace || _npcTime < half)
         {
             Observe(delta);
-            _actor.Display(origin + _npcOffset * Mathf.Clamp01(_npcTime / walk));
+            distance = step.ChangesFace
+                ? _transition.ApproachDistance * Mathf.Clamp01(_npcTime / half)
+                : Mathf.Clamp01(_npcTime / walk);
+            _actor.Display(origin + _npcOffset * distance);
         }
         else if (_npcTime < half + rotate)
         {
             _observer.enabled = false;
             _actor.Display(_transition.Rotate((_npcTime - half) / rotate));
+            distance = _transition.WalkProgress;
         }
         else
         {
@@ -222,9 +226,16 @@ public sealed partial class PlayableCubemap
             }
             Observe(delta);
             var end = _faces[(int)CurrentFace].TransformPoint(LocalPosition(step.Target));
-            _actor.Display(end - _npcOffset * Mathf.Max(0, (walk + rotate - _npcTime) / walk));
+            float remaining = Mathf.Clamp01((walk + rotate - _npcTime) / half);
+            distance = 1f - _transition.ApproachDistance * remaining;
+            _actor.Display(end - _npcOffset * (1f - distance));
         }
-        if (_npcTime < walk + rotate) return;
+        if (_npcTime < walk + rotate)
+        {
+            if (step.ChangesFace) _actor.SampleEdgeStep(EdgeGait(distance, _npcTime / (walk + rotate)));
+            return;
+        }
+        if (step.ChangesFace) _actor.EndEdgeStep();
         _run.Arrive();
         PrepareNpc();
         if (_run.State != NpcState.Cleared) return;

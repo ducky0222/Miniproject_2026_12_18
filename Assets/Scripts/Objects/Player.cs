@@ -32,6 +32,8 @@ public sealed class Player : MonoBehaviour
     [SerializeField, Min(0.01f)] private float _turn180Duration = 0.22f;
     // 활성화와 이동 시 표시 상태를 동기화할 Animator입니다.
     private Animator _animator;
+    // 평지에서는 기존 Animator의 자동 재생을 유지합니다.
+    private readonly EdgeStepAnimation _edgeStep = new();
 
     #endregion
 
@@ -76,6 +78,18 @@ public sealed class Player : MonoBehaviour
     /// <summary>시선은 유지하고 걷기나 밀기 동작을 종료합니다.</summary>
     public void Idle() => SetAnimation(PlayerAction.Idle, CurrentDirection);
 
+    /// <summary>한 걸음에 한 주기를 재생하며 모서리에서 반대쪽 발을 디딥니다.</summary>
+    internal void SampleEdgeStep(float progress)
+    {
+        if (CurrentAction != PlayerAction.Walk && CurrentAction != PlayerAction.Push) return;
+        // 11프레임 중 위쪽은 4번, 나머지는 3번부터 발이 낮아지는 구간입니다.
+        float contact = CurrentDirection == PlayerDirection.Up ? 4.5f : 3.5f;
+        _edgeStep.Sample(_animator, (int)CurrentDirection, CurrentAction == PlayerAction.Push,
+            progress - 0.5f + contact / 11f);
+    }
+
+    internal void EndEdgeStep() => _edgeStep.Restore();
+
     /// <summary>이동 판정에 맞춰 시선과 동작을 정합니다. 막힌 경우에도 시선은 바뀝니다.</summary>
     /// <param name="screen">화면 기준 입력 방향입니다.</param>
     /// <param name="moved">이번 걸음을 시작할 수 있는지 나타냅니다.</param>
@@ -106,6 +120,7 @@ public sealed class Player : MonoBehaviour
     /// <param name="direction">화면에서 바라볼 방향입니다.</param>
     private void SetAnimation(PlayerAction action, PlayerDirection direction)
     {
+        EndEdgeStep();
         if (CurrentDirection != direction) _animator.SetInteger(DirectionHash, (int)direction);
         if (CurrentAction != action) _animator.SetInteger(ActionHash, (int)action);
         CurrentDirection = direction;
@@ -132,6 +147,8 @@ public sealed class Player : MonoBehaviour
             if (from >= 0 && to >= 0) _turnLengths[from, to] = clip.length;
         }
     }
+
+    private void OnDisable() => EndEdgeStep();
 
     /// <summary>다시 활성화될 때 저장된 방향과 동작을 Animator에 반영합니다.</summary>
     private void OnEnable()

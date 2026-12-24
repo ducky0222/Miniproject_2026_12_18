@@ -88,7 +88,23 @@ public sealed partial class PlayableCubemap
                 }
                 if (n == 3) Check(map._run.Position == start && map._run.State == NpcState.Stuck &&
                     map._actor.CurrentAction == Npc.NpcAction.Turn, "고립 시 후진 없이 사망 회전");
-                if (n == 11) Check(map._npcTurnRemaining == 0f, "면 경계 직진");
+                var actorScale = map._actor.transform.localScale;
+                if (n == 11)
+                {
+                    Check(map._npcTurnRemaining == 0f, "면 경계 직진");
+                    var edgeAnimator = map._actor.GetComponent<Animator>();
+                    float speed = edgeAnimator.speed;
+                    map.TickNpc((Mathf.Max(0.05f, map._npcSeconds) + map._transition.Duration) * 0.5f);
+                    edgeAnimator.Update(0.01f);
+                    Check(edgeAnimator.speed == 0f && edgeAnimator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Walk_R"),
+                        "면 회전 중 NPC 보행 동기화");
+                    var face = map._faces[(int)map.CurrentFace];
+                    Check(map._actor.transform.localScale == actorScale * face.localScale.x, "회전 중 NPC 크기");
+                    map.RestoreRun();
+                    Check(Mathf.Approximately(edgeAnimator.speed, speed), "회전 취소 후 NPC 속도");
+                    Check(map._objects[start].transform.localScale == actorScale, "회전 취소 후 NPC 크기");
+                    Check(map.StartNpc(), "면 경계 재출발");
+                }
                 var sprite = map._actor.GetComponent<SpriteRenderer>();
                 var original = sprite.color;
                 bool flashed = false;
@@ -98,6 +114,7 @@ public sealed partial class PlayableCubemap
                     if (map._run.IsOverloaded && sprite.color != original) flashed = true;
                 }
                 Check(map._run.State == expected && map._run.Position == run.Position, "실행 결과");
+                Check(map._actor.transform.localScale == actorScale, "NPC 도착 크기 복원");
                 if (n == 10) Check(flashed, "과부하 점멸");
                 Check(map.CurrentFace == CubeBoard.FaceOf(run.Position), "면 추적");
                 if (expected == NpcState.Cleared)

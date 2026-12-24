@@ -39,6 +39,8 @@ public class Npc : MonoBehaviour
     private const string DirectionCodes = "DLRU";
     // 비활성 면에서 최초 방향을 받으면 활성화 시 적용합니다.
     private Animator _animator;
+    // 면 이동 중 몸의 상하 움직임을 보행 진행률에 맞춥니다.
+    private readonly EdgeStepAnimation _edgeStep = new();
     // 원소와 겹칠 때 NPC를 앞에 표시합니다.
     private SpriteRenderer _sprite;
 
@@ -77,6 +79,8 @@ public class Npc : MonoBehaviour
     /// <summary>면 전환이나 재배치로 다시 표시될 때 저장된 시선을 복구합니다.</summary>
     private void OnEnable() => ApplyAnimation();
 
+    private void OnDisable() => EndEdgeStep();
+
     #endregion
 
     #region Internal Methods
@@ -114,6 +118,15 @@ public class Npc : MonoBehaviour
         ApplyAnimation();
         return duration;
     }
+
+    /// <summary>두 번의 상하 운동으로 출발, 모서리, 도착에서 몸이 가장 낮아지게 합니다.</summary>
+    internal void SampleEdgeStep(float progress)
+    {
+        if (CurrentAction == NpcAction.Walk)
+            _edgeStep.Sample(_animator, (int)CurrentDirection, false, progress * 2f);
+    }
+
+    internal void EndEdgeStep() => _edgeStep.Restore();
 
     /// <summary>현재 시선을 유지한 채 걷기를 시작합니다.</summary>
     internal void Walk()
@@ -199,6 +212,7 @@ public class Npc : MonoBehaviour
     /// <summary>비활성 면에서 보관 중인 상태는 다음 활성화 시 동기화합니다.</summary>
     private void ApplyAnimation()
     {
+        EndEdgeStep();
         if (!_animator || !_animator.isActiveAndEnabled || !_animator.runtimeAnimatorController) return;
         _animator.SetInteger(PreviousHash, (int)PreviousDirection);
         _animator.SetInteger(DirectionHash, (int)CurrentDirection);

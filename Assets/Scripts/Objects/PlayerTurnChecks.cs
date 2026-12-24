@@ -61,7 +61,26 @@ public static class PlayerTurnChecks
                 player.Idle();
                 CheckClip($"Idle_{codes[to]}");
             }
-            return "회전 12개, 동일 방향 4개, 걷기·밀기·대기 검증 완료";
+            for (int i = 0; i < edges.Length; i++)
+            foreach (bool push in new[] { false, true })
+            {
+                animator.speed = 0.85f;
+                player.ShowStep(edges[i], true, push);
+                string state = (push ? "Push_" : "Walk_") + codes[i];
+                player.SampleEdgeStep(0.25f);
+                CheckClip(state);
+                var before = renderer.sprite;
+                player.SampleEdgeStep(0.5f);
+                CheckClip(state);
+                float frame = animator.GetCurrentAnimatorStateInfo(0).normalizedTime * 11f;
+                if (before == renderer.sprite || Mathf.FloorToInt(frame) != (i == 3 ? 4 : 3))
+                    throw new InvalidOperationException($"모서리 접지 프레임 오류 · {state} · {frame}");
+                if (push) player.ResetState();
+                else player.EndEdgeStep();
+                if (!Mathf.Approximately(animator.speed, 0.85f))
+                    throw new InvalidOperationException($"플레이어 속도 복원 실패 · {state}");
+            }
+            return "회전 12개, 동일 방향 4개, 걷기·밀기·대기 및 면 이동 8종 검증 완료";
         }
         finally
         {

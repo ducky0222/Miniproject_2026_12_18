@@ -1,10 +1,117 @@
 using UnityEngine;
 
-/// <summary>보드 위에서 NPC의 이동과 사망 표시를 담당합니다.</summary>
+/// <summary>NPC의 화면 방향에 따라 대기, 보행, 직각 회전과 사망 연출을 제어합니다.</summary>
+[RequireComponent(typeof(Animator))]
 public class Npc : MonoBehaviour
 {
+    #region Constants and Fields
+
+    /// <summary>플레이어와 같은 Animator 행동 번호를 사용하며 밀기는 제외합니다.</summary>
+    public enum NpcAction { Idle = 0, Walk = 1, Turn = 3 }
+    /// <summary>화면 방향별 Animator 파라미터 값입니다.</summary>
+    public enum NpcDirection { Down, Left, Right, Up }
+
+    // 행동과 시선을 바꿀 때 사용할 파라미터 ID를 미리 계산합니다.
+    private static readonly int ActionHash = Animator.StringToHash("Action");
+    private static readonly int DirectionHash = Animator.StringToHash("Direction");
+    // 회전 전 시선과 클립별 속도를 회전 시작 시에만 전달합니다.
+    private static readonly int PreviousHash = Animator.StringToHash("PreviousDirection");
+    private static readonly int SpeedHash = Animator.StringToHash("TurnSpeed");
+    // 방향별 원본 길이를 보관해 걷기 속도와 독립적으로 회전 시간을 맞춥니다.
+    private readonly float[,] _lengths = new float[4, 4];
+    // 다음 타일로 이동하기 전에 제자리에서 회전할 시간입니다.
+    [Header("방향 전환 설정")]
+    [Tooltip("NPC가 90도 회전을 마치고 걷기까지 걸리는 시간(초)입니다.")]
+    [SerializeField, Min(0.01f)] private float _turn90Duration = 0.15f;
+    // 비활성 면에서 최초 방향을 받으면 활성화 시 적용합니다.
+    private Animator _animator;
     // 원소와 겹칠 때 NPC를 앞에 표시합니다.
     private SpriteRenderer _sprite;
+
+    #endregion
+
+    #region Public Properties
+
+    /// <summary>현재 표시하는 행동입니다.</summary>
+    public NpcAction CurrentAction { get; private set; }
+    /// <summary>회전 중에는 회전이 끝날 때 바라볼 화면 방향입니다.</summary>
+    public NpcDirection CurrentDirection { get; private set; }
+    /// <summary>가장 최근 회전을 시작한 방향입니다.</summary>
+    public NpcDirection PreviousDirection { get; private set; }
+
+    #endregion
+
+    #region MonoBehaviour Methods
+
+    /// <summary>처음 활성화될 때 컨트롤러에서 실제 회전 클립 길이를 읽습니다.</summary>
+    private void Awake()
+    {
+        _animator = GetComponent<Animator>();
+        var controller = _animator.runtimeAnimatorController;
+        if (!controller) return;
+        const string codes = "DLRU";
+        foreach (var clip in controller.animationClips)
+        {
+            if (!clip) continue;
+            var key = clip.name;
+            if (key.Length != 8 || !key.StartsWith("Turn_") || key[6] != '_') continue;
+            int from = codes.IndexOf(key[5]);
+            int to = codes.IndexOf(key[7]);
+            if (from >= 0 && to >= 0) _lengths[from, to] = clip.length;
+        }
+    }
+
+    /// <summary>면 전환이나 재배치로 다시 표시될 때 저장된 시선을 복구합니다.</summary>
+    private void OnEnable() => ApplyAnimation();
+
+    #endregion
+
+    #region Internal Methods
+
+    /// <summary>배치 및 재시작 시 회전 없이 최초 방향으로 대기합니다.</summary>
+    /// <param name="screen">배치 방향을 현재 화면 방향으로 변환한 값입니다.</param>
+    internal void ResetState(CubeEdge screen)
+    {
+        PreviousDirection = CurrentDirection = ToDirection(screen);
+        CurrentAction = NpcAction.Idle;
+        ApplyAnimation();
+    }
+
+    /// <summary>직각으로 꺾이는 경우에만 회전하고 직진은 보행을 이어갑니다.</summary>
+    /// <param name="screen">다음 이동의 화면 기준 방향입니다.</param>
+    /// <returns>이동 전 대기할 초입니다. 직진 또는 회전 클립이 없으면 0입니다.</returns>
+    internal float BeginTurn(CubeEdge screen)
+    {
+        var target = ToDirection(screen);
+        var length = _lengths[(int)CurrentDirection, (int)target];
+        if (target == CurrentDirection || length <= 0f)
+        {
+            CurrentDirection = target;
+            Walk();
+            return 0f;
+        }
+        PreviousDirection = CurrentDirection;
+        CurrentDirection = target;
+        CurrentAction = NpcAction.Turn;
+        float duration = Mathf.Max(0.01f, _turn90Duration);
+        _animator.SetFloat(SpeedHash, length / duration);
+        ApplyAnimation();
+        return duration;
+    }
+
+    /// <summary>현재 시선을 유지한 채 걷기를 시작합니다.</summary>
+    internal void Walk()
+    {
+        CurrentAction = NpcAction.Walk;
+        ApplyAnimation();
+    }
+
+    /// <summary>목표 도착과 사망 시 마지막 이동 방향으로 멈춥니다.</summary>
+    internal void Idle()
+    {
+        CurrentAction = NpcAction.Idle;
+        ApplyAnimation();
+    }
 
     /// <summary>실행을 시작할 때 배치용 렌더러를 연결합니다.</summary>
     /// <param name="sprite">현재 대여한 NPC의 렌더러입니다.</param>
@@ -24,4 +131,30 @@ public class Npc : MonoBehaviour
     {
         _sprite.color = new Color(1f, 0.35f, 0.35f, 1f - Mathf.Clamp01(progress));
     }
+
+    #endregion
+
+    #region Private Methods
+
+    /// <summary>큐브의 화면 방향을 컨트롤러의 방향 번호로 변환합니다.</summary>
+    /// <param name="screen">현재 화면 기준 진행 방향입니다.</param>
+    /// <returns>NPC 상태 선택에 사용할 시선입니다.</returns>
+    private static NpcDirection ToDirection(CubeEdge screen) => screen switch
+    {
+        CubeEdge.North => NpcDirection.Up,
+        CubeEdge.West => NpcDirection.Left,
+        CubeEdge.East => NpcDirection.Right,
+        _ => NpcDirection.Down
+    };
+
+    /// <summary>비활성 면에서 보관 중인 상태는 다음 활성화 시 동기화합니다.</summary>
+    private void ApplyAnimation()
+    {
+        if (!_animator || !_animator.isActiveAndEnabled || !_animator.runtimeAnimatorController) return;
+        _animator.SetInteger(PreviousHash, (int)PreviousDirection);
+        _animator.SetInteger(DirectionHash, (int)CurrentDirection);
+        _animator.SetInteger(ActionHash, (int)CurrentAction);
+    }
+
+    #endregion
 }

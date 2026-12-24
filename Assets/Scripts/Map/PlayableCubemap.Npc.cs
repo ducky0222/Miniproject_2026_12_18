@@ -14,8 +14,6 @@ public sealed partial class PlayableCubemap
 
     // 배치에 필수 항목이 없거나 중복되면 시작을 막습니다.
     private int _npcStart = -1;
-    // 예제 전환 후 돌아올 페이지를 기억합니다.
-    private int _npcExample;
     // 배치 중에는 실행 기록과 이동 인스턴스가 없습니다.
     private NpcRun _run;
     private Npc _actor;
@@ -24,6 +22,8 @@ public sealed partial class PlayableCubemap
     // NPC를 따라갈 때 현재 걸음의 화면 변위와 경과 시간입니다.
     private Vector3 _npcOffset;
     private float _npcTime;
+    // 회전 중에는 보간 시간을 진행시키지 않습니다.
+    private float _npcTurnRemaining;
     // 실행 중 플레이어는 보드 점유를 변경하지 않는 관찰자입니다.
     private SpriteRenderer _observer;
     private Color _playerColor;
@@ -35,7 +35,20 @@ public sealed partial class PlayableCubemap
 
     #endregion
 
+    /// <summary>배치를 불러올 때 확정한 NPC의 최초 진행 방향입니다.</summary>
+    private CubeEdge InitialHeading { get; set; }
+
+    /// <summary>맵에 NPC와 목표가 하나씩 있고 진행 중인 동작이 없으면 시작할 수 있습니다.</summary>
+    public bool CanStartNpc => CanAcceptStep &&
+        _npcStart >= 0 && (uint)InitialHeading < 4;
+
+    /// <summary>복귀할 실행 직전 배치가 있으면 true입니다.</summary>
+    public bool CanRestoreRun => _run != null;
+
     #region Public Methods
+
+    /// <summary>Unity 버튼의 OnClick에서 NPC 출발을 요청합니다. 중복 요청은 무시합니다.</summary>
+    public void RequestNpcStart() => StartNpc();
 
     /// <summary>스테이지 성공 연출 또는 해금을 연결할 때 구독합니다.</summary>
     public event System.Action StageCleared;
@@ -61,6 +74,7 @@ public sealed partial class PlayableCubemap
         item.transform.SetParent(transform, true);
         _actor.Begin(item.Renderer);
         Focus(CubeBoard.FaceOf(_npcStart), default);
+        _actor.ResetState(InitialHeading);
         _observer.enabled = CubeBoard.FaceOf(_observerIndex) == CurrentFace;
         _player.transform.position = _faces[(int)CurrentFace].TransformPoint(LocalPosition(_observerIndex));
         _actor.Display(transform.TransformPoint(LocalPosition(_npcStart)));
@@ -74,21 +88,15 @@ public sealed partial class PlayableCubemap
         if (_run == null) return;
         var saved = _run.Board;
         var orientation = _savedOrientation;
-        ShowBoard(_testMode, saved);
+        ShowBoard(saved, InitialHeading);
         Focus(CubeBoard.FaceOf(saved.Player), orientation);
+        RefreshNpcFacing();
         _player.transform.position = _faces[(int)CurrentFace].TransformPoint(LocalPosition(saved.Player));
     }
 
     #endregion
 
     #region Private Methods
-
-    /// <summary>예제는 동쪽, 커스텀 맵은 제작자가 지정한 방향에서 출발합니다.</summary>
-    private CubeEdge InitialHeading => _testMode == TestMode.CustomStage ? _stage.NpcStartDirection : CubeEdge.East;
-
-    /// <summary>유효한 배치에서 이동 도중의 중복 실행을 차단합니다.</summary>
-    private bool CanStartNpc => _testMode is TestMode.NpcExample or TestMode.CustomStage &&
-        _run == null && _pending == null && _npcStart >= 0 && (uint)InitialHeading < 4;
 
     /// <summary>점유물과 도착지점을 독립적으로 세어 중첩된 목표도 검증합니다.</summary>
     /// <param name="state">화면에 적용할 확정 보드입니다.</param>
@@ -108,6 +116,7 @@ public sealed partial class PlayableCubemap
     /// <summary>배치 변경 전에 NPC를 원래 면에 돌려놓고 플레이어 표시를 복원합니다.</summary>
     private void EndRun()
     {
+        _npcTurnRemaining = 0f;
         _lastResult = null;
         if (_run == null) return;
         Place(_actor.transform, _run.Start);
@@ -138,8 +147,14 @@ public sealed partial class PlayableCubemap
     private void PrepareNpc()
     {
         _npcTime = 0f;
-        if (_run.State != NpcState.Moving) return;
+        _npcTurnRemaining = 0f;
+        if (_run.State != NpcState.Moving)
+        {
+            _actor.Idle();
+            return;
+        }
         var screen = (CubeEdge)(((int)_run.Exit + _orientation.QuarterTurns) & 3);
+        _npcTurnRemaining = _actor.BeginTurn(screen);
         _npcOffset = screen switch
         {
             CubeEdge.North => Vector3.up, CubeEdge.East => Vector3.right,
@@ -156,6 +171,18 @@ public sealed partial class PlayableCubemap
     private void TickNpc(float delta)
     {
         if (_run.State == NpcState.Cleared) return;
+        if (_npcTurnRemaining > 0f)
+        {
+            float wait = Mathf.Min(delta, _npcTurnRemaining);
+            _npcTurnRemaining -= wait;
+            if (_npcTurnRemaining > 0f)
+            {
+                Observe(delta);
+                return;
+            }
+            _actor.Walk();
+            delta -= wait;
+        }
         _npcTime += delta;
         if (_run.State != NpcState.Moving)
         {

@@ -226,9 +226,15 @@ public sealed class CubeTransition : MonoBehaviour
     {
         RestoreWalker();
         _outgoing.gameObject.SetActive(false);
+        FlattenFaces();
+        _incoming.gameObject.SetActive(true);
+    }
+
+    /// <summary>면 회전 도중 관찰할 때 이동자와 회전축을 보존한 채 두 면의 자세와 명암만 정리합니다.</summary>
+    internal void FlattenFaces()
+    {
         Pose(_outgoing, _source, Quaternion.identity, Quaternion.identity, 1f, 1f);
         Pose(_incoming, _destination, Quaternion.identity, _to, 1f, 1f);
-        _incoming.gameObject.SetActive(true);
     }
 
     #endregion

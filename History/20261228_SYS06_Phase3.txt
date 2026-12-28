@@ -1,0 +1,6 @@
+요청 — Phase 3 기존 게임 시스템 연동 및 직접 테스트 방법 안내.
+구현 — TestScene_JW에 GameStateManager를 배치하고 맵에 연결했다. 배치 이동과 미리보기, NPC 진행, 사망 자동 복구 및 성공, 관찰 중 면 이동과 재개, 복귀 및 초기화를 상태 규칙에 연결했다. 씬 저장 중 Unity가 텍스트 3개의 최대 크기를 자동 보정했다. 전용 UI 연결은 제외했다.
+수정 — GameStateManager, Movement2D, CubePreviewController, CubeTransition, PlayableCubemap 본체와 Npc, Interactions, NpcGui, TestMode, GameplayChecks, NpcChecks. 신규 PlayableCubemap.State와 GameStateIntegrationChecks.
+백업 — C:\UnityTeamProjects\Miniproject_2026_12_18_Backup 아래 원래 상대경로 유지. 20261228_1020, 1021, 1024 백업 해시 일치.
+수동 확인 — TestScene_JW Play에서 3으로 NPC 테스트, PgUp/PgDn으로 예제를 선택한다. 01 직진에서 N 시작, P 관찰, WASD 관찰 이동, P 재개 후 성공을 본다. R 최초 상태 복구. 04 고립에서 N으로 실패와 자동 복구 확인. 15에서 D 한 칸 이동 후 N, P, T로 실행 직전 복구 후 R로 최초 상태 비교. 2로 커스텀 맵에 복귀한다.
+검증 — Edit Mode 4개, Play Mode 게임 상태 연동, 일반 모드 및 NPC·상호작용 회귀, 미리보기 경로 576개, 키보드 입력 시뮬레이션, 런타임 및 에디터 빌드 통과. 최초 Edit Mode 복원과 Play Mode 시작이 겹쳐 Test Runner 오류가 발생해 원래 씬을 다시 열고 모드별로 분리해 재검증했다. 마지막 콘솔 현재 오류와 경고 0건. Windows 빌드와 수동 화면 품질 검사는 미실행.

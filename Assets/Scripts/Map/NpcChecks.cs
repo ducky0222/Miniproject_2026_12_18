@@ -11,7 +11,12 @@ public sealed partial class PlayableCubemap
 
     /// <summary>예제를 순회하고 실행 중에는 이전 테스트 모드의 초기 배치를 복원합니다.</summary>
     /// <returns>모든 검사가 통과하면 검사한 사례를 요약합니다.</returns>
-    public static string VerifyNpc() => VerifyNpc(Application.isPlaying ? FindTestMap() : null);
+    public static string VerifyNpc()
+    {
+        var map = Application.isPlaying ? FindTestMap() : null;
+        // 기존 검사는 성공 후에도 실행 전 보드를 복원하므로 실제 세션과 분리합니다.
+        return map && map._manager ? VerifyTemporaryMaps(npcOnly: true) : VerifyNpc(map);
+    }
 
     /// <summary>지정된 테스트 맵에서만 NPC 예제를 실행합니다.</summary>
     /// <param name="map">편집 모드의 논리 검사에서는 null입니다.</param>

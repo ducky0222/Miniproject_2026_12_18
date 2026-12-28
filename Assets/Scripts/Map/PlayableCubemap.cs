@@ -107,8 +107,11 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     /// <summary>NPC 진행은 입력 장치와 테스트 모드에 관계없이 갱신합니다.</summary>
     private void Update()
     {
-        if (_run != null && Time.deltaTime > 0f) TickNpc(Time.deltaTime);
-        if (_testMode != TestMode.None) ReadTestInput();
+        if (_dialogOpen && (_freezeDialog || _manager.CurrentState != GameState.NpcRunning)) return;
+        if (!_dialogOpen && _testMode != TestMode.None) ReadTestInput();
+        if (_run == null || Time.deltaTime <= 0f) return;
+        if (_manager && _manager.CurrentState == GameState.Observing) Observe(Time.deltaTime);
+        else TickNpc(Time.deltaTime);
     }
 
     #endregion
@@ -119,6 +122,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     [ContextMenu("스테이지 다시 배치")]
     public void RestartStage()
     {
+        if (!CanLoadBoard) return;
         if (_testMode == TestMode.InteractionExample) ShowExample(_example);
         else if (_testMode == TestMode.NpcExample) ShowNpcExample(_npcExample);
         else LoadStage(_stage);
@@ -129,7 +133,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     /// <returns>검증 후 배치를 완료하면 true이고 잘못된 배치이면 false입니다.</returns>
     public bool LoadStage(StageData stage)
     {
-        if (!Application.isPlaying || !_transition) return false;
+        if (!Application.isPlaying || !_transition || !CanLoadBoard) return false;
         if (!stage || !stage.HasValidSize)
         {
             Debug.LogError("150칸으로 구성된 StageData가 필요합니다.", this);
@@ -191,7 +195,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             : input.y > 0 ? CubeEdge.North : CubeEdge.South;
 
     /// <summary>배치가 준비되고 진행 중인 이동이나 NPC 실행이 없을 때만 방향 입력을 받습니다.</summary>
-    internal bool CanAcceptStep => (!_preview || !_preview.IsPreviewing) && _run == null &&
+    internal bool CanAcceptStep => PlacementActive && (!_preview || !_preview.IsPreviewing) && _run == null &&
         _interaction != null && _pending == null && !_player.IsTurning;
 
     /// <summary>관찰 중에도 변하지 않는 플레이 화면의 방향입니다.</summary>
@@ -204,6 +208,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     /// <param name="screen">눌린 버튼의 화면 방향입니다.</param>
     internal void PreparePreview(FaceType from, FaceType to, CubeOrientation orientation, CubeEdge screen)
     {
+        BeginViewTransition();
         _player.GetComponent<SpriteRenderer>().enabled = false;
         _transition.PrepareFaces(from, to, _faces, orientation, StepVector(screen));
     }
@@ -244,6 +249,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         var direction = _orientation.ToLocalDirection(screen);
         _pending = _interaction.Plan(direction, out _plan);
         if (_pending == null) return false;
+        _stepOrientation = _orientation;
 
         _offset = StepVector(screen);
         _halfStep = Mathf.Max(0.0005f, 0.5f / speed);
@@ -255,6 +261,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         {
             _nextOrientation = CubeOrientation.Align(screen, _plan.Arrival);
             _transition.Prepare(_plan, _faces, _nextOrientation, _offset, _player.transform, isNpc: false);
+            BeginViewTransition();
         }
         return true;
     }
@@ -271,6 +278,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     /// <param name="curve">걷기와 아이템 밀기에 사용할 보간 곡선입니다.</param>
     public void AnimateStep(float elapsed, AnimationCurve curve)
     {
+        if (!PlacementActive) return;
         if (!_plan.ChangesFace)
         {
             var progress = Mathf.Clamp01(curve.Evaluate(elapsed / (2f * _halfStep)));
@@ -310,14 +318,16 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     /// <summary>프레임이 건너뛴 경우에도 최종 자세를 맞춘 후 이동을 한 번 확정합니다.</summary>
     public void FinishStep()
     {
-        if (_pending == null) return;
+        if (!PlacementActive || _pending == null) return;
         if (_plan.ChangesFace)
         {
             EnterFace();
             _player.EndEdgeStep();
         }
+        if (_manager) _history.Push((_interaction, _stepOrientation));
         ApplyInteraction(_pending);
         _pending = null;
+        CommitBoard();
     }
 
     #endregion

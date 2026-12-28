@@ -52,7 +52,12 @@ public sealed partial class PlayableCubemap
 
     /// <summary>임시 맵 두 개를 만들고 검증이 끝나면 함께 정리합니다.</summary>
     /// <returns>일반 모드와 테스트 모드에서 통과한 항목입니다.</returns>
-    public static string VerifyGameplay()
+    public static string VerifyGameplay() => VerifyTemporaryMaps(npcOnly: false);
+
+    /// <summary>실제 진행 상태를 건드리지 않고 독립된 맵으로 회귀 검사를 수행합니다.</summary>
+    /// <param name="npcOnly">NPC 메뉴에서 호출하면 NPC 예제만 검사합니다.</param>
+    /// <returns>완료한 검사 목록입니다.</returns>
+    private static string VerifyTemporaryMaps(bool npcOnly)
     {
         var source = FindFirstObjectByType<PlayableCubemap>();
         if (!Application.isPlaying || !source || !source._objectPool)
@@ -76,6 +81,7 @@ public sealed partial class PlayableCubemap
             normal.gameObject.AddComponent<CubePreviewController>();
             var test = CreateMap(true);
             root.SetActive(true);
+            if (npcOnly) return VerifyNpc(test);
             normal.CheckPreview();
             normal.CheckNormalStage();
             return $"일반 모드 검증 완료, {VerifyNpc(test)}, {VerifyExamples(test)}";

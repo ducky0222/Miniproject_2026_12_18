@@ -215,6 +215,7 @@ public sealed class Movement2D : MonoBehaviour
     /// <summary>입력과 맵 설정에 맞는 이동 방식을 실행합니다.</summary>
     private void Update()
     {
+        if (_map && !_map.PlacementActive) return;
         if (_playerInput && (_map || _useStepMovement || _playerPush))
         {
             var input = _playerInput.Direction;

@@ -64,13 +64,15 @@ public sealed class CubePreviewController : MonoBehaviour
 
     #region Public Properties
 
-    /// <summary>관찰 시작부터 복귀가 끝날 때까지 게임 이동을 잠급니다.</summary>
+    /// <summary>관찰 시작부터 복귀가 끝날 때까지 수동 화면 확인 상태인지 나타냅니다.</summary>
     public bool IsPreviewing => _state != State.Idle;
-    /// <summary>실제 보드는 관찰 중 잠겨 있으므로 항상 최초 화면을 가리킵니다.</summary>
-    private View Origin => new(_map.CurrentFace, _map.PlayOrientation);
+    /// <summary>화면 회전 애니메이션이 진행 중이면 true입니다.</summary>
+    internal bool IsRotating => _state is State.Rotating or State.Restoring;
+    /// <summary>Space 키 입력 시 복귀할 플레이어 기준 화면입니다.</summary>
+    private View ReturnTarget => _map.PlayerReturnView;
     /// <summary>보행이나 다른 회전이 진행 중이면 추가 요청을 받지 않습니다.</summary>
-    private bool CanRotate => isActiveAndEnabled && _map && _map.isActiveAndEnabled && _map.PlacementActive &&
-        (_state == State.Previewing || (_state == State.Idle && _map.CanAcceptStep));
+    private bool CanRotate => isActiveAndEnabled && _map && _map.isActiveAndEnabled &&
+        _map.CanRotateView && (_state is State.Idle or State.Previewing);
 
     #endregion
 
@@ -85,19 +87,47 @@ public sealed class CubePreviewController : MonoBehaviour
     /// <summary>왼쪽 버튼에서 호출합니다.</summary>
     public void RotateLeft() => TryRotate(CubeEdge.West);
 
-    /// <summary>회전 중이면 해당 회전을 마친 다음 가장 짧은 경로로 돌아갑니다.</summary>
+    /// <summary>현재 단계와 무관하게 플레이어 위치의 면으로 최단 경로 복귀합니다.</summary>
     public void RestorePreview()
     {
-        if (!_map || !_map.PlacementActive) return;
-        if (_state == State.Rotating) _restoreRequested = true;
-        if (_state != State.Previewing) return;
+        if (!_map || !_map.CanTickPreview) return;
+        if (_state == State.Rotating)
+        {
+            _restoreRequested = true;
+            return;
+        }
+        if (_state == State.Restoring) return;
+        if (_state == State.Idle && !_map.CanRotateView) return;
+
+        var goal = ReturnTarget;
+        var current = _state == State.Idle ? _map.CurrentBaseView : _current;
         _restoreRequested = false;
-        if (_current.Index == Origin.Index)
+
+        // 이미 플레이어 위치 면을 보고 있으면 추가 전환을 실행하지 않습니다.
+        if (_map.IsNpcRunning)
+        {
+            if (current.Face == goal.Face)
+            {
+                if (_state == State.Previewing && _map.TryResumeNpcTracking(current.Face, current.Orientation))
+                    _state = State.Idle;
+                return;
+            }
+        }
+        else if (current.Index == goal.Index)
         {
             _state = State.Idle;
             return;
         }
-        BeginTurn(FirstStep(_current, Origin), State.Restoring);
+
+        if (_state == State.Idle) _current = current;
+        BeginTurn(FirstStep(_current, goal), State.Restoring);
+    }
+
+    /// <summary>NPC가 현재 수동 표시 면에 진입했을 때 화면을 유지한 채 자동 추적으로 인계합니다.</summary>
+    internal void AdoptCurrentView()
+    {
+        _state = State.Idle;
+        _restoreRequested = false;
     }
 
     /// <summary>스테이지 재배치나 컴포넌트 비활성화 전에 연출을 정리합니다.</summary>
@@ -110,19 +140,20 @@ public sealed class CubePreviewController : MonoBehaviour
         _restoreRequested = false;
         if (!_map) return;
         _map.RestorePlayView();
-        if (publish) _map.CommitView(Origin.Face, Origin.Orientation);
+        var baseView = _map.CurrentBaseView;
+        if (publish) _map.CommitView(baseView.Face, baseView.Orientation);
     }
 
     #endregion
 
     #region Private Methods
 
-    /// <summary>최초 요청에서만 플레이 화면을 관찰 시작점으로 사용합니다.</summary>
+    /// <summary>최초 요청에서만 현재 추적 화면을 수동 전환 시작점으로 사용합니다.</summary>
     /// <param name="screen">화면 기준 버튼 방향입니다.</param>
     private void TryRotate(CubeEdge screen)
     {
         if (!CanRotate) return;
-        if (!IsPreviewing) _current = Origin;
+        if (!IsPreviewing) _current = _map.CurrentBaseView;
         BeginTurn(screen, State.Rotating);
     }
 
@@ -164,7 +195,7 @@ public sealed class CubePreviewController : MonoBehaviour
         throw new System.InvalidOperationException("복귀할 큐브 화면에 도달할 수 없습니다.");
     }
 
-    /// <summary>현재 회전을 끝내고 예약된 복귀가 있으면 다음 회전을 시작합니다.</summary>
+    /// <summary>현재 회전을 끝내고 예약된 복귀나 NPC 자동 추적 재개를 처리합니다.</summary>
     /// <param name="delta">이번 프레임에 흐른 게임 시간(초)입니다.</param>
     internal void TickPreview(float delta)
     {
@@ -177,7 +208,20 @@ public sealed class CubePreviewController : MonoBehaviour
         _map.DisplayPreview(_current.Face, _current.Orientation);
         bool restore = _state == State.Restoring || _restoreRequested;
         _state = State.Previewing;
-        if (restore) RestorePreview();
+        if (restore)
+        {
+            RestorePreview();
+        }
+        else if (_map.IsNpcRunning)
+        {
+            if (_map.TryResumeNpcTracking(_current.Face, _current.Orientation))
+                _state = State.Idle;
+        }
+        else if (_current.Face == ReturnTarget.Face)
+        {
+            _map.AdoptPlayerView(_current.Orientation);
+            _state = State.Idle;
+        }
         if (_state is State.Idle or State.Previewing)
             _map.CommitView(_current.Face, _current.Orientation);
     }
@@ -196,7 +240,7 @@ public sealed class CubePreviewController : MonoBehaviour
     /// <summary>테스트 모드와 관계없이 Space와 회전 시간을 처리합니다.</summary>
     private void Update()
     {
-        if (!_map || !_map.PlacementActive) return;
+        if (!_map || !_map.CanTickPreview) return;
         if (Keyboard.current?.spaceKey.wasPressedThisFrame == true) RestorePreview();
         TickPreview(Time.deltaTime);
     }

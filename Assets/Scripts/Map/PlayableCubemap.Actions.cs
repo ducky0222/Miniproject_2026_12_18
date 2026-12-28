@@ -37,9 +37,10 @@ public sealed partial class PlayableCubemap
         _ => _stage ? _stage.StageName : "스테이지 준비 중"
     };
 
-    /// <summary>화면 미리보기 중에도 직전 행동이 있으면 플레이어 면으로 돌아갈 수 있습니다.</summary>
+    /// <summary>다른 면 정지 확인 중에는 직전 행동 취소로 플레이어 면에 복귀하되 화면 전환 중에는 차단합니다.</summary>
     public bool CanUndo => _history.Count > 0 && PlacementActive && _manager.Can(GameAction.Undo)
-        && _pending == null && !_player.IsTurning && _run == null;
+        && _pending == null && !_player.IsTurning && _run == null
+        && !_viewTransitioning && (!_preview || !_preview.IsRotating);
 
     #endregion
 

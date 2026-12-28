@@ -1283,7 +1283,7 @@ MonoBehaviour:
   _manager: {fileID: 2100382284}
   _enableTestMode: 1
   _startWithStage: 1
-  _stage: {fileID: 11400000, guid: 7b052c13b25f0df41af51de540934044, type: 2}
+  _stage: {fileID: 11400000, guid: 2c2d58af9e4593e469a9d3a662f3c057, type: 2}
   _player: {fileID: 150006}
   _objectPool: {fileID: 171002}
   _tileSprite: {fileID: 3770795098822395512, guid: 3fe0a80cbb8217e4ea3dc192cf58803d, type: 3}

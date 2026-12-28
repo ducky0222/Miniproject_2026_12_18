@@ -37,10 +37,10 @@ public sealed partial class PlayableCubemap
         _ => _stage ? _stage.StageName : "스테이지 준비 중"
     };
 
-    /// <summary>다른 면 정지 확인 중에는 직전 행동 취소로 플레이어 면에 복귀하되 화면 전환 중에는 차단합니다.</summary>
+    /// <summary>다른 면 정지 확인 중에는 직전 행동 취소로 플레이어 면에 복귀하되 화면 전환·NPC 등장 중에는 차단합니다.</summary>
     public bool CanUndo => _history.Count > 0 && PlacementActive && _manager.Can(GameAction.Undo)
         && _pending == null && !_player.IsTurning && _run == null
-        && !_viewTransitioning && (!_preview || !_preview.IsRotating);
+        && !_viewTransitioning && !IsNpcRestarting && (!_preview || !_preview.IsRotating);
 
     #endregion
 
@@ -58,6 +58,7 @@ public sealed partial class PlayableCubemap
     /// <param name="confirmReset">초기화 확인창이면 참이고 힌트면 거짓입니다.</param>
     internal void BeginDialog(bool confirmReset)
     {
+        CompleteInteraction();
         _dialogOpen = true;
         _freezeDialog = _manager.CurrentState == GameState.Placement ||
             (confirmReset && _manager.CurrentState == GameState.NpcRunning);

@@ -50,6 +50,7 @@ public sealed partial class PlayableCubemap
     public void RequestPause()
     {
         if (_dialogOpen || !_manager || _manager.IsNotifying || !_manager.Can(GameAction.Pause)) return;
+        CompleteInteraction();
         FreezeActors();
 
         if (_run != null)

@@ -7,7 +7,7 @@ public sealed class Player : MonoBehaviour
     #region Constants and Fields
 
     /// <summary>Animator의 Action 정수값에 대응하는 동작입니다.</summary>
-    public enum PlayerAction { Idle = 0, Walk = 1, Push = 2, Turn = 3 }
+    public enum PlayerAction { Idle = 0, Walk = 1, Push = 2, Turn = 3, Knockback = 4 }
     /// <summary>Animator의 Direction 정수값에 대응하는 화면 방향입니다.</summary>
     public enum PlayerDirection { Down = 0, Left = 1, Right = 2, Up = 3 }
 
@@ -19,10 +19,14 @@ public sealed class Player : MonoBehaviour
     private static readonly int PreviousDirectionHash = Animator.StringToHash("PreviousDirection");
     // 걷기와 밀기에는 영향을 주지 않는 회전 전용 속도입니다.
     private static readonly int TurnSpeedHash = Animator.StringToHash("TurnSpeed");
+    // 4방향 넉백 클립의 재생 길이를 통일할 전용 속도입니다.
+    private static readonly int KnockbackSpeedHash = Animator.StringToHash("KnockbackSpeed");
     // 방향 enum 순서에 맞춰 회전 클립의 이름을 해석합니다.
     private const string DirectionCodes = "DLRU";
     // 원본 길이를 한 번만 읽어 방향 조합별로 보관합니다.
     private readonly float[,] _turnLengths = new float[4, 4];
+    // 방향별 넉백 클립 길이를 보관해 4방향 재생 시간을 일치시킵니다.
+    private readonly float[] _knockbackLengths = new float[4];
     // 직각 방향으로 돌 때의 실제 재생 시간입니다.
     [Header("방향 전환 설정")]
     [Tooltip("90도 회전 후 이동하기까지 걸리는 시간(초)입니다.")]
@@ -30,6 +34,10 @@ public sealed class Player : MonoBehaviour
     // 반대 방향으로 돌 때의 실제 재생 시간입니다.
     [Tooltip("180도 회전 후 이동하기까지 걸리는 시간(초)입니다.")]
     [SerializeField, Min(0.01f)] private float _turn180Duration = 0.22f;
+    // 장애물 생성으로 밀려날 때 넉백 애니메이션과 슬라이드를 맞출 시간입니다.
+    [Header("넉백 설정")]
+    [Tooltip("장애물 생성으로 플레이어가 한 칸 밀려나는 데 걸리는 시간(초)입니다.")]
+    [SerializeField, Min(0.05f)] private float _knockbackDuration = 0.32f;
     // 활성화와 이동 시 표시 상태를 동기화할 Animator입니다.
     private Animator _animator;
     // 평지에서는 기존 Animator의 자동 재생을 유지합니다.
@@ -45,6 +53,8 @@ public sealed class Player : MonoBehaviour
     public PlayerDirection CurrentDirection { get; private set; }
     /// <summary>가장 최근 회전을 시작할 때 바라보던 화면 방향입니다.</summary>
     public PlayerDirection PreviousDirection { get; private set; }
+    /// <summary>한 칸 넉백 애니메이션과 위치 이동에 공통으로 사용하는 시간(초)입니다.</summary>
+    internal float KnockbackDuration => Mathf.Max(0.05f, _knockbackDuration);
 
     #endregion
 
@@ -77,6 +87,19 @@ public sealed class Player : MonoBehaviour
 
     /// <summary>시선은 유지하고 걷기나 밀기 동작을 종료합니다.</summary>
     public void Idle() => SetAnimation(PlayerAction.Idle, CurrentDirection);
+
+    /// <summary>충돌한 장애물을 마주보는 시선으로 넉백 애니메이션을 1회 재생합니다.</summary>
+    /// <param name="facingScreen">플레이어가 바라볼 화면 기준 방향입니다.</param>
+    /// <returns>실제 넉백 재생 시간(초)입니다.</returns>
+    internal float BeginKnockback(CubeEdge facingScreen)
+    {
+        var target = ToDirection(facingScreen);
+        float duration = KnockbackDuration;
+        float length = _knockbackLengths[(int)target];
+        if (length > 0f) _animator.SetFloat(KnockbackSpeedHash, length / duration);
+        SetAnimation(PlayerAction.Knockback, target);
+        return duration;
+    }
 
     /// <summary>한 걸음에 한 주기를 재생하며 모서리에서 반대쪽 발을 디딥니다.</summary>
     internal void SampleEdgeStep(float progress)
@@ -141,6 +164,19 @@ public sealed class Player : MonoBehaviour
         {
             if (!clip) continue;
             string key = clip.name;
+            if (key.StartsWith("Player_Knockback_"))
+            {
+                int dir = key switch
+                {
+                    "Player_Knockback_Down" => (int)PlayerDirection.Down,
+                    "Player_Knockback_Left" => (int)PlayerDirection.Left,
+                    "Player_Knockback_Right" => (int)PlayerDirection.Right,
+                    "Player_Knockback_Up" => (int)PlayerDirection.Up,
+                    _ => -1
+                };
+                if (dir >= 0) _knockbackLengths[dir] = clip.length;
+                continue;
+            }
             if (key.Length != 8 || !key.StartsWith("Turn_") || key[6] != '_') continue;
             int from = DirectionCodes.IndexOf(key[5]);
             int to = DirectionCodes.IndexOf(key[7]);

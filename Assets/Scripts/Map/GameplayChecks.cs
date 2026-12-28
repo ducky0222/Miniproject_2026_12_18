@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using System;
 using UnityEditor;
 using UnityEngine;
@@ -82,6 +82,9 @@ public sealed partial class PlayableCubemap
             var test = CreateMap(true);
             root.SetActive(true);
             if (npcOnly) return VerifyNpc(test);
+            if (!normal.IsNpcRestarting || normal.CanAcceptStep || normal.CanStartNpc)
+                throw new InvalidOperationException("최초 시작 NPC 등장 중 입력 차단 실패");
+            normal.CompleteNpcRestart();
             normal.CheckPreview();
             normal.CheckNormalStage();
             return $"일반 모드 검증 완료, {VerifyNpc(test)}, {VerifyExamples(test)}";
@@ -158,10 +161,12 @@ public sealed partial class PlayableCubemap
             animator.Update(Mathf.Max(1f, animator.GetCurrentAnimatorStateInfo(0).length));
             TickNpc(1f);
         }
+        Check(IsNpcRestarting && !CanStartNpc, "사망 복구 등장 중 입력 차단");
+        CompleteNpcRestart();
         Check(CanStartNpc && successes == 0 && _interaction.Player == 15, "실패 복구");
         Check(TryBeginStep(Vector2.right, 4f, out var duration) && !StartNpc(), "이동 중 출발 차단");
         AnimateStep(duration, AnimationCurve.Linear(0, 0, 1, 1));
-        FinishStep();
+        FinishStep(animate: false);
         Check(_interaction.Cells[17] == InteractionPiece.Dirt, "물과 불구덩이 반응");
         RequestNpcStart();
         Check(CanRestoreRun && !StartNpc(), "중복 출발 차단");

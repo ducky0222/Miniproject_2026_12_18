@@ -22,9 +22,10 @@ public static class NpcAnimationChecks
             var animator = host.GetComponent<Animator>();
             var renderer = host.GetComponent<SpriteRenderer>();
             actor.Begin(renderer);
-            if (animator.runtimeAnimatorController.animationClips.Length != 21 || animator.applyRootMotion)
+            if (animator.runtimeAnimatorController.animationClips.Length != 26 || animator.applyRootMotion)
                 throw new InvalidOperationException("NPC 컨트롤러의 클립 수와 루트 모션 설정을 확인하세요.");
             const string codes = "URDL";
+            var restartClips = new[] { "Restart_U", "Restart_R", "Revive_D", "Restart_L" };
             void CheckClip(string expected)
             {
                 animator.Update(0.01f);
@@ -89,8 +90,41 @@ public static class NpcAnimationChecks
                 if (i == 0 || i == 1) CheckDeathStage("Turn_R_D", false);
                 if (i == 3) CheckDeathStage("Turn_L_D", false);
                 CheckDeathStage("Burst", true);
+
+                actor.PlayRestart((CubeEdge)i);
+                CheckClip(restartClips[i]);
+                var restartClip = animator.GetCurrentAnimatorClipInfo(0)[0].clip;
+                if (!actor.IsRestarting || restartClip.isLooping || actor.AdvanceRestart() ||
+                    !Mathf.Approximately(animator.GetFloat("RestartSpeed") * actor.RestartDuration, restartClip.length))
+                    throw new InvalidOperationException($"등장 클립 또는 속도 오류 · {restartClips[i]}");
+                animator.Update(actor.RestartDuration + 0.02f);
+                if (!actor.AdvanceRestart() || actor.IsRestarting)
+                    throw new InvalidOperationException($"등장 연출 종료 전환 오류 · {restartClips[i]}");
+                CheckClip($"Idle_{codes[i]}");
+
+                actor.ResetState((CubeEdge)i);
+                actor.BeginVictory();
+                void CheckVictoryTurn(string expectedTurn)
+                {
+                    CheckClip(expectedTurn);
+                    var info = animator.GetCurrentAnimatorStateInfo(0);
+                    if (info.loop || actor.AdvanceVictory())
+                        throw new InvalidOperationException($"승리 회전 조기 종료 · {expectedTurn}");
+                    float turnDur = animator.GetCurrentAnimatorClipInfo(0)[0].clip.length / info.speedMultiplier;
+                    animator.Update(turnDur + 0.02f);
+                    actor.AdvanceVictory();
+                }
+                if (i == 0) CheckVictoryTurn("Turn_U_R");
+                if (i == 0 || i == 1) CheckVictoryTurn("Turn_R_D");
+                if (i == 3) CheckVictoryTurn("Turn_L_D");
+                CheckClip("NPC_Victory");
+                var victoryClip = animator.GetCurrentAnimatorClipInfo(0)[0].clip;
+                if (actor.CurrentAction != Npc.NpcAction.Victory || actor.CurrentDirection != Npc.NpcDirection.Down ||
+                    !victoryClip.isLooping ||
+                    !Mathf.Approximately(animator.GetFloat("VictorySpeed") * actor.VictoryDuration, victoryClip.length))
+                    throw new InvalidOperationException("승리 클립 반복 또는 속도 오류");
             }
-            return "NPC 대기·걷기·면 이동 각 4개, 회전 8개, Fade 4방향 및 Burst 4방향 검증 완료";
+            return "NPC 대기·걷기·면 이동 각 4개, 회전 8개, Fade·Burst·Restart·Victory 4방향 검증 완료";
         }
         finally
         {

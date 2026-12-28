@@ -1,0 +1,4 @@
+요청 — 3단계 공통 연출과 풀 초기화, 2단계 컨트롤러의 프리팹 연결.
+변경 — MapObjectVisual과 MapObjectAnimationType을 추가했다. MapObject 대여와 반환에서 표시를 초기화하고 활성화 후 대기 상태를 재생한다. PlayableCubeMap.Interactions의 이동 가능 색상 처리를 이관했다. Test_JW 원소 5종, 장애물 3종, 함정 4종에 연결했다. 끊어진 Item_Grass 기본 이미지는 Plant_Idle_01로 복구했다. 반응별 선택은 이후 단계에서 담당하며 현재는 종류와 초 단위 시간을 지정해 호출한다.
+검증 — Unity 6000.3.26f1 TestScene_JW. EditMode 54건 통과(신규 MapObjectVisualTests 12건). PlayMode 기존 검증 6종 및 풀 12종, 생성·연소·원소 소멸·낙하·미제작 상태 대체 5종 통과. 콘솔 세션 f4fc31413b9c4f0fb58bf93b3934dc94 커서 42~48, 오류·경고 없음. 런타임과 에디터 dotnet 빌드 통과. 씬 저장과 Windows Player 빌드는 하지 않았다.
+백업 — C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Phase3_20261228_1732 원본 14개 해시 일치.

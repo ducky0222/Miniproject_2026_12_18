@@ -1,0 +1,5 @@
+요청 — Phase 2 오브젝트별 AnimatorController 통합.
+결과 — Assets/animation/MapControllers에 원소 5종, 장애물 3종, 함정 4종을 생성했다. 기본 상태는 Idle 또는 DefaultPose이며 반응 상태는 직접 재생한다. 기존 12개 클립의 반복을 해제하고 구멍 소멸용 Hole_Fade를 역순으로 만들었다.
+검증 — Unity 6000.3.26f1에서 연출 클립의 스프라이트 키 774개와 상태 구성을 재검사했다. 빈 기본 상태에서 나무의 이전 프레임이 남아 5종의 기본 그림을 각 컨트롤러 내부에 단일 프레임 클립으로 넣었다. 미리보기 씬에서 상태 32개 첫 그림 일치. EditMode 42건 통과. 콘솔 세션 f4fc31413b9c4f0fb58bf93b3934dc94 커서 30~42, 오류·경고 없음. PlayMode 및 빌드 미실행.
+제외 — Testanim_ys 참조로 기존 컨트롤러 유지. Trap.anim의 스프라이트 8개 누락, 기획상 정적인 Goal, 미제작 Spawn 상태는 제외했다. 씬과 프리팹은 변경하지 않았다.
+백업 — C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Phase2_20261228_1724 원본 12개 해시 일치.

@@ -34,7 +34,11 @@ public sealed partial class PlayableCubemap
     private void OnEnable() => AdjacentObjects.Attach(this);
 
     /// <summary>비활성 맵은 탐색을 중단하고 표시 대상도 무효화합니다.</summary>
-    private void OnDisable() => AdjacentObjects.Detach();
+    private void OnDisable()
+    {
+        AdjacentObjects.Detach();
+        CompleteInteraction();
+    }
 
     #endregion
 

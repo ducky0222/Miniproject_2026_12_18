@@ -45,6 +45,10 @@ public sealed partial class PlayableCubemap
     /// <summary>NPC 이동 일시정지 후 관찰 모드인지 나타냅니다.</summary>
     internal bool IsObserving => _run != null && _manager && _manager.CurrentState == GameState.Observing;
 
+    /// <summary>NPC 등장 또는 사망 후 자동 복구 재등장 애니메이션이 재생 중이면 true입니다.</summary>
+    internal bool IsNpcRestarting => _run == null && _npcStart >= 0 && _objects[_npcStart] &&
+        _objects[_npcStart].TryGetComponent<Npc>(out var npc) && npc.IsRestarting;
+
     /// <summary>NPC 실행 중 수동으로 다른 면을 확인하거나 전환하는 중이면 참입니다.</summary>
     private bool IsNpcManualView => IsNpcRunning && _preview && _preview.IsPreviewing;
 
@@ -107,18 +111,19 @@ public sealed partial class PlayableCubemap
     /// <param name="reason">수동 재시작 또는 실패 연출 종료입니다.</param>
     private void RestoreBoard(GameAction reason)
     {
-        RestorePlacement(_run.Board, _savedOrientation);
+        RestorePlacement(_run.Board, _savedOrientation, playNpcRestart: reason == GameAction.Recovered);
         if (_manager) _manager.TryTransition(reason);
     }
 
     /// <summary>실행 복귀와 행동 취소에서 같은 방식으로 보드 및 화면을 복원합니다.</summary>
     /// <param name="saved">행동 전 확정된 보드입니다.</param>
     /// <param name="orientation">플레이어의 원래 화면 방향입니다.</param>
-    private void RestorePlacement(InteractionBoard saved, CubeOrientation orientation)
+    /// <param name="playNpcRestart">사망 후 자동 복구처럼 NPC 재등장 애니메이션을 재생할지 여부입니다.</param>
+    private void RestorePlacement(InteractionBoard saved, CubeOrientation orientation, bool playNpcRestart = false)
     {
         ShowBoard(saved, InitialHeading, restoring: true);
         Focus(CubeBoard.FaceOf(saved.Player), orientation);
-        RefreshNpcFacing();
+        RefreshNpcFacing(playRestart: playNpcRestart);
         _player.transform.position = _faces[(int)CurrentFace].TransformPoint(LocalPosition(saved.Player));
         CommitBoard();
     }
@@ -181,7 +186,7 @@ public sealed partial class PlayableCubemap
         _npcTurnRemaining = 0f;
         if (_run.State != NpcState.Moving)
         {
-            if (_run.State == NpcState.Cleared) _actor.Idle();
+            if (_run.State == NpcState.Cleared) _actor.BeginVictory();
             else
             {
                 if (_manager) _manager.TryTransition(GameAction.Fail);
@@ -396,7 +401,6 @@ public sealed partial class PlayableCubemap
         if (_run.State != NpcState.Cleared) return;
         var goal = _objects[_run.Position];
         if (goal && goal.TryGetComponent<Goal>(out var view)) view.Celebrate();
-        _actor.GetComponent<SpriteRenderer>().color = new Color(1f, 0.87f, 0.32f);
         if (_manager) _manager.TryTransition(GameAction.Clear);
         StageCleared?.Invoke();
     }

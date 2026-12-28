@@ -52,7 +52,7 @@ public sealed partial class PlayableCubemap
                         Check(map.TryBeginStep(Vector2.right, 3f, out float duration), "오른쪽 입력");
                         Check(!map.StartNpc(), "걸음 도중 시작 차단");
                         map.AnimateStep(duration, AnimationCurve.Linear(0, 0, 1, 1));
-                        map.FinishStep();
+                        map.FinishStep(animate: false);
                     }
                     Check(board.Cells[StageData.GetIndex(FaceType.Right, 1, 3)] == InteractionPiece.Dirt, "흙 생성");
                 }
@@ -124,7 +124,15 @@ public sealed partial class PlayableCubemap
                 Check(map.CurrentFace == CubeBoard.FaceOf(run.Position), "면 추적");
                 if (expected == NpcState.Cleared)
                 {
-                    Check(map._actor.CurrentAction == Npc.NpcAction.Idle, "성공 시 대기");
+                    var animator = map._actor.GetComponent<Animator>();
+                    for (int i = 0; i < 2 && map._actor.CurrentAction == Npc.NpcAction.Turn; i++)
+                    {
+                        animator.Update(0.01f);
+                        animator.Update(1f);
+                        map._actor.AdvanceVictory();
+                    }
+                    Check(map._actor.CurrentAction == Npc.NpcAction.Victory &&
+                        map._actor.CurrentDirection == Npc.NpcDirection.Down, "성공 시 아래 방향 승리 연출");
                     map.TickNpc(1f);
                 }
                 else
@@ -148,6 +156,11 @@ public sealed partial class PlayableCubemap
                 }
                 Check(clears == before + (expected == NpcState.Cleared ? 1 : 0), "성공 이벤트 횟수");
                 if (expected == NpcState.Cleared) map.RestoreRun();
+                else if (CubeBoard.FaceOf(start) == map.CurrentFace)
+                {
+                    Check(map.IsNpcRestarting && !map.StartNpc(), "사망 자동 복구 등장 중 입력 차단");
+                    map.CompleteNpcRestart();
+                }
                 Check(map._run == null && map._interaction.Player == player && map._observer.enabled, "복귀");
                 for (int i = 0; i < StageData.CellCount; i++)
                     Check(map._interaction.Cells[i] == board.Cells[i] && map._interaction.Mobile[i] == board.Mobile[i]

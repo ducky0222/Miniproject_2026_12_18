@@ -1,0 +1,4 @@
+요청 — 맵 오브젝트 연출 리팩토링 1단계만 구현.
+변경 — InteractionBoard에 행동별 Events를 추가하고 InteractionEvent와 InteractionEventKind를 정의했다. 직접 충돌과 확산의 출발 칸, 결과 및 단계를 기록하고 미확정 가지의 기록은 역순 제거한다. 병합 시 최초 유입 방향과 출발 칸을 대표값으로 사용한다.
+검증 — Unity 6000.3.26f1, 콘솔 세션 f4fc31413b9c4f0fb58bf93b3934dc94 커서 18~30. 수정 전후 컴파일 오류 및 콘솔 오류·경고 0건. 첫 테스트에서 얼음의 좌우 확산을 막지 못한 테스트 배치를 수정했다. 최종 EditMode 42건 통과(신규 26건). 런타임·에디터 dotnet 빌드 경고 및 오류 0건. 순수 판정 계층만 변경하여 PlayMode와 Windows Player 빌드는 미실행.
+원본 — C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Map\InteractionBoard_backup_20261228_1720.cs.txt 해시 일치.

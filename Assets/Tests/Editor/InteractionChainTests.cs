@@ -245,5 +245,36 @@ public sealed class InteractionChainTests
         Assert.AreEqual(Pit, next.Cells[StageData.GetIndex(Bottom, 2, 3)]);
     }
 
+    /// <summary>물+나무 직접 넉백과 면 경계 넉백 시 출발·도착 칸과 밀려남 방향이 기록되는지 확인합니다.</summary>
+    [Test]
+    public void ObstacleGenerationRecordsKnockbackPlanAndCrossFaceTransition()
+    {
+        // 같은 면 넉백: (1,2) 물 -> (2,2) 나무를 동쪽으로 밀면 (1,2)에서 (0,2)로 서쪽 넉백
+        var flat = new InteractionBoard { Player = StageData.GetIndex(Front, 0, 2) };
+        flat.Cells[StageData.GetIndex(Front, 1, 2)] = Water;
+        flat.Cells[StageData.GetIndex(Front, 2, 2)] = Tree;
+
+        var flatNext = flat.Plan(CubeEdge.East, out _);
+        Assert.IsNotNull(flatNext);
+        Assert.IsTrue(flatNext.HasKnockback);
+        Assert.AreEqual(StageData.GetIndex(Front, 1, 2), flatNext.Knockback.Start);
+        Assert.AreEqual(StageData.GetIndex(Front, 0, 2), flatNext.Knockback.Target);
+        Assert.IsFalse(flatNext.Knockback.ChangesFace);
+        Assert.AreEqual(CubeEdge.West, flatNext.KnockbackDirection);
+
+        // 면 경계 넉백: Left (4,2)에서 Front (0,2) 물 -> Front (1,2) 나무로 밀면 Front (0,2)에서 Left (4,2)로 복귀 넉백
+        var edge = new InteractionBoard { Player = StageData.GetIndex(Left, 4, 2) };
+        edge.Cells[StageData.GetIndex(Front, 0, 2)] = Water;
+        edge.Cells[StageData.GetIndex(Front, 1, 2)] = Tree;
+
+        var edgeNext = edge.Plan(CubeEdge.East, out _);
+        Assert.IsNotNull(edgeNext);
+        Assert.IsTrue(edgeNext.HasKnockback);
+        Assert.IsTrue(edgeNext.Knockback.ChangesFace);
+        Assert.AreEqual(StageData.GetIndex(Front, 0, 2), edgeNext.Knockback.Start);
+        Assert.AreEqual(StageData.GetIndex(Left, 4, 2), edgeNext.Knockback.Target);
+        Assert.AreEqual(CubeEdge.West, edgeNext.KnockbackDirection);
+    }
+
     #endregion
 }

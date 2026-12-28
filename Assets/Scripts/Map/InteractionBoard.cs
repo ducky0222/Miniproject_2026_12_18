@@ -23,6 +23,14 @@ internal sealed class InteractionBoard
     internal int Player;
     // 밀기 연출에 사용할 출발 칸을 플레이어와 가까운 순서로 기록합니다.
     internal readonly List<int> Pushed = new();
+    // Plan이 반환하는 새 보드에 이번 행동의 확정 반응만 기록합니다.
+    internal readonly List<InteractionEvent> Events = new();
+    // 장애물 생성으로 플레이어가 밀려날 때의 출발·도착 칸과 도착 방향입니다.
+    internal CubeMovePlan Knockback;
+    // 넉백 출발 면 기준 밀려나는 로컬 방향입니다.
+    internal CubeEdge KnockbackDirection;
+    /// <summary>이번 행동에서 장애물 생성에 의한 플레이어 넉백이 발생하면 true입니다.</summary>
+    internal bool HasKnockback => Knockback.Start != Knockback.Target;
     // 같은 단계의 확산 후보를 도착 칸별로 합쳐 충돌과 원천 목록을 판정합니다.
     private readonly Dictionary<int, (InteractionPiece Piece, CubeEdge Direction, List<int> Sources)> _wave = new();
 
@@ -118,11 +126,16 @@ internal sealed class InteractionBoard
         var target = Cells[index];
         var result = Result(piece, target);
         if (result == Blocked) return false;
+        int source = Pushed[^1];
+        // 소모와 대상 변화는 같은 충돌 정보를 공유합니다. 실패한 계획은 통째로 폐기됩니다.
+        if (IsItem(piece))
+            Events.Add(new(0, InteractionEventKind.ConsumeItem, source, index, target, piece, result, heading));
         if (piece == Wind)
         {
             if (Mobile[index]) return false;
 
             Mobile[index] = true;
+            Events.Add(new(0, InteractionEventKind.SetMobile, source, index, target, piece, result, heading));
             return true;
         }
         if (target == Hole)
@@ -131,16 +144,38 @@ internal sealed class InteractionBoard
             if (Cells[other] != Hole) return false;
             Cells[other] = IsItem(piece) ? Empty : piece;
             Mobile[other] = !IsItem(piece);
-            if (!IsItem(piece)) result = Empty;
+            if (IsObstacle(piece))
+            {
+                Cells[index] = Empty;
+                Mobile[index] = false;
+                RecordFall(0, source, index, other, piece, heading);
+                return true;
+            }
+            Events.Add(new(0, ChangeKind(target, result), source, index, target, piece, result, heading));
+            Events.Add(new(0, InteractionEventKind.Remove, index, other, Hole, piece, Empty, heading));
         }
-        if (result == target)
+        else if (result == target)
         {
+            Events.Add(new(0, InteractionEventKind.Spread, source, index, target, piece, result, heading));
             Spread(index, target, heading, -1);
-            return ResolveWaves();
+            return ResolveWaves(index);
         }
+        else Events.Add(new(0, ChangeKind(target, result), source, index, target, piece, result, heading));
         Cells[index] = result;
         Mobile[index] = false;
         return true;
+    }
+
+    /// <summary>빈칸 여부에 따라 일반적인 점유 변화의 종류를 결정합니다.</summary>
+    private static InteractionEventKind ChangeKind(InteractionPiece before, InteractionPiece after) =>
+        after == Empty ? InteractionEventKind.Remove :
+        before == Empty ? InteractionEventKind.Spawn : InteractionEventKind.Transform;
+
+    /// <summary>연결된 구멍의 입구와 출구를 같은 단계에 기록합니다.</summary>
+    private void RecordFall(int wave, int source, int entry, int exit, InteractionPiece piece, CubeEdge direction)
+    {
+        Events.Add(new(wave, InteractionEventKind.HoleFall, source, entry, Hole, piece, Empty, direction));
+        Events.Add(new(wave, InteractionEventKind.HoleArrive, entry, exit, Hole, piece, piece, direction));
     }
 
     /// <summary>다음 단계의 확산 후보를 모으고 서로 다른 종류가 겹친 칸을 차단합니다.</summary>
@@ -209,10 +244,11 @@ internal sealed class InteractionBoard
 
     /// <summary>확산과 연쇄 반응을 단계별로 적용하고 자식 웨이브가 모두 실패한 연쇄 칸을 복원합니다.</summary>
     /// <returns>최초 확산에서 실제 확정된 변경이 한 칸 이상이면 true입니다.</returns>
-    private bool ResolveWaves()
+    private bool ResolveWaves(int center)
     {
         bool rootCommitted = false;
-        var pending = new List<(int Tile, InteractionPiece Piece, bool Mobile, List<int> Parents)>();
+        var pending = new List<(int Tile, InteractionPiece Piece, bool Mobile, List<int> Parents,
+            int EventStart, int EventCount)>();
         var activePending = new Dictionary<int, int>();
         var committed = new HashSet<int>();
 
@@ -246,6 +282,8 @@ internal sealed class InteractionBoard
                 if (Goals[tile] || piece == Blocked || activePending.ContainsKey(tile)) continue;
 
                 var old = Cells[tile];
+                int wave = guard + 1;
+                int source = sources[0] < 0 ? center : pending[sources[0]].Tile;
                 if (old == Hole && IsObstacle(piece))
                 {
                     int other = CubeTopology.GetOppositeIndex(tile);
@@ -254,6 +292,7 @@ internal sealed class InteractionBoard
                     Mobile[tile] = false;
                     Cells[other] = piece;
                     Mobile[other] = false;
+                    RecordFall(wave, source, tile, other, piece, direction);
                     CommitSources(sources);
                     continue;
                 }
@@ -264,17 +303,23 @@ internal sealed class InteractionBoard
                 {
                     if (IsObstacle(result))
                     {
-                        int back = Advance(tile, direction, out _);
+                        int back = Advance(tile, direction, out var kbArrival);
                         if (Cells[back] != Empty && !IsTrap(Cells[back])) continue;
+                        Knockback = new CubeMovePlan(tile, back, kbArrival);
+                        KnockbackDirection = direction;
                         Player = back;
                     }
                     else if (IsItem(result)) continue;
                 }
 
+                int start = Events.Count;
+                if (IsItem(old))
+                    Events.Add(new(wave, InteractionEventKind.ConsumeItem, source, tile, old, piece, result, direction));
                 if (spreads)
                 {
+                    Events.Add(new(wave, InteractionEventKind.Spread, source, tile, old, piece, result, direction));
                     int nodeId = pending.Count;
-                    pending.Add((tile, old, Mobile[tile], sources));
+                    pending.Add((tile, old, Mobile[tile], sources, start, Events.Count - start));
                     activePending[tile] = nodeId;
                     Cells[tile] = result;
                     Mobile[tile] = false;
@@ -284,6 +329,9 @@ internal sealed class InteractionBoard
 
                 Cells[tile] = result;
                 Mobile[tile] = becomesMobile;
+                Events.Add(new(wave, ChangeKind(old, result), source, tile, old, piece, result, direction));
+                if (becomesMobile)
+                    Events.Add(new(wave, InteractionEventKind.SetMobile, source, tile, old, piece, result, direction));
                 CommitSources(sources);
             }
         }
@@ -292,6 +340,8 @@ internal sealed class InteractionBoard
         {
             if (committed.Contains(id)) continue;
             var saved = pending[id];
+            // 뒤에서부터 제거하면 앞선 후보의 기록 위치가 유지됩니다.
+            Events.RemoveRange(saved.EventStart, saved.EventCount);
             Cells[saved.Tile] = saved.Piece;
             Mobile[saved.Tile] = saved.Mobile;
         }

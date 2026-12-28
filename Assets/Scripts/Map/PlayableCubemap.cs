@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 /// <summary>스테이지를 생성하고 화면 입력에 따라 면 전환과 점유 상태를 동기화합니다.</summary>
 [RequireComponent(typeof(CubeTransition))]
@@ -198,8 +198,33 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     internal bool CanAcceptStep => PlacementActive && (!_preview || !_preview.IsPreviewing) && _run == null &&
         _interaction != null && _pending == null && !_player.IsTurning;
 
+    /// <summary>현재 진행 단계에서 상하좌우 수동 화면 전환을 시작할 수 있으면 참입니다.</summary>
+    internal bool CanRotateView
+    {
+        get
+        {
+            if (_interaction == null || _dialogOpen || _viewTransitioning) return false;
+            if (_manager && (_manager.IsNotifying || !_manager.Can(GameAction.Rotate))) return false;
+            if (_run == null) return _pending == null && !_player.IsTurning;
+            return IsObserving || IsNpcRunning;
+        }
+    }
+
+    /// <summary>진행 중인 수동 화면 전환 타이머와 Space 복귀 입력을 처리할 수 있는 단계인지 나타냅니다.</summary>
+    internal bool CanTickPreview => _interaction != null && !_dialogOpen &&
+        (!_manager || (!_manager.IsNotifying && _manager.Can(GameAction.Rotate))) &&
+        (_run == null || IsObserving || IsNpcRunning);
+
     /// <summary>관찰 중에도 변하지 않는 플레이 화면의 방향입니다.</summary>
     internal CubeOrientation PlayOrientation => _orientation;
+
+    /// <summary>수동 전환 시작 시 기준이 되는 현재 추적 면과 방향입니다.</summary>
+    internal CubePreviewController.View CurrentBaseView => new(CurrentFace, _orientation);
+
+    /// <summary>Space 키 입력 시 복귀할 플레이어 위치 면과 방향입니다.</summary>
+    internal CubePreviewController.View PlayerReturnView => _run == null
+        ? new(CurrentFace, _orientation)
+        : new(CubeBoard.FaceOf(_observerIndex), _observerOrientation);
 
     /// <summary>맵의 실제 위치를 유지한 채 관찰할 두 면을 준비합니다.</summary>
     /// <param name="from">현재 관찰 면입니다.</param>
@@ -209,7 +234,9 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     internal void PreparePreview(FaceType from, FaceType to, CubeOrientation orientation, CubeEdge screen)
     {
         BeginViewTransition();
-        _player.GetComponent<SpriteRenderer>().enabled = false;
+        if (_observer) _observer.enabled = false;
+        else if (_player) _player.GetComponent<SpriteRenderer>().enabled = false;
+        if (_actor) _actor.GetComponent<SpriteRenderer>().enabled = false;
         _transition.PrepareFaces(from, to, _faces, orientation, StepVector(screen));
     }
 
@@ -220,12 +247,39 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     {
         // TODO 현재 화면 회전 버튼을 클릭한 채로 강제 종료하면 여기서 씬을 종료하기 전에 null인 _player에 접속해 null exception이 발생한다.
         if (!_player) return;
-        var root = _faces[(int)CurrentFace];
-        root.localRotation = Quaternion.AngleAxis(-90f * (face == CurrentFace
-            ? orientation.QuarterTurns : _orientation.QuarterTurns), Vector3.forward);
-        _player.transform.position = root.TransformPoint(LocalPosition(_interaction.Player));
-        _player.GetComponent<SpriteRenderer>().enabled = face == CurrentFace;
-        RefreshNpcFacing(face, orientation);
+        if (_run == null)
+        {
+            var root = _faces[(int)CurrentFace];
+            root.localRotation = Quaternion.AngleAxis(-90f * (face == CurrentFace
+                ? orientation.QuarterTurns : _orientation.QuarterTurns), Vector3.forward);
+            _player.transform.position = root.TransformPoint(LocalPosition(_interaction.Player));
+            _player.GetComponent<SpriteRenderer>().enabled = face == CurrentFace;
+            RefreshNpcFacing(face, orientation);
+            return;
+        }
+
+        var faceRoot = _faces[(int)face];
+        faceRoot.localRotation = Quaternion.AngleAxis(-90f * orientation.QuarterTurns, Vector3.forward);
+        bool showObserver = CubeBoard.FaceOf(_observerIndex) == face;
+        if (_observer)
+        {
+            _observer.enabled = showObserver;
+            if (showObserver) _player.transform.position = faceRoot.TransformPoint(LocalPosition(_observerIndex));
+        }
+
+        if (IsObserving && _pausedNpc)
+        {
+            bool showPausedNpc = face == _npcFace && _pausedRotation < 0f;
+            _pausedNpc.enabled = showPausedNpc;
+            if (showPausedNpc && _actor) _actor.Display(faceRoot.TransformPoint(_pausedNpcLocal));
+        }
+        else if (_actor)
+        {
+            var actorRenderer = _actor.GetComponent<SpriteRenderer>();
+            bool showNpc = face == CurrentFace;
+            actorRenderer.enabled = showNpc;
+            if (showNpc) PositionActorOnFace(faceRoot);
+        }
     }
 
     /// <summary>중단된 관찰을 정리하고 조작 가능한 면을 복원합니다.</summary>
@@ -233,6 +287,14 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     {
         Focus(CurrentFace, _orientation);
         DisplayPreview(CurrentFace, _orientation);
+    }
+
+    /// <summary>수동 회전으로 플레이어 위치 면에 돌아왔을 때 현재 표시 방향을 조작 기준으로 채택합니다.</summary>
+    /// <param name="orientation">플레이어 면에 도착한 시점의 화면 방향입니다.</param>
+    internal void AdoptPlayerView(CubeOrientation orientation)
+    {
+        _orientation = orientation;
+        if (IsObserving) _observerOrientation = orientation;
     }
 
     /// <summary>화면 입력을 논리 방향으로 변환하고 한 칸 이동의 전체 시간을 계산합니다.</summary>

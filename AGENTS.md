@@ -6,7 +6,7 @@ CURRENT_PHASE: [COMPLETED]
 
 USER_APPROVAL: [GRANTED]
 
-BACKUP_STATUS: [N/A]
+BACKUP_STATUS: [COMPLETED: C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Map\CubePreviewController_backup_20261228_1439.cs.txt 등 3개]
 
 # 프로젝트 작업 지침
 

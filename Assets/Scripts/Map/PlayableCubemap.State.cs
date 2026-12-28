@@ -19,6 +19,8 @@ public sealed partial class PlayableCubemap
     private CubeOrientation _observerOrientation;
     // 회전 구간 밖에서는 -1입니다.
     private float _pausedRotation = -1f;
+    // 관찰 중 다른 면을 회전해 보아도 정지 시점의 NPC 로컬 위치를 보존합니다.
+    private Vector3 _pausedNpcLocal;
     // 관찰 중 다른 면에서는 NPC만 숨기고 이동 데이터와 애니메이션은 유지합니다.
     private SpriteRenderer _pausedNpc;
 
@@ -52,15 +54,26 @@ public sealed partial class PlayableCubemap
 
         if (_run != null)
         {
+            bool wasManualView = _preview && _preview.IsPreviewing;
+            if (wasManualView) _preview.CancelPreview(publish: false);
             _npcFace = CurrentFace;
             _npcOrientation = _orientation;
             _pausedNpc = _objects[_npcStart].Renderer;
             float elapsed = _npcTime - Mathf.Max(0.05f, _npcSeconds) * 0.5f;
-            if (_run.Step.ChangesFace && elapsed >= 0f && elapsed < _transition.Duration)
+            if (!wasManualView && _run.Step.ChangesFace && elapsed >= 0f && elapsed < _transition.Duration)
             {
                 _pausedRotation = elapsed / _transition.Duration;
                 _transition.FlattenFaces();
             }
+            else
+            {
+                var npcRoot = _faces[(int)_npcFace];
+                npcRoot.localRotation = Quaternion.AngleAxis(-90f * _npcOrientation.QuarterTurns, Vector3.forward);
+                if (wasManualView) PositionActorOnFace(npcRoot);
+                _pausedNpcLocal = npcRoot.InverseTransformPoint(_actor.transform.position);
+            }
+            // SYS-02/06: 관찰 모드에 처음 진입할 때부터 반투명 외형을 적용합니다.
+            _observer.color = _playerColor * new Color(1f, 1f, 1f, _observerAlpha);
             ShowObserverFace(CubeBoard.FaceOf(_observerIndex), _observerOrientation);
             DisplayObserver();
         }
@@ -74,6 +87,7 @@ public sealed partial class PlayableCubemap
         if (_dialogOpen || !_manager || _manager.IsNotifying || !_manager.Can(GameAction.Resume)) return;
         if (_run != null)
         {
+            if (_preview && _preview.IsPreviewing) _preview.CancelPreview(publish: false);
             _observerOrientation = _orientation;
             Focus(_npcFace, _npcOrientation);
             if (_pausedRotation >= 0f)
@@ -82,7 +96,11 @@ public sealed partial class PlayableCubemap
                 _observer.enabled = false;
                 _actor.Display(_transition.Rotate(_pausedRotation));
             }
-            else DisplayObserver();
+            else
+            {
+                _actor.Display(_faces[(int)_npcFace].TransformPoint(_pausedNpcLocal));
+                DisplayObserver();
+            }
         }
         ReleasePause();
         _manager.TryTransition(GameAction.Resume);

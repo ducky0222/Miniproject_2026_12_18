@@ -1,0 +1,3 @@
+요청 — SYS-04 장애물·함정·구멍 연쇄 반응 보완. InteractionBoard.ResolveWaves()에서 기존 원소(Item)만 허용하던 제한을 해제하고, 장애물(이동 가능 상태 무관)↔함정 양방향 연쇄 반응(변환·제거·4방향 확산), 추가 생성 장애물의 연결 구멍 반대편 이동(Mobile=false, 양쪽 구멍 제거), 다단계 연쇄 실패 시 Mobile 포함 원상 복원 및 루트 성공 판정 보강을 구현했다.
+검사 — Unity 6000.3.26f1 컴파일·콘솔 오류 0건 확인. EditMode NUnit 15/15 통과(기존 8 + InteractionChainTests 7), EditMode 정적 검증 3종 통과, TestScene_JW PlayMode 내장 검증 6종 통과. STAGE-02 대표 해법 81회 입력 재현에서 37번째 입력(나무→불구덩이) 시 B(4,3) 비이동 나무 연쇄 확산(B(4,2)·B(4,4)·B(5,3) 불구덩이 생성), Z 뒤로가기 1회 일괄 복구 및 최종 NPC 클리어까지 확인했다. Windows Player 빌드는 수행하지 않았다.
+백업 — C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Map\InteractionBoard_backup_20261228_1318.cs.txt (SHA-256 일치). 승인 계획은 _History\20261228_implementation_plan_07.md에 보존.

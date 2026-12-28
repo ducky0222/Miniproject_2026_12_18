@@ -39,11 +39,12 @@ public sealed partial class PlayableCubemap
     private CubeEdge InitialHeading { get; set; }
 
     /// <summary>맵에 NPC와 목표가 하나씩 있고 진행 중인 동작이 없으면 시작할 수 있습니다.</summary>
-    public bool CanStartNpc => CanAcceptStep &&
+    public bool CanStartNpc => CanAcceptStep && (!_manager || _manager.Can(GameAction.StartNpc, true)) &&
         _npcStart >= 0 && (uint)InitialHeading < 4;
 
     /// <summary>복귀할 실행 직전 배치가 있으면 true입니다.</summary>
-    public bool CanRestoreRun => _run != null;
+    public bool CanRestoreRun => !_dialogOpen && _run != null && (!_manager ||
+        (!_manager.IsNotifying && _manager.Can(GameAction.Restart)));
 
     #region Public Methods
 
@@ -61,6 +62,7 @@ public sealed partial class PlayableCubemap
         var item = _objects[_npcStart];
         if (!item || !item.TryGetComponent(out _actor)) return false;
         _savedOrientation = _orientation;
+        _observerOrientation = _orientation;
         _run = new NpcRun(_interaction, _npcStart, InitialHeading);
         _lastResult = null;
         _player.CancelMapStep();
@@ -78,20 +80,36 @@ public sealed partial class PlayableCubemap
         _observer.enabled = CubeBoard.FaceOf(_observerIndex) == CurrentFace;
         _player.transform.position = _faces[(int)CurrentFace].TransformPoint(LocalPosition(_observerIndex));
         _actor.Display(transform.TransformPoint(LocalPosition(_npcStart)));
+        if (_manager) _manager.TryTransition(GameAction.StartNpc, true);
         PrepareNpc();
+        CommitBoard();
         return true;
     }
 
     /// <summary>수동 재시작과 사망 연출 종료 시 시작 직전의 보드를 다시 표시합니다.</summary>
     public void RestoreRun()
     {
-        if (_run == null) return;
-        var saved = _run.Board;
-        var orientation = _savedOrientation;
-        ShowBoard(saved, InitialHeading);
+        if (CanRestoreRun) RestoreBoard(GameAction.Restart);
+    }
+
+    /// <summary>복구한 배치와 화면이 일치한 뒤에만 입력을 다시 허용합니다.</summary>
+    /// <param name="reason">수동 재시작 또는 실패 연출 종료입니다.</param>
+    private void RestoreBoard(GameAction reason)
+    {
+        RestorePlacement(_run.Board, _savedOrientation);
+        if (_manager) _manager.TryTransition(reason);
+    }
+
+    /// <summary>실행 복귀와 행동 취소에서 같은 방식으로 보드 및 화면을 복원합니다.</summary>
+    /// <param name="saved">행동 전 확정된 보드입니다.</param>
+    /// <param name="orientation">플레이어의 원래 화면 방향입니다.</param>
+    private void RestorePlacement(InteractionBoard saved, CubeOrientation orientation)
+    {
+        ShowBoard(saved, InitialHeading, restoring: true);
         Focus(CubeBoard.FaceOf(saved.Player), orientation);
         RefreshNpcFacing();
         _player.transform.position = _faces[(int)CurrentFace].TransformPoint(LocalPosition(saved.Player));
+        CommitBoard();
     }
 
     #endregion
@@ -152,8 +170,12 @@ public sealed partial class PlayableCubemap
         if (_run.State != NpcState.Moving)
         {
             if (_run.State == NpcState.Cleared) _actor.Idle();
-            else _actor.BeginDeath(_run.State == NpcState.Trapped &&
-                _run.Board.Cells[_run.Position] == InteractionPiece.Hole);
+            else
+            {
+                if (_manager) _manager.TryTransition(GameAction.Fail);
+                _actor.BeginDeath(_run.State == NpcState.Trapped &&
+                    _run.Board.Cells[_run.Position] == InteractionPiece.Hole);
+            }
             return;
         }
         var screen = (CubeEdge)(((int)_run.Exit + _orientation.QuarterTurns) & 3);
@@ -172,6 +194,7 @@ public sealed partial class PlayableCubemap
     /// <param name="delta">일시정지를 반영한 경과 초입니다.</param>
     private void TickNpc(float delta)
     {
+        if (_manager && !_manager.Can(GameAction.MoveNpc) && _manager.CurrentState != GameState.Failure) return;
         if (_run.State == NpcState.Cleared) return;
         if (_run.State == NpcState.Moving && _run.IsOverloaded) _actor.TickOverload(delta);
         if (_npcTurnRemaining > 0f)
@@ -180,18 +203,19 @@ public sealed partial class PlayableCubemap
             _npcTurnRemaining -= wait;
             if (_npcTurnRemaining > 0f)
             {
-                Observe(delta);
+                DisplayObserver();
                 return;
             }
             _actor.Walk();
             delta -= wait;
         }
+        float previousTime = _npcTime;
         _npcTime += delta;
         if (_run.State != NpcState.Moving)
         {
             if (!_actor.AdvanceDeath()) return;
             var reason = RunLabel;
-            RestoreRun();
+            RestoreBoard(GameAction.Recovered);
             _lastResult = reason + " · 배치 복구 완료";
             return;
         }
@@ -200,11 +224,13 @@ public sealed partial class PlayableCubemap
         float walk = Mathf.Max(0.05f, _npcSeconds);
         float half = walk * 0.5f;
         float rotate = step.ChangesFace ? _transition.Duration : 0f;
+        if (step.ChangesFace && previousTime < half && _npcTime >= half)
+            BeginViewTransition();
         var origin = _faces[(int)CurrentFace].TransformPoint(LocalPosition(step.Start));
         float distance;
         if (!step.ChangesFace || _npcTime < half)
         {
-            Observe(delta);
+            DisplayObserver();
             distance = step.ChangesFace
                 ? _transition.ApproachDistance * Mathf.Clamp01(_npcTime / half)
                 : Mathf.Clamp01(_npcTime / walk);
@@ -224,7 +250,7 @@ public sealed partial class PlayableCubemap
                 CurrentFace = CubeBoard.FaceOf(step.Target);
                 _orientation = _nextOrientation;
             }
-            Observe(delta);
+            DisplayObserver();
             var end = _faces[(int)CurrentFace].TransformPoint(LocalPosition(step.Target));
             float remaining = Mathf.Clamp01((walk + rotate - _npcTime) / half);
             distance = 1f - _transition.ApproachDistance * remaining;
@@ -238,14 +264,16 @@ public sealed partial class PlayableCubemap
         if (step.ChangesFace) _actor.EndEdgeStep();
         _run.Arrive();
         PrepareNpc();
+        CommitBoard();
         if (_run.State != NpcState.Cleared) return;
         var goal = _objects[_run.Position];
         if (goal && goal.TryGetComponent<Goal>(out var view)) view.Celebrate();
         _actor.GetComponent<SpriteRenderer>().color = new Color(1f, 0.87f, 0.32f);
+        if (_manager) _manager.TryTransition(GameAction.Clear);
         StageCleared?.Invoke();
     }
 
-    /// <summary>표시 중인 면에 있을 때만 관찰자를 이동시키며 맵과 추적 대상은 유지합니다.</summary>
+    /// <summary>관찰 중에는 배치 보드를 건드리지 않고 관찰자 좌표와 화면만 바꿉니다.</summary>
     /// <param name="delta">입력 반복 간격에서 차감할 초입니다.</param>
     private void Observe(float delta)
     {
@@ -258,10 +286,21 @@ public sealed partial class PlayableCubemap
                 var edge = Mathf.Abs(input.x) >= Mathf.Abs(input.y)
                     ? input.x > 0 ? CubeEdge.East : CubeEdge.West
                     : input.y > 0 ? CubeEdge.North : CubeEdge.South;
-                _observerIndex = CubeBoard.Advance(_observerIndex, _orientation.ToLocalDirection(edge), out _);
+                _observerIndex = CubeBoard.Advance(_observerIndex, _orientation.ToLocalDirection(edge), out var arrival);
+                var face = CubeBoard.FaceOf(_observerIndex);
+                if (face != CurrentFace) ShowObserverFace(face, CubeOrientation.Align(edge, arrival));
                 _observerDelay = 0.2f;
+                DisplayObserver();
+                CommitBoard();
+                return;
             }
         }
+        DisplayObserver();
+    }
+
+    /// <summary>NPC 추적 중에도 관찰자 위치를 유지하되 다른 면에서는 숨깁니다.</summary>
+    private void DisplayObserver()
+    {
         _observer.enabled = CubeBoard.FaceOf(_observerIndex) == CurrentFace;
         if (_observer.enabled)
             _player.transform.position = _faces[(int)CurrentFace].TransformPoint(LocalPosition(_observerIndex));

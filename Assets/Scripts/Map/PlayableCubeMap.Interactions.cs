@@ -18,19 +18,28 @@ public sealed partial class PlayableCubemap
     /// <summary>이전 걸음을 취소하고 새 배치의 시작 면을 표시합니다.</summary>
     /// <param name="state">화면에 반영할 독립적인 보드입니다.</param>
     /// <param name="heading">배치에서 지정한 NPC 최초 방향입니다.</param>
-    private void ShowBoard(InteractionBoard state, CubeEdge heading)
+    /// <param name="restoring">실행 전 화면 복구까지 마친 뒤 호출자가 전환을 확정할 경우 참입니다.</param>
+    private void ShowBoard(InteractionBoard state, CubeEdge heading, bool restoring = false)
     {
+        ReleasePause();
         ResetPlacement();
         InitialHeading = heading;
         CurrentFace = CubeBoard.FaceOf(state.Player);
         _faces[(int)CurrentFace].gameObject.SetActive(true);
         ApplyInteraction(state);
+        if (!restoring)
+        {
+            _history.Clear();
+            if (_manager) _manager.TryTransition(BoardLoadAction);
+            CommitBoard();
+            BoardLoaded?.Invoke();
+        }
     }
 
     /// <summary>일반 맵과 테스트 맵의 재배치 전에 이동과 면 회전을 취소합니다.</summary>
     private void ResetPlacement()
     {
-        if (_preview) _preview.CancelPreview();
+        if (_preview) _preview.CancelPreview(publish: false);
         EndRun();
         _player.CancelMapStep();
         _interaction = _pending = null;

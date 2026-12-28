@@ -1,0 +1,1 @@
+요청 — 기존 SingletonMonoBehaviour를 사용해 Phase 2만 구현. 신규 GameState, GameAction, GameStateRules, GameStateManager와 GameStateManagerTests를 추가했다. 초기화는 Ready 통지로 종료하며 NPC 시작은 준비 확인이 필요하다. 맵과 UI는 연결하지 않았다. Unity Edit Mode 4개 통과, Play Mode에서 임시 인스턴스 등록·중복 제거·관찰과 재시작 확인 후 종료. 런타임과 에디터 빌드 오류 및 경고 0건. 기존 소스 수정 없음.

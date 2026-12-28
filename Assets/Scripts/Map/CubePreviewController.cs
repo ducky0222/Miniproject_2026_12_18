@@ -69,7 +69,7 @@ public sealed class CubePreviewController : MonoBehaviour
     /// <summary>실제 보드는 관찰 중 잠겨 있으므로 항상 최초 화면을 가리킵니다.</summary>
     private View Origin => new(_map.CurrentFace, _map.PlayOrientation);
     /// <summary>보행이나 다른 회전이 진행 중이면 추가 요청을 받지 않습니다.</summary>
-    private bool CanRotate => isActiveAndEnabled && _map && _map.isActiveAndEnabled &&
+    private bool CanRotate => isActiveAndEnabled && _map && _map.isActiveAndEnabled && _map.PlacementActive &&
         (_state == State.Previewing || (_state == State.Idle && _map.CanAcceptStep));
 
     #endregion
@@ -88,6 +88,7 @@ public sealed class CubePreviewController : MonoBehaviour
     /// <summary>회전 중이면 해당 회전을 마친 다음 가장 짧은 경로로 돌아갑니다.</summary>
     public void RestorePreview()
     {
+        if (!_map || !_map.PlacementActive) return;
         if (_state == State.Rotating) _restoreRequested = true;
         if (_state != State.Previewing) return;
         _restoreRequested = false;
@@ -100,13 +101,16 @@ public sealed class CubePreviewController : MonoBehaviour
     }
 
     /// <summary>스테이지 재배치나 컴포넌트 비활성화 전에 연출을 정리합니다.</summary>
-    internal void CancelPreview()
+    /// <param name="publish">곧바로 보드를 다시 배치하는 경우 중간 화면 알림을 생략합니다.</param>
+    internal void CancelPreview(bool publish = true)
     {
         if (!IsPreviewing) return;
         if (_transition && _state != State.Previewing) _transition.Complete();
         _state = State.Idle;
         _restoreRequested = false;
-        if (_map) _map.RestorePlayView();
+        if (!_map) return;
+        _map.RestorePlayView();
+        if (publish) _map.CommitView(Origin.Face, Origin.Orientation);
     }
 
     #endregion
@@ -174,6 +178,8 @@ public sealed class CubePreviewController : MonoBehaviour
         bool restore = _state == State.Restoring || _restoreRequested;
         _state = State.Previewing;
         if (restore) RestorePreview();
+        if (_state is State.Idle or State.Previewing)
+            _map.CommitView(_current.Face, _current.Orientation);
     }
 
     #endregion
@@ -190,6 +196,7 @@ public sealed class CubePreviewController : MonoBehaviour
     /// <summary>테스트 모드와 관계없이 Space와 회전 시간을 처리합니다.</summary>
     private void Update()
     {
+        if (!_map || !_map.PlacementActive) return;
         if (Keyboard.current?.spaceKey.wasPressedThisFrame == true) RestorePreview();
         TickPreview(Time.deltaTime);
     }

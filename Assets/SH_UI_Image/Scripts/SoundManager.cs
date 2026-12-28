@@ -89,13 +89,11 @@ public class SoundManager : MonoBehaviour
     {
         if (audioMixer == null)
         {
-            Debug.LogError("SoundManager의 Audio Mixer 칸이 비어 있음");
             return;
         }
 
         float db = normalizedValue <= 0.0001f ? -80f : Mathf.Log10(normalizedValue) * 20f;
         bool ok = audioMixer.SetFloat(channel.ToString(), db);
-        Debug.Log($"{channel}: 값={normalizedValue}, dB={db}, 적용={ok}");
     }
 
     private static string GetPrefKey(SoundChannel channel) => $"SavedVolume_{channel}";

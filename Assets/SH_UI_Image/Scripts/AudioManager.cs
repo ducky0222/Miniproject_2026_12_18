@@ -30,7 +30,6 @@ public class AudioManager : MonoBehaviour
 
     public void PlaySFX(AudioClip clip, float volumeScale = 1f)
     {
-        Debug.Log($"재생: {clip.name}, 길이 {clip.length}초, frame {Time.frameCount}");
         if (sfxSource == null || clip == null) return;
 
         sfxSource.PlayOneShot(clip, volumeScale);

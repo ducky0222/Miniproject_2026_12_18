@@ -2123,6 +2123,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 1
         m_CallState: 2
+      - m_Target: {fileID: 1510162470}
+        m_TargetAssemblyTypeName: AudioManager, Assembly-CSharp
+        m_MethodName: PlayClickSound
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
 --- !u!1 &254315321
 GameObject:
   m_ObjectHideFlags: 0
@@ -14627,6 +14639,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 812808873}
     m_Modifications:
+    - target: {fileID: 1994134370654498883, guid: 87e36898f9083a84f95537850fe7ffa1, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1510162470}
+    - target: {fileID: 1994134370654498883, guid: 87e36898f9083a84f95537850fe7ffa1, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: PlayClickSound
+      objectReference: {fileID: 0}
+    - target: {fileID: 4912159144890880554, guid: 87e36898f9083a84f95537850fe7ffa1, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
+      objectReference: {fileID: 1510162470}
+    - target: {fileID: 4912159144890880554, guid: 87e36898f9083a84f95537850fe7ffa1, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      value: PlayCloseSound
+      objectReference: {fileID: 0}
     - target: {fileID: 6131959967702972014, guid: 87e36898f9083a84f95537850fe7ffa1, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -20418,6 +20446,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 1
         m_CallState: 2
+      - m_Target: {fileID: 1510162470}
+        m_TargetAssemblyTypeName: AudioManager, Assembly-CSharp
+        m_MethodName: PlayClickSound
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 1
+        m_CallState: 2
 --- !u!1001 &1883135355
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -20426,6 +20466,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 385138413}
     m_Modifications:
+    - target: {fileID: 1994134370654498883, guid: 87e36898f9083a84f95537850fe7ffa1, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1510162470}
+    - target: {fileID: 1994134370654498883, guid: 87e36898f9083a84f95537850fe7ffa1, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: PlayClickSound
+      objectReference: {fileID: 0}
+    - target: {fileID: 4912159144890880554, guid: 87e36898f9083a84f95537850fe7ffa1, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
+      objectReference: {fileID: 1510162470}
+    - target: {fileID: 4912159144890880554, guid: 87e36898f9083a84f95537850fe7ffa1, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      value: PlayCloseSound
+      objectReference: {fileID: 0}
     - target: {fileID: 6131959967702972014, guid: 87e36898f9083a84f95537850fe7ffa1, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5

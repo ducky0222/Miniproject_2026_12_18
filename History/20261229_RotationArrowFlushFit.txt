@@ -1,0 +1,14 @@
+[작업 기록] 회전 화살표 삼각형 테두리 스프라이트 투명 여백 자동 보정(완전 밀착)
+일시: 2026-12-29
+대상 씬: Assets/Scenes/TestScene_JW.unity
+백업 경로: C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Map\AdjacentObjectDisplay_backup_20261229_1314.cs.txt (SHA-256 검증 완료)
+승인 문서: _History/20261229_RotationArrowFlushFit.md
+
+1. 원인 및 해결
+- Unity 기본 Triangle 스프라이트(256×256)의 상단 투명 여백(34.30px)으로 인해 72×48 버튼에서 실제 삼각형이 72×41.57로 그려져 테두리와 틈이 발생하던 문제를 수정.
+- Assets/Scripts/Map/AdjacentObjectDisplay.cs에 GetDrawnTriangleRect()를 추가해 UnityEngine.Sprites.DataUtility.GetPadding(sprite)로 실제 삼각형 크기와 중심 오프셋을 자동 산출하고, SDF 테두리 텍스처(EnsureSprites)와 홀더 정렬(SyncHolderTransform)에 모두 반영.
+
+2. 검증 결과
+- Unity 컴파일: 성공 (codeLoadCount: 7, Error 0, Warning 0, sceneDirty: false)
+- PlayMode 검증 (TestScene_JW): VerifyAdjacentDisplay, VerifyAdjacentEvents 모두 통과
+- Game View 스크린샷 육안 검증: 단독(좌측 하얀색·우측 주황색) 및 상단 반반 분할(주황/하얀) 모두 버튼 삼각형 세 변과 꼭짓점에 틈 없이 완전 밀착됨을 확인.

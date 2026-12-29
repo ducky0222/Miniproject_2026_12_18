@@ -276,5 +276,96 @@ public sealed class InteractionChainTests
         Assert.AreEqual(CubeEdge.West, edgeNext.KnockbackDirection);
     }
 
+    /// <summary>이동 가능한 장애물을 상호작용 가능 원소로 밀면 반응하고, 바람 및 비상호작용 원소는 차단되는지 확인합니다.</summary>
+    [Test]
+    public void MobileObstacleIntoInteractableItemResolvesAndBlocksInvalidOrWind()
+    {
+        int player = StageData.GetIndex(Front, 0, 2);
+        int mover = StageData.GetIndex(Front, 1, 2);
+        int target = StageData.GetIndex(Front, 2, 2);
+
+        void ExpectSuccess(InteractionPiece obstacle, InteractionPiece item, InteractionPiece expected)
+        {
+            var board = new InteractionBoard { Player = player };
+            board.Cells[mover] = obstacle;
+            board.Mobile[mover] = true;
+            board.Cells[target] = item;
+            var next = board.Plan(CubeEdge.East, out _);
+            Assert.IsNotNull(next, $"{obstacle} -> {item} 성공해야 함");
+            Assert.AreEqual(mover, next.Player);
+            Assert.AreEqual(Empty, next.Cells[mover]);
+            Assert.AreEqual(expected, next.Cells[target]);
+            Assert.IsFalse(next.Mobile[target]);
+        }
+
+        void ExpectBlocked(InteractionPiece obstacle, InteractionPiece item)
+        {
+            var board = new InteractionBoard { Player = player };
+            board.Cells[mover] = obstacle;
+            board.Mobile[mover] = true;
+            board.Cells[target] = item;
+            Assert.IsNull(board.Plan(CubeEdge.East, out _), $"{obstacle} -> {item} 차단되어야 함");
+        }
+
+        ExpectSuccess(Ice, Fire, Puddle);
+        ExpectSuccess(Tree, Fire, Pit);
+        ExpectSuccess(Tree, Dirt, Grass);
+        ExpectSuccess(Rock, Grass, Empty);
+
+        // 이미 이동 가능한 장애물은 바람 원소 및 상호작용 불가 원소로 밀 수 없습니다.
+        foreach (var obstacle in new[] { Ice, Tree, Rock }) ExpectBlocked(obstacle, Wind);
+        ExpectBlocked(Ice, Dirt);
+        ExpectBlocked(Ice, Grass);
+        ExpectBlocked(Tree, Grass);
+        ExpectBlocked(Rock, Fire);
+        ExpectBlocked(Rock, Water);
+        ExpectBlocked(Rock, Dirt);
+    }
+
+    /// <summary>이동 가능 얼음·나무를 물 원소로 밀면 중심 장애물만 이동 가능 상태를 유지하고 신규 생성물은 비이동인지 확인합니다.</summary>
+    [Test]
+    public void MobileObstacleIntoWaterPreservesCenterMobilityAndSpawnsStatic()
+    {
+        int player = StageData.GetIndex(Front, 0, 2);
+        int mover = StageData.GetIndex(Front, 1, 2);
+        int water = StageData.GetIndex(Front, 2, 2);
+
+        // 이동 가능 얼음 -> 물: 중심 얼음 Mobile=true 유지, 좌우(북/남) 신규 얼음은 Mobile=false
+        var iceBoard = new InteractionBoard { Player = player };
+        iceBoard.Cells[mover] = Ice;
+        iceBoard.Mobile[mover] = true;
+        iceBoard.Cells[water] = Water;
+        var iceNext = iceBoard.Plan(CubeEdge.East, out _);
+        Assert.IsNotNull(iceNext);
+        Assert.AreEqual(mover, iceNext.Player);
+        Assert.AreEqual(Ice, iceNext.Cells[water]);
+        Assert.IsTrue(iceNext.Mobile[water]);
+        Assert.AreEqual(Ice, iceNext.Cells[StageData.GetIndex(Front, 2, 3)]);
+        Assert.IsFalse(iceNext.Mobile[StageData.GetIndex(Front, 2, 3)]);
+        Assert.AreEqual(Ice, iceNext.Cells[StageData.GetIndex(Front, 2, 1)]);
+        Assert.IsFalse(iceNext.Mobile[StageData.GetIndex(Front, 2, 1)]);
+
+        // 좌우 생성이 모두 막히면 물 원소로 진입 자체가 실패해야 합니다.
+        iceBoard.Cells[StageData.GetIndex(Front, 2, 3)] = Fixed;
+        iceBoard.Cells[StageData.GetIndex(Front, 2, 1)] = Fixed;
+        Assert.IsNull(iceBoard.Plan(CubeEdge.East, out _));
+
+        // 이동 가능 나무 -> 물: 중심 나무 Mobile=true 유지, 앞뒤 신규 나무는 Mobile=false + 뒤쪽 생성으로 플레이어 넉백
+        var treeBoard = new InteractionBoard { Player = player };
+        treeBoard.Cells[mover] = Tree;
+        treeBoard.Mobile[mover] = true;
+        treeBoard.Cells[water] = Water;
+        var treeNext = treeBoard.Plan(CubeEdge.East, out _);
+        Assert.IsNotNull(treeNext);
+        Assert.AreEqual(Tree, treeNext.Cells[water]);
+        Assert.IsTrue(treeNext.Mobile[water]);
+        Assert.AreEqual(Tree, treeNext.Cells[StageData.GetIndex(Front, 3, 2)]);
+        Assert.IsFalse(treeNext.Mobile[StageData.GetIndex(Front, 3, 2)]);
+        Assert.AreEqual(Tree, treeNext.Cells[mover]);
+        Assert.IsFalse(treeNext.Mobile[mover]);
+        Assert.IsTrue(treeNext.HasKnockback);
+        Assert.AreEqual(player, treeNext.Player);
+    }
+
     #endregion
 }

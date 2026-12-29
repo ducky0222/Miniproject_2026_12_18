@@ -261,6 +261,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         if (_observer) _observer.enabled = false;
         else if (_player) _player.GetComponent<SpriteRenderer>().enabled = false;
         if (_actor) _actor.GetComponent<SpriteRenderer>().enabled = false;
+        PrepareNpcFacing(to, orientation);
         _transition.PrepareFaces(from, to, _faces, orientation, StepVector(screen));
     }
 
@@ -350,6 +351,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         if (_plan.ChangesFace)
         {
             _nextOrientation = CubeOrientation.Align(screen, _plan.Arrival);
+            PrepareNpcFacing(CubeBoard.FaceOf(_plan.Target), _nextOrientation);
             _transition.Prepare(_plan, _faces, _nextOrientation, _offset, _player.transform, isNpc: false);
             BeginViewTransition();
         }
@@ -451,6 +453,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             if (knockback.ChangesFace)
             {
                 _knockbackNextOrientation = CubeOrientation.Align(kbScreen, knockback.Arrival);
+                PrepareNpcFacing(CubeBoard.FaceOf(knockback.Target), _knockbackNextOrientation);
                 _transition.Prepare(knockback, _faces, _knockbackNextOrientation, _knockbackOffset,
                     _player.transform, isNpc: false);
                 BeginViewTransition();

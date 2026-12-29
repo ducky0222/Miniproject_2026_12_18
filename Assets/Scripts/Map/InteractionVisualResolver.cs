@@ -23,7 +23,8 @@ internal static class InteractionVisualResolver
             Ice when hit.AfterPiece == Puddle && (hit.SourcePiece == Fire || hit.BeforePiece == Fire) => Melt,
             Ice when hit.AfterPiece == Water => BreakToWater,
             Ice => Sink,
-            Rock when hit.SourcePiece == Grass || hit.SourcePiece == Spikes || hit.BeforePiece == Spikes => Break,
+            Rock when hit.SourcePiece == Grass || hit.BeforePiece == Grass ||
+                hit.SourcePiece == Spikes || hit.BeforePiece == Spikes => Break,
             Rock => Sink,
             // 구멍은 직접 낙하가 끝난 뒤에만 닫습니다. 반대편 출구도 여기서는 재생하지 않습니다.
             Spikes or Pit or Puddle => Fade,
@@ -49,6 +50,7 @@ internal static class InteractionVisualResolver
     internal static MapObjectAnimationType? Enter(InteractionEvent hit)
     {
         if (hit.BeforePiece == hit.AfterPiece || hit.Kind == InteractionEventKind.HoleArrive) return null;
+        if (hit.Wave == 0 && hit.SourcePiece == hit.AfterPiece) return null;
         if (ShowsResult(Exit(hit, hit.BeforePiece)) || ShowsResult(Exit(hit, hit.SourcePiece))) return null;
         return hit.AfterPiece switch
         {

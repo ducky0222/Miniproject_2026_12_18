@@ -105,8 +105,13 @@ public class Npc : MonoBehaviour
         }
     }
 
-    /// <summary>면 전환이나 재배치로 다시 표시될 때 저장된 시선을 복구합니다.</summary>
-    private void OnEnable() => ApplyAnimation();
+    /// <summary>면 전환이나 재배치로 다시 표시될 때 저장된 시선을 즉시 복구합니다.</summary>
+    private void OnEnable()
+    {
+        ApplyAnimation();
+        if (_animator && _animator.isActiveAndEnabled && _animator.runtimeAnimatorController)
+            _animator.Update(0f);
+    }
 
     private void OnDisable() => EndEdgeStep();
 

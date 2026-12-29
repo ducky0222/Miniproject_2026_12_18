@@ -1,0 +1,34 @@
+[작업 기록] 이동 가능 장애물 → 상호작용 가능 원소 역방향 상호작용 적용
+일시: 2026-12-29
+대상 씬: Assets/Scenes/TestScene_JW.unity
+백업 경로: C:\UnityTeamProjects\Miniproject_2026_12_18_Backup (5개 C# 파일 SHA-256 검증 완료)
+승인 문서: _History/20261229_ReverseObstacleItemInteraction.md
+
+1. 사용자 요청
+- 기획서 보완에 따라 이동 가능한 장애물로 원소를 밀어 이동시키는 것은 계속 차단하되, 상호작용이 가능한 원소라면 이동시켜 상호작용을 적용.
+- 이미 이동 가능한 장애물은 바람(Wind) 원소와 상호작용 불가(차단).
+- 이동 가능 얼음/나무 -> 물 원소 확산 시 물 칸으로 진입한 중심 장애물만 이동 가능(Mobile=true) 유지, 새로 생성된 장애물은 비이동(Mobile=false).
+
+2. 변경 파일 및 주요 내용
+- Assets/Scripts/Map/InteractionBoard.cs
+  - Result() 반응표는 중복 없이 단일 소스로 유지.
+  - React()에 reverseItem = IsObstacle(piece) && IsItem(target) 경로 추가:
+    - target == Wind이면 즉시 false 반환(차단).
+    - Result(target, piece) 조회(Blocked면 이동 실패).
+    - ConsumeItem 이벤트 기록.
+    - result == piece(Ice->Water, Tree->Water)이면 중심 칸에 Cells[index] = piece, Mobile[index] = true를 반영하고 Spread + ResolveWaves 실행(신규 생성물은 Mobile=false, 확산 실패 시 전체 이동 취소).
+- Assets/Scripts/Map/InteractionVisualResolver.cs
+  - Rock -> Grass 역방향 파괴 시 Break 클립 매핑(hit.BeforePiece == Grass 조건 추가).
+  - Wave 0 역방향 Ice/Tree -> Water 중심 칸의 중복 Grow 재생 방지(hit.Wave == 0 && hit.SourcePiece == hit.AfterPiece).
+- Assets/Tests/Editor/InteractionChainTests.cs, InteractionEventTests.cs, InteractionVisualResolverTests.cs
+  - 역방향 6종 성공, Wind/비상호작용 원소 차단, 중심 Mobile 유지 및 신규 Mobile=false, 넉백, 이벤트 및 연출 매핑 검증 12건 추가.
+
+3. 검증 결과
+- Unity 컴파일: 성공 (codeLoadCount: 3, Error 0, Warning 0)
+- BOM 보존 확인: 5개 파일 모두 원본 BOM(False) 유지
+- EditMode NUnit 테스트:
+  - 신규 12건 포함 103/104 Passed (무관한 기존 실패 1건: MapObjectVisualTests Wall_Tree Idle)
+- PlayMode 검증 (TestScene_JW):
+  - VerifyGameplay, VerifyInteractionVisuals, VerifyGameState, VerifyAdjacentEvents, VerifyAdjacentDisplay 모두 통과
+  - 라이브 검증: Mobile Tree -> Dirt = Item_Grass(Clone), Mobile Tree -> Water = center Mobile=True / spawned Mobile=False / Player knockback=11, Mobile Tree -> Wind = blocked
+- 씬 상태: sceneDirty=false

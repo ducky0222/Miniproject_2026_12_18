@@ -1,0 +1,44 @@
+[작업 기록] 인접면 투명 오브젝트 표시 제거 및 Goal('G') / NPC('N') 방향 마커 리팩토링
+일시: 2026-12-29
+대상 씬: Assets/Scenes/TestScene_JW.unity
+백업 경로: C:\UnityTeamProjects\Miniproject_2026_12_18_Backup (7개 C# 파일 SHA-256 검증 완료)
+승인 문서: _History/20261229_AdjacentGoalNpcMarkers.md
+
+1. 사용자 요청
+- 기존 20슬롯 인접면 투명 오브젝트 렌더링이 복잡하므로 제거.
+- 현재 화면에 보이지 않는 Goal('G')과 NPC('N')만 방향 마커로 표시.
+- 뒷면(정반대편 면)도 가장 가까운 변에 반투명 표시(1번 A안 + 뒷면 1안).
+- 회전 화살표 버튼(±450px) 양옆 고정 슬롯(N: 왼쪽·위쪽, G: 오른쪽·아래쪽)에 페어링(방안 A).
+- 코드 생성 원형 배지 + 'G'/'N' TextMeshPro 텍스트(인스펙터에서 스프라이트·색상·크기·간격·뒷면 투명도 조절 가능).
+
+2. 변경 파일 및 주요 내용
+- Assets/Scripts/Map/AdjacentObjectScanner.cs
+  - 20슬롯 전체 스캔 제거 → Goal/NPC 2개 대상의 Marker(Visible, Direction, IsOpposite, Index) 및 Snapshot 계산으로 단순화.
+  - 정반대편 면은 CubeTopology.GetOppositeIndex 투영 좌표와 현재 화면 회전을 조합해 가장 가까운 화면 변을 산출.
+- Assets/Scripts/Map/AdjacentObjectObserver.cs
+  - BoardChanged/ViewChanged/ViewTransitionStarted 구독, 회전 중 숨김, AdjacentRevision 중복 제거 구조 유지.
+  - 20칸 Hit[] 버퍼를 Snapshot(Goal, Npc) 구조체로 경량화.
+- Assets/Scripts/Map/PlayableCubemap.Adjacent.cs
+  - 스프라이트 복사용 AdjacentSource() 제거, TryScanAdjacent(out Snapshot)로 단순화.
+- Assets/Scripts/Map/AdjacentObjectDisplay.cs (기존 GUID 1ea65619db56e0a478faa73efc19432c 유지)
+  - 20개 SpriteRenderer 슬롯과 거리별 알파 커브 제거 → GoalMarker('G') / NpcMarker('N') 2개 생성·재사용.
+  - 기본 64×64 안티앨리어싱 원형 스프라이트 자동 생성(미지정 시) 및 OnDestroy 정리, OnValidate 실시간 반영.
+  - 회전 버튼 양옆 고정 슬롯 배치(_edgeDistance=0.3125, _buttonSideOffset=0.475, _markerSize=0.35), 뒷면 _oppositeAlpha(0.45) 적용.
+- Assets/Tests/Editor/AdjacentObjectScannerTests.cs
+  - SameFaceReturnsHidden, AdjacentFacesMatchCubeGeometry(96조합), OppositeFacePicksClosestScreenEdge(600조합), LiveNpcPositionReplacesBoardMarker로 갱신.
+- Assets/Scripts/Map/AdjacentObjectChecks.cs, Assets/Scripts/Map/AdjacentDisplayChecks.cs
+  - 새 마커 이벤트/표시(G/N 텍스트, 버튼 양옆 비겹침, 뒷면 반투명, 화면 범위, 회전 숨김·복구) 검증으로 갱신.
+
+3. 검증 결과
+- Unity 컴파일: 성공 (codeLoadCount: 2, Error 0, Warning 0)
+- BOM 보존 확인: 7개 파일 모두 원본 BOM(False) 유지
+- EditMode NUnit 테스트:
+  - AdjacentObjectScannerTests 4/4 Passed (전체 91/92 Passed)
+  - 무관한 기존 실패 1건: MapObjectVisualTests.PrefabHasVisualAndMatchingController("Wall_Tree", False) — Wall_Tree 컨트롤러 변경에 따른 별도 항목으로 이번 변경과 무관.
+- PlayMode 검증 (TestScene_JW):
+  - VerifyAdjacentEvents: 통과
+  - VerifyAdjacentDisplay: 통과
+  - VerifyGameplay: 통과
+  - VerifyGameState: 통과
+  - VerifyInteractionVisuals: 통과
+- 씬 상태: sceneDirty=false (기존 컴포넌트 GUID 유지로 TestScene_JW.unity 무수정·Missing Script 없음)

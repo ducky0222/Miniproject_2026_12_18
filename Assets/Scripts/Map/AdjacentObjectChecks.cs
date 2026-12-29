@@ -2,12 +2,12 @@
 using System;
 using UnityEngine;
 
-/// <summary>실제 테스트 맵에서 인접면 알림 순서와 탐색 결과의 수명을 확인합니다.</summary>
+/// <summary>실제 테스트 맵에서 방향 마커 알림 순서와 스냅샷의 수명을 확인합니다.</summary>
 public sealed partial class PlayableCubemap
 {
     #region Editor Methods
 
-    /// <summary>플레이 중 테스트 배치를 초기화하고 인접면 갱신을 확인합니다.</summary>
+    /// <summary>플레이 중 테스트 배치를 초기화하고 방향 마커 이벤트 갱신을 확인합니다.</summary>
     [UnityEditor.MenuItem("Tools/Test JW/인접면 이벤트 검증 (배치 초기화)")]
     private static void CheckAdjacentMenu() => Debug.Log(VerifyAdjacentEvents());
 
@@ -24,7 +24,7 @@ public sealed partial class PlayableCubemap
         try
         {
             map.CheckAdjacentEvents();
-            return "인접면 구독, 미리보기 복귀, 행동 확정, NPC 회전 및 관찰 검증 완료";
+            return "마커 구독, 미리보기 복귀, 행동 확정, NPC 회전 및 관찰 이벤트 검증 완료";
         }
         finally
         {
@@ -43,19 +43,19 @@ public sealed partial class PlayableCubemap
         int scans = 0, hides = 0;
         void Count()
         {
-            if (observer.Hits.IsEmpty) hides++;
+            if (!observer.HasSnapshot) hides++;
             else scans++;
         }
         void Check(bool ok, string step)
         {
-            if (!ok) throw new InvalidOperationException($"인접면 {step} 실패 (탐색 {scans}, 숨김 {hides})");
+            if (!ok) throw new InvalidOperationException($"마커 {step} 실패 (탐색 {scans}, 숨김 {hides})");
         }
 
         observer.Changed += Count;
         try
         {
             ShowExample(31);
-            Check(observer.Hits.Length == 20 && scans == 1, "초기화");
+            Check(observer.HasSnapshot && scans == 1, "초기화");
             observer.Attach(this);
             Check(!TryBeginStep(Vector2.right, 4f, out _) && scans == 1, "실패 입력 제외");
             observer.Detach();
@@ -70,7 +70,7 @@ public sealed partial class PlayableCubemap
             Check(scans == 4, "행동 취소");
 
             _preview.RotateUp();
-            Check(observer.Hits.IsEmpty, "회전 시작");
+            Check(!observer.HasSnapshot, "회전 시작");
             _preview.TickPreview(_transition.Duration);
             Check(scans == 5 && _displayFace == FaceType.Top && CurrentFace == FaceType.Front, "미리보기 면");
             _preview.RotateLeft();

@@ -34,6 +34,15 @@ public sealed class MapObjectVisualTests
             AssetDatabase.GetAssetPath(controller));
         var machine = controller.layers[0].stateMachine;
         Assert.AreEqual(idle ? "Idle" : "DefaultPose", machine.defaultState.name);
+        if (name.StartsWith("Item_"))
+        {
+            var release = AssetDatabase.LoadAssetAtPath<AnimationClip>("Assets/animation/Elements/Elements_Release.anim");
+            Assert.IsNotNull(release);
+            var states = System.Array.FindAll(machine.states, child => child.state.name == "ConsumeItem");
+            Assert.AreEqual(1, states.Length, name);
+            Assert.AreEqual(release, states[0].state.motion);
+            Assert.IsFalse(release.isLooping);
+        }
         foreach (var child in machine.states)
         {
             Assert.IsTrue(System.Enum.IsDefined(typeof(MapObjectAnimationType), child.state.name));

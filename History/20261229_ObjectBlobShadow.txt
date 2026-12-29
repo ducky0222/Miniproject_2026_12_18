@@ -1,0 +1,33 @@
+[작업 기록] 캐릭터·장애물·원소·가시 함정·깃발 접촉 타원(블롭) 그림자 적용
+일시: 2026-12-29
+대상 씬: Assets/Scenes/TestScene_JW.unity
+백업 경로: C:\UnityTeamProjects\Miniproject_2026_12_18_Backup (PlayableCubemap.cs 및 13개 프리팹 SHA-256 검증 완료)
+승인 문서: _History/20261229_ObjectBlobShadow.md
+
+1. 사용자 요청
+- 기존 Sprite-Unlit-Default 유지(라이팅 전환 없음).
+- 플레이어, NPC, 장애물 4종, 원소 5종, 가시 함정, 깃발 전체에 부드러운 접촉 타원(블롭) 그림자를 ObjectShadow 컴포넌트로 적용.
+
+2. 변경 및 신규 파일
+- Assets/Scripts/Objects/ObjectShadow.cs (신규)
+  - 64×64 부드러운 방사형 그라데이션 타원 스프라이트를 static 공유 1회 생성(커스텀 _sprite 교체 가능, 도메인 재로드 안전 처리).
+  - 부모 SpriteRenderer의 enabled, color.a, sortingOrder를 LateUpdate에서 GC 0으로 동기화.
+  - _useFixedOrder/_fixedSortingOrder 옵션으로 깃발 겹침(sortingOrder=4) 시에도 그림자가 바닥(-1)에 고정되도록 지원.
+- Assets/Scripts/Map/PlayableCubemap.cs
+  - CreateFloor() 바닥 타일 sortingOrder를 -1 → -2로 조정해 그림자 층(-1) 확보.
+  - 씬의 비-프리팹 Player에 ObjectShadow가 없는 경우 플레이어 프리셋으로 자동 보완.
+- Assets/Prefabs/Test_JW/*.prefab (13종 부착 및 프리셋 적용)
+  - Player.prefab: offset(0, -0.38), size(0.54, 0.22), alpha 0.34
+  - Npc.prefab: offset(0, -0.35), size(0.58, 0.24), alpha 0.34
+  - Goal.prefab: offset(-0.16, -0.40), size(0.36, 0.14), alpha 0.32, useFixedOrder=true(-1)
+  - Wall_Static/Ice/Tree/Rock.prefab: offset(0, -0.43), size(0.90, 0.24), alpha 0.36
+  - Item_Fire/Water/Dirt/Grass/Wind.prefab: offset(0, -0.29), size(0.46, 0.16), alpha 0.32
+  - Dig_Spikes.prefab: offset(0, -0.34), size(0.84, 0.26), alpha 0.36
+  - (제외: 바닥에 파인 함정 Dig_Hole, Dig_Puddle, Dig_FirePit)
+
+3. 검증 결과
+- Unity 컴파일: 성공 (codeLoadCount: 4, Error 0, Warning 0)
+- PlayMode 검증 (TestScene_JW):
+  - VerifyGameplay, VerifyInteractionVisuals, VerifyGameState, VerifyAdjacentEvents, VerifyAdjacentDisplay, NpcAnimationChecks.Verify(): 전부 통과
+- Game View 스크린샷 육안 검증: 캐릭터 발밑, 깃발 기둥 밑동, 원소 부유 그림자, 가시 함정·장애물 하단 접촉 그림자 모두 정상 배치 및 입체감 확인.
+- 씬 상태: sceneDirty=false

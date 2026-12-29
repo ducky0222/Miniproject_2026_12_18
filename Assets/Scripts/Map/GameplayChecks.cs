@@ -153,9 +153,9 @@ public sealed partial class PlayableCubemap
         Check(CanStartNpc && StartNpc() && _run.Direction == CubeEdge.North, "초기 방향");
         TickNpc(1f);
         Check(_run.State == NpcState.Trapped, "함정 진입");
-        // 게임 시간만으로는 Animator가 진행되지 않으므로 방향 전환 두 번과 사망 클립을 각각 평가합니다.
+        // 방향 전환 최대 두 번과 사망, 영혼 클립을 각각 평가합니다.
         var animator = _actor.GetComponent<Animator>();
-        for (int i = 0; i < 3 && _run != null; i++)
+        for (int i = 0; i < 4 && _run != null; i++)
         {
             animator.Update(0.01f);
             animator.Update(Mathf.Max(1f, animator.GetCurrentAnimatorStateInfo(0).length));

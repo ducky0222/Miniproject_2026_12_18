@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 11400001}
   - component: {fileID: 11400002}
   - component: {fileID: 5286764869494314406}
+  - component: {fileID: 8061378605575872524}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -92,7 +93,7 @@ SpriteRenderer:
   m_Size: {x: 1, y: 1}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
+  m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
 --- !u!114 &11400001
 MonoBehaviour:
@@ -118,6 +119,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd115c65b6fb0d4aa0e9f426cad9411, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _turn90Duration: 0.15
+  _turn180Duration: 0.22
+  _knockbackDuration: 0.32
 --- !u!95 &5286764869494314406
 Animator:
   serializedVersion: 7
@@ -140,3 +144,22 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &8061378605575872524
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330622308269436472}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d34694b4be678894290e4d25ee1d726d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectShadow
+  _offset: {x: 0, y: -0.38}
+  _size: {x: 0.54, y: 0.22}
+  _color: {r: 0, g: 0, b: 0, a: 0.34}
+  _sprite: {fileID: 0}
+  _useFixedOrder: 0
+  _sortingOrderOffset: -1
+  _fixedSortingOrder: -1

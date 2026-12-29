@@ -23,6 +23,10 @@ public sealed class MapObjectVisual : MonoBehaviour
     private bool _offsetApplied;
     private Vector3 _position;
     private Vector3 _scale;
+    // 바위의 침강은 클립의 크기와 색상을 유지하고 충돌 위치만 보정합니다.
+    private AnimationCurve _sinkCurve;
+    // 충돌 시점에 바위 그림의 아래 방향을 부모 좌표로 변환한 이동 벡터입니다.
+    private Vector3 _sinkTravel;
 
     #endregion
 
@@ -81,6 +85,21 @@ public sealed class MapObjectVisual : MonoBehaviour
     public void PlayExit(MapObjectAnimationType type, float seconds, Action onComplete = null)
         => Begin(type, seconds, false, onComplete);
 
+    /// <summary>함정의 소멸 중심에 맞춰 바위 침강 클립을 재생합니다.</summary>
+    /// <param name="seconds">함정과 공유하는 퇴장 시간(초)입니다.</param>
+    /// <param name="distance">그림 아래 방향으로 이동할 최대 거리입니다.</param>
+    /// <param name="curve">진행률별 이동 비율입니다. 없으면 클립만 재생합니다.</param>
+    internal void PlayRockSink(float seconds, float distance, AnimationCurve curve)
+        => Begin(Sink, seconds, false, null, curve, distance);
+
+    /// <summary>누적 오차가 생기지 않도록 매번 충돌 위치에서 침강 위치를 계산합니다.</summary>
+    /// <param name="progress">함정과 바위의 공통 퇴장 진행률입니다.</param>
+    internal void SampleRockSink(float progress)
+    {
+        if (_sinkCurve == null) return;
+        transform.localPosition = _position + _sinkTravel * Mathf.Clamp01(_sinkCurve.Evaluate(progress));
+    }
+
     #endregion
 
     #region Private Methods
@@ -99,6 +118,7 @@ public sealed class MapObjectVisual : MonoBehaviour
     private void Cancel()
     {
         StopAllCoroutines();
+        ResetRockSink();
         if (!_offsetApplied) return;
         transform.localPosition = _position;
         transform.localScale = _scale;
@@ -130,16 +150,27 @@ public sealed class MapObjectVisual : MonoBehaviour
         return _animator.GetCurrentAnimatorClipInfoCount(0) > 0;
     }
 
+    /// <summary>침강이 끝나거나 중단되면 충돌 위치를 복구하고 곡선 참조를 해제합니다.</summary>
+    private void ResetRockSink()
+    {
+        if (_sinkCurve == null) return;
+        transform.localPosition = _position;
+        _sinkCurve = null;
+    }
+
     /// <summary>클립이 없거나 재생할 시간이 없으면 호출을 지연하지 않습니다.</summary>
     /// <param name="type">요청한 연출입니다.</param>
     /// <param name="seconds">재생할 초 단위 시간입니다.</param>
     /// <param name="spawn">완료 후 대기로 돌아갈지 지정합니다.</param>
     /// <param name="complete">완료 통지입니다.</param>
-    private void Begin(MapObjectAnimationType type, float seconds, bool spawn, Action complete)
+    /// <param name="sinkCurve">바위 침강에만 적용할 이동 곡선입니다.</param>
+    /// <param name="sinkDistance">침강 시 아래 방향 최대 이동 거리입니다.</param>
+    private void Begin(MapObjectAnimationType type, float seconds, bool spawn, Action complete,
+        AnimationCurve sinkCurve = null, float sinkDistance = 0f)
     {
         Cache();
         Cancel();
-        bool code = type is ConsumeItem or HoleFall;
+        bool code = type == HoleFall;
         bool playable = isActiveAndEnabled && seconds > 0f;
         if (playable && !code && !PlayState(type))
         {
@@ -162,6 +193,12 @@ public sealed class MapObjectVisual : MonoBehaviour
             _offsetApplied = true;
         }
         else _animator.speed = _animator.GetCurrentAnimatorStateInfo(0).length / seconds;
+        if (sinkCurve != null)
+        {
+            _position = transform.localPosition;
+            _sinkTravel = transform.localRotation * Vector3.down * sinkDistance;
+            _sinkCurve = sinkCurve;
+        }
         StartCoroutine(Animate(type, seconds, spawn, complete));
     }
 
@@ -184,6 +221,7 @@ public sealed class MapObjectVisual : MonoBehaviour
             yield return null;
             if (IsAnimating && _animator.speed == 0f) continue;
             elapsed += Time.deltaTime;
+            if (_sinkCurve != null) SampleRockSink(Mathf.Clamp01(elapsed / seconds));
             if (!_offsetApplied) continue;
             float t = Mathf.Clamp01(elapsed / seconds);
             float visible = spawn ? Mathf.SmoothStep(0f, 1f, t) : 1f - t;
@@ -198,6 +236,7 @@ public sealed class MapObjectVisual : MonoBehaviour
             _animator.Update(0f);
             _animator.speed = 1f;
         }
+        ResetRockSink();
         complete?.Invoke();
     }
 
@@ -207,6 +246,9 @@ public sealed class MapObjectVisual : MonoBehaviour
 
     /// <summary>풀에서 활성화된 뒤에만 Animator 상태를 선택합니다.</summary>
     private void OnEnable() => PlayIdle();
+
+    /// <summary>비활성화로 재생이 중단돼도 침강 위치가 다음 대여에 남지 않게 합니다.</summary>
+    private void OnDisable() => ResetRockSink();
 
     #endregion
 }

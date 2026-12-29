@@ -22,6 +22,8 @@ public sealed partial class PlayableCubemap
         var mode = map._testMode;
         int page = map._npcExample;
         int example = map._example;
+        var originalVisuals = map._visualPlayer;
+        map._visualPlayer = new InteractionVisualPlayer();
         try
         {
             map.CheckSession();
@@ -29,6 +31,8 @@ public sealed partial class PlayableCubemap
         }
         finally
         {
+            map.CancelInteraction();
+            map._visualPlayer = originalVisuals;
             map._npcExample = page;
             map._example = example;
             map._testMode = mode;
@@ -234,17 +238,24 @@ public sealed partial class PlayableCubemap
         check(!_preview.IsPreviewing && _displayFace == FaceType.Front, "관찰 모드 단순 왕복 시 Space 없이 재개");
         RestoreRun();
 
-        // 5. 물+나무 넉백 2단계 연출(밀기 -> 넉백 애니메이션·슬라이드 -> 완료 및 Undo 복원)과 면 경계 넉백
+        // 5. 밀기와 성장, 넉백 순서 및 면 경계 복귀를 검사합니다.
         var curve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
         var playerView = _player.GetComponent<Player>();
         ShowExample(3);
-        check(TryBeginStep(Vector2.right, 4f, out float kbTotal) && kbTotal > 0.25f, "물+나무 넉백 시간 포함");
-        AnimateStep(0.25f + 0.05f, curve);
-        check(playerView.CurrentAction == Player.PlayerAction.Knockback &&
-            playerView.CurrentDirection == Player.PlayerDirection.Right && !CanUndo && !CanStartNpc,
-            "넉백 중 애니메이션 방향 및 조작 잠금");
+        check(TryBeginStep(Vector2.right, 4f, out float kbTotal) && Mathf.Approximately(kbTotal, 0.25f), "밀기 시간 분리");
         AnimateStep(kbTotal, curve);
-        FinishStep(animate: false);
+        FinishStep();
+        var pushedPosition = _player.transform.position;
+        _visualPlayer.Tick(this, 0.30f);
+        check(!_knockbackStarted && _player.transform.position == pushedPosition &&
+            _objects[12].GetComponent<Animator>().GetCurrentAnimatorStateInfo(0).IsName("Grow") &&
+            _objects[14].GetComponent<Animator>().GetCurrentAnimatorStateInfo(0).IsName("Grow"), "양쪽 성장 선행");
+        _visualPlayer.Tick(this, 0.04f);
+        check(playerView.CurrentAction == Player.PlayerAction.Knockback &&
+            playerView.CurrentDirection == Player.PlayerDirection.Right && CanUndo && !CanAcceptStep && !CanStartNpc &&
+            _player.transform.position != pushedPosition,
+            "넉백 중 애니메이션 방향 및 조작 잠금");
+        _visualPlayer.Tick(this, 1f);
         check(_interaction.Player == 11 && _interaction.Cells[12] == InteractionPiece.Tree && CanUndo,
             "넉백 완료 후 최종 위치 확정");
         UndoStep();
@@ -256,13 +267,16 @@ public sealed partial class PlayableCubemap
         edgeKb.Cells[StageData.GetIndex(FaceType.Front, 0, 2)] = InteractionPiece.Water;
         edgeKb.Cells[StageData.GetIndex(FaceType.Front, 1, 2)] = InteractionPiece.Tree;
         ShowBoard(edgeKb, CubeEdge.East);
-        check(TryBeginStep(Vector2.right, 4f, out float edgeTotal) && edgeTotal > 0.25f + _transition.Duration,
+        check(TryBeginStep(Vector2.right, 4f, out float edgeTotal) && Mathf.Approximately(edgeTotal, 0.25f + _transition.Duration),
             "면 경계 넉백 시작");
-        AnimateStep(0.25f + _transition.Duration + 0.02f, curve);
+        AnimateStep(edgeTotal, curve);
+        FinishStep();
+        _visualPlayer.Tick(this, 0.30f);
+        check(CurrentFace == FaceType.Front && !_knockbackStarted, "진입 면에서 성장 시작");
+        _visualPlayer.Tick(this, 0.05f);
         check(playerView.CurrentAction == Player.PlayerAction.Knockback &&
             playerView.CurrentDirection == Player.PlayerDirection.Right, "면 경계 넉백 애니메이션");
-        AnimateStep(edgeTotal, curve);
-        FinishStep(animate: false);
+        _visualPlayer.Tick(this, 1f + _transition.Duration);
         check(CurrentFace == FaceType.Left && _interaction.Player == StageData.GetIndex(FaceType.Left, 4, 2),
             "면 경계 넉백 복귀 확정");
 

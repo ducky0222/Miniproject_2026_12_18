@@ -1,0 +1,871 @@
+fileFormatVersion: 2
+guid: cb0a68f145cd9044aae1a686a88c48bf
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6312004184537680933
+    second: Win_27_0
+  - first:
+      213: -1938173486368084316
+    second: Win_27_1
+  - first:
+      213: -5562350091352490233
+    second: Win_27_2
+  - first:
+      213: -7307310176964286947
+    second: Win_27_3
+  - first:
+      213: -4311741441323130949
+    second: Win_27_4
+  - first:
+      213: -4884247028485317228
+    second: Win_27_5
+  - first:
+      213: 8646888540607668001
+    second: Win_27_6
+  - first:
+      213: 6942778950164168971
+    second: Win_27_7
+  - first:
+      213: -7871774459208173430
+    second: Win_27_8
+  - first:
+      213: 3677746115531441045
+    second: Win_27_9
+  - first:
+      213: 8423194794995836929
+    second: Win_27_10
+  - first:
+      213: 7061930350312376970
+    second: Win_27_11
+  - first:
+      213: 3047860938436179025
+    second: Win_27_12
+  - first:
+      213: -5468432650197133963
+    second: Win_27_13
+  - first:
+      213: -6557998690888688104
+    second: Win_27_14
+  - first:
+      213: -6059184497557240247
+    second: Win_27_15
+  - first:
+      213: 1175776626128199295
+    second: Win_27_16
+  - first:
+      213: 1698320902759380345
+    second: Win_27_17
+  - first:
+      213: -7440635184311615215
+    second: Win_27_18
+  - first:
+      213: 1359881443419937027
+    second: Win_27_19
+  - first:
+      213: -7148304423097653558
+    second: Win_27_20
+  - first:
+      213: -5593903618952665683
+    second: Win_27_21
+  - first:
+      213: 4599025775907570934
+    second: Win_27_22
+  - first:
+      213: 2338116366614022885
+    second: Win_27_23
+  - first:
+      213: 1069089874898095498
+    second: Win_27_24
+  - first:
+      213: -7655874296355758164
+    second: Win_27_25
+  - first:
+      213: -3883802165053207082
+    second: Win_27_26
+  - first:
+      213: 8064503910373577228
+    second: Win_27_27
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 256
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Win_27_0
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 183
+        width: 29
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52cc5280d5eb89750800000000000000
+      internalID: 6312004184537680933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_1
+      rect:
+        serializedVersion: 2
+        x: 71
+        y: 208
+        width: 20
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ae23f7ab793a15e0800000000000000
+      internalID: -1938173486368084316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_2
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 201
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70fb29000109ec2b0800000000000000
+      internalID: -5562350091352490233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_3
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 202
+        width: 46
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d16627e1c18379a90800000000000000
+      internalID: -7307310176964286947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_4
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 210
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bbf9a92f00e9924c0800000000000000
+      internalID: -4311741441323130949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_5
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 212
+        width: 16
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49d10e7943ba73cb0800000000000000
+      internalID: -4884247028485317228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_6
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 186
+        width: 29
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12fd053805beff770800000000000000
+      internalID: 8646888540607668001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_7
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 190
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b014896bba4b95060800000000000000
+      internalID: 6942778950164168971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_8
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 177
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8877e6f5d6d1c290800000000000000
+      internalID: -7871774459208173430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_9
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 168
+        width: 12
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59303564b9af90330800000000000000
+      internalID: 3677746115531441045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_10
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 157
+        width: 10
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10865adb90335e470800000000000000
+      internalID: 8423194794995836929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_11
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 142
+        width: 16
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8a4be6ec34010260800000000000000
+      internalID: 7061930350312376970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_12
+      rect:
+        serializedVersion: 2
+        x: 39
+        y: 155
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 154f640106d2c4a20800000000000000
+      internalID: 3047860938436179025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_13
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 150
+        width: 16
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5751ad64a793c14b0800000000000000
+      internalID: -5468432650197133963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_14
+      rect:
+        serializedVersion: 2
+        x: 210
+        y: 144
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81e5a18bfee4df4a0800000000000000
+      internalID: -6557998690888688104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_15
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 131
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9460c8a6dc379eba0800000000000000
+      internalID: -6059184497557240247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_16
+      rect:
+        serializedVersion: 2
+        x: 205
+        y: 131
+        width: 13
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7e1497ac92315010800000000000000
+      internalID: 1175776626128199295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_17
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 105
+        width: 29
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 975f79becd5a19710800000000000000
+      internalID: 1698320902759380345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_18
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 108
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11145d7d8bd8db890800000000000000
+      internalID: -7440635184311615215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_19
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 105
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 309d0b3c7f44fd210800000000000000
+      internalID: 1359881443419937027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_20
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 117
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac629e2200f1ccc90800000000000000
+      internalID: -7148304423097653558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_21
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 107
+        width: 21
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da5ed8cdb467e52b0800000000000000
+      internalID: -5593903618952665683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_22
+      rect:
+        serializedVersion: 2
+        x: 69
+        y: 84
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f406d5939503df30800000000000000
+      internalID: 4599025775907570934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_23
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 89
+        width: 15
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ea4e839278a27020800000000000000
+      internalID: 2338116366614022885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_24
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 62
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8d8442b39b26de00800000000000000
+      internalID: 1069089874898095498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_25
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 68
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cafdba8d3eed0c590800000000000000
+      internalID: -7655874296355758164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_26
+      rect:
+        serializedVersion: 2
+        x: 211
+        y: 69
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6dd4c161286f91ac0800000000000000
+      internalID: -3883802165053207082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_27_27
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 29
+        width: 20
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c02d093349fdaef60800000000000000
+      internalID: 8064503910373577228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Win_27_0: 6312004184537680933
+      Win_27_1: -1938173486368084316
+      Win_27_10: 8423194794995836929
+      Win_27_11: 7061930350312376970
+      Win_27_12: 3047860938436179025
+      Win_27_13: -5468432650197133963
+      Win_27_14: -6557998690888688104
+      Win_27_15: -6059184497557240247
+      Win_27_16: 1175776626128199295
+      Win_27_17: 1698320902759380345
+      Win_27_18: -7440635184311615215
+      Win_27_19: 1359881443419937027
+      Win_27_2: -5562350091352490233
+      Win_27_20: -7148304423097653558
+      Win_27_21: -5593903618952665683
+      Win_27_22: 4599025775907570934
+      Win_27_23: 2338116366614022885
+      Win_27_24: 1069089874898095498
+      Win_27_25: -7655874296355758164
+      Win_27_26: -3883802165053207082
+      Win_27_27: 8064503910373577228
+      Win_27_3: -7307310176964286947
+      Win_27_4: -4311741441323130949
+      Win_27_5: -4884247028485317228
+      Win_27_6: 8646888540607668001
+      Win_27_7: 6942778950164168971
+      Win_27_8: -7871774459208173430
+      Win_27_9: 3677746115531441045
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

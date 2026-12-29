@@ -1,0 +1,49 @@
+[작업 기록] 깃발(Goal) 상시 렌더링 및 오브젝트 겹침 반투명 처리
+일시: 2026-12-29
+대상 씬: Assets/Scenes/TestScene_JW.unity
+백업 경로: C:\UnityTeamProjects\Miniproject_2026_12_18_Backup (9개 C# 파일 SHA-256 검증 완료)
+승인 문서: _History/20261229_GoalOverlap.md
+
+1. 사용자 요청
+- 깃발(Goal) 칸에 원소나 이동 가능 장애물이 올라가면 풀에 반환되어 사라지는 문제를 수정.
+- 깃발을 상시 렌더링하되 다른 오브젝트(원소, 장애물, 플레이어, 관찰자, NPC)와 겹치면 앞쪽 레이어(sortingOrder=4)에서 반투명하게 표시(1번 A안).
+- NPC가 깃발에 도착해 클리어(Celebrate)할 때도 겹침 반투명 상태를 유지하며 강조색을 적용(2번 1안).
+
+2. 변경 파일 및 주요 내용
+- Assets/Scripts/Objects/Goal.cs
+  - SetOverlapped(bool overlapped, float overlapAlpha), ResetVisualState(), Celebrate() 구현.
+  - 원본 색상 및 sortingOrder 캐싱, 겹침 시 OverlapSortingOrder(4) 및 alpha 배율 적용, Celebrate() 호출 시 강조색과 현재 겹침 반투명 동시 유지.
+- Assets/Scripts/Map/PlayableCubemap.cs
+  - Inspector 조절 필드 _goalOverlapAlpha(기본 0.35f) 및 깃발 전용 배열 _goals[150] 추가.
+  - FinishKnockback() 종료 시 RefreshGoalOverlaps() 호출.
+- Assets/Scripts/Map/PlayableCubeMap.Interactions.cs
+  - DefinitionFor(InteractionPiece p)에서 Goal 분기 제거(점유물 전용).
+  - SyncGoal(), RefreshGoalOverlaps(), ApplyGoalOverlap(), IsGoalOverlapped() 추가.
+  - 점유물과 독립적으로 _goals[i]를 대여·유지·반환하며 원소/장애물/플레이어/관찰자/NPC 겹침 상태를 반영.
+- Assets/Scripts/Map/CubeTransition.cs
+  - 깃발 전용 렌더러 슬롯 _goals[150], Register(..., goal), RegisterGoal(), SetRenderer() 추가.
+  - 면 회전 중 깃발의 정립 유지 및 가시성 페이드가 겹침 알파를 유지하며 동작하도록 연동.
+- Assets/Scripts/Map/PlayableCubemap.Npc.cs
+  - StartNpc(), TickNpc(), TickNpcOffscreen(), Observe(), CompleteClearIfNeeded()에서 겹침 상태 갱신.
+  - Focus()에서 _goals[i] 회전 초기화, CompleteClearIfNeeded()에서 _goals[_run.Position]으로 Goal.Celebrate() 호출 및 CubeTransition 기준 색상 갱신.
+- Assets/Scripts/Map/PlayableCubemap.State.cs
+  - FreezeActors()에서 _goals[i]의 Animator도 일시정지/재개 대상에 포함.
+- Assets/Scripts/Map/InteractionVisualPlayer.cs
+  - DefinitionFor(hit.SourcePiece) 시그니처 동기화.
+- Assets/Scripts/Map/InteractionChecks.cs, Assets/Scripts/Map/InteractionVisualChecks.cs
+  - _objects[i]와 _goals[i] 분리 검증으로 정합화.
+  - VerifyGoalOverlap() 추가(원소/이동 가능 장애물/플레이어 진입·이탈/원소 위 깃발 NPC 클리어 강조+반투명/복구 검증).
+
+3. 검증 결과
+- Unity 컴파일: 성공 (codeLoadCount: 6, Error 0, Warning 0)
+- BOM 보존 확인: 9개 파일 모두 원본 BOM 유지(CubeTransition.cs BOM=True, 나머지 False)
+- EditMode NUnit 테스트: 92/92 Passed
+- PlayMode 검증 (TestScene_JW):
+  - VerifyGameplay (VerifyGoalOverlap, VerifyNpc, VerifyExamples 포함): 통과
+  - VerifyInteractionVisuals: 통과
+  - VerifyGameState: 통과
+  - VerifyAdjacentEvents: 통과
+  - VerifyAdjacentDisplay: 통과
+  - 일시정지/재개 시 깃발 Animator 속도 검증: 1 -> 0 -> 1 통과
+  - 겹침 상태 깃발 면 회전 페이드/복원 검증: alpha 0.35 -> 0.2775 -> 0.35, sortingOrder 4 통과
+- 씬 상태: sceneDirty=false (미승인 씬/프리팹 저장 없음)

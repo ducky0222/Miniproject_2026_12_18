@@ -125,6 +125,8 @@ public sealed partial class PlayableCubemap
         Freeze(_player.GetComponent<Animator>());
         foreach (var item in _objects)
             if (item && item.TryGetComponent<Animator>(out var animator)) Freeze(animator);
+        foreach (var goal in _goals)
+            if (goal && goal.TryGetComponent<Animator>(out var animator)) Freeze(animator);
     }
 
     /// <summary>전체 게임 시간에 영향을 주지 않고 해당 애니메이터만 정지합니다.</summary>

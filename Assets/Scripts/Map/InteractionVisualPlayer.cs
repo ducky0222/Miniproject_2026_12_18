@@ -45,6 +45,7 @@ public sealed partial class PlayableCubemap
     {
         if (!IsInteractionPlaying) return;
         CancelInteraction();
+        FinishKnockback();
         SyncObjectsInstant(_interaction, false);
         CommitBoard();
         InteractionCompleted?.Invoke();
@@ -70,16 +71,24 @@ public sealed partial class PlayableCubemap
         private float _itemDisappearDuration = 0.15f;
         [SerializeField, Min(0), Tooltip("퇴장 구간 안에서 장애물이 낙하하는 최대 시간(초)입니다.")]
         private float _holeFallDuration = 0.25f;
+        // 연출 길이가 바뀌어도 동일한 성장 비율에서 밀려납니다.
+        [SerializeField, Range(0f, 1f), Tooltip("장애물 생성 중 넉백 시작 비율입니다. 0은 생성 시작, 1은 생성 완료입니다.")]
+        private float _knockbackStartRatio = 0.2f;
+        // 현재 등장 구간의 남은 시간에서 넉백 경과 시간을 계산합니다.
+        private bool _knockbackWave;
+        private float _knockbackWindow;
 
         // 밀린 마지막 물체는 칸에서 분리하고 나머지 퇴장 대상은 해당 칸에서 끝까지 유지합니다.
         private MapObject _pushed;
         private readonly List<InteractionEvent> _hits = new();
         private readonly HashSet<int> _waiting = new();
         private readonly HashSet<MapObject> _active = new();
-        private enum Phase { Begin, Exit, Enter }
+        // 확산으로 들어온 장애물은 실제 출발 인스턴스가 없어 연출 동안만 대여합니다.
+        private readonly List<MapObject> _incoming = new();
+        private enum Phase { Begin, Exit, Hole, Enter }
         private Phase _phase;
         private int _first, _end;
-        private float _remaining, _enterSeconds;
+        private float _remaining, _holeSeconds, _enterSeconds;
 
         #endregion
 
@@ -131,6 +140,7 @@ public sealed partial class PlayableCubemap
         public void Tick(PlayableCubemap map, float seconds)
         {
             _remaining -= seconds;
+            if (_phase == Phase.Enter && _knockbackWave) UpdateKnockback(map);
             while (IsPlaying && _remaining <= 0f)
             {
                 switch (_phase)
@@ -139,10 +149,13 @@ public sealed partial class PlayableCubemap
                         BeginWave(map);
                         break;
                     case Phase.Exit:
+                        ShowHoleStage(map);
+                        break;
+                    case Phase.Hole:
                         EnterWave(map);
                         break;
                     case Phase.Enter:
-                        if (_end == _hits.Count)
+                        if (_end == _hits.Count || map._knockbackEntered)
                         {
                             map.CompleteInteraction();
                             return;
@@ -161,6 +174,7 @@ public sealed partial class PlayableCubemap
         {
             if (!IsPlaying) return;
             _hits.Clear();
+            _knockbackWave = false;
             FinishClips();
             ReleasePushed(map);
         }
@@ -177,17 +191,24 @@ public sealed partial class PlayableCubemap
         {
             var root = _hits[_first];
             bool exit = _pushed;
+            bool hole = false;
             bool enter = false;
             _end = _first;
             while (_end < _hits.Count && _hits[_end].Wave == root.Wave)
             {
                 var hit = _hits[_end++];
                 exit |= InteractionVisualResolver.Exit(hit, hit.BeforePiece).HasValue;
+                exit |= NeedsIncoming(hit);
+                hole |= InteractionVisualResolver.HoleStage(hit).HasValue;
                 enter |= InteractionVisualResolver.Enter(hit).HasValue;
             }
             float duration = Duration(root.Wave);
-            float seconds = exit ? (enter ? duration * 0.5f : duration) : 0f;
-            _enterSeconds = duration - seconds;
+            // 중간 연출을 추가해도 설정한 웨이브 총 길이는 유지합니다.
+            int parts = (exit ? 1 : 0) + (hole ? 1 : 0) + (enter ? 1 : 0);
+            float slice = duration / Mathf.Max(1, parts);
+            float seconds = exit ? slice : 0f;
+            _holeSeconds = hole ? slice : 0f;
+            _enterSeconds = enter ? slice : 0f;
             _remaining += seconds;
             _phase = Phase.Exit;
             if (seconds > 0f)
@@ -197,10 +218,22 @@ public sealed partial class PlayableCubemap
                 {
                     var hit = _hits[i];
                     Exit(map._objects[hit.Tile], hit, hit.BeforePiece, seconds);
+                    if (!NeedsIncoming(hit)) continue;
+                    var incoming = map._objectPool.Get(map.DefinitionFor(hit.SourcePiece),
+                        map._faces[(int)map.CurrentFace], LocalPosition(hit.Tile));
+                    _incoming.Add(incoming);
+                    incoming.transform.rotation = Quaternion.identity;
+                    incoming.Renderer.sortingOrder++;
+                    Exit(incoming, hit, hit.SourcePiece, seconds);
                 }
             }
             map.NotifyWave(root.Wave);
         }
+
+        /// <summary>추가 생성된 장애물이 도착과 동시에 사라질 경우에만 임시 표시합니다.</summary>
+        private static bool NeedsIncoming(InteractionEvent hit) =>
+            hit.Wave > 0 && InteractionBoard.IsObstacle(hit.SourcePiece) &&
+            InteractionVisualResolver.Exit(hit, hit.SourcePiece).HasValue;
 
         /// <summary>퇴장 시각 효과를 해당 웨이브의 시간 안에 제한합니다.</summary>
         private void Exit(MapObject item, InteractionEvent hit, InteractionPiece piece, float seconds)
@@ -213,23 +246,67 @@ public sealed partial class PlayableCubemap
             item.Visual.PlayExit(type.Value, seconds);
         }
 
+        /// <summary>흙 소모 또는 직접 낙하가 끝난 뒤 입구에 이미 있는 구멍만 닫습니다.</summary>
+        private void ShowHoleStage(PlayableCubemap map)
+        {
+            ReleasePushed(map);
+            _phase = Phase.Hole;
+            if (_holeSeconds <= 0f) return;
+            _remaining += _holeSeconds;
+            for (int i = _first; i < _end; i++)
+            {
+                var hit = _hits[i];
+                var type = InteractionVisualResolver.HoleStage(hit);
+                if (!type.HasValue) continue;
+                var hole = map._objects[hit.Tile];
+                if (!hole || !hole.Visual) continue;
+                _active.Add(hole);
+                hole.Visual.PlayExit(type.Value, _holeSeconds);
+            }
+        }
+
         /// <summary>기존 대여를 정리한 뒤 이 단계에서 확정된 모습으로 교체합니다.</summary>
         private void EnterWave(PlayableCubemap map)
         {
             FinishClips();
-            ReleasePushed(map);
+            _knockbackWave = false;
             for (int i = _first; i < _end; i++)
             {
                 var hit = _hits[i];
                 map.SyncTile(hit.Tile, hit.AfterPiece, map._interaction.Mobile[hit.Tile]);
+                if (!map._knockbackStarted && map._knockbackDuration > 0f && _enterSeconds > 0f &&
+                    hit.Tile == map._interaction.Knockback.Start && InteractionBoard.IsObstacle(hit.AfterPiece))
+                    _knockbackWave = true;
                 var item = map._objects[hit.Tile];
                 var type = InteractionVisualResolver.Enter(hit);
                 if (!item || !item.Visual || !type.HasValue || _enterSeconds <= 0f) continue;
                 _active.Add(item);
                 item.Visual.PlaySpawn(type.Value, _enterSeconds);
             }
-            _remaining += _enterSeconds;
             _phase = Phase.Enter;
+            if (!_knockbackWave)
+            {
+                _remaining += _enterSeconds;
+                return;
+            }
+
+            // 성장과 넉백을 겹쳐 재생하되 더 긴 쪽이 끝나야 다음 단계로 넘어갑니다.
+            float delay = _enterSeconds * Mathf.Clamp01(_knockbackStartRatio);
+            _knockbackWindow = Mathf.Max(_enterSeconds - delay, map._knockbackDuration + map._knockbackRotationTime);
+            _remaining += delay + _knockbackWindow;
+            UpdateKnockback(map);
+        }
+
+        /// <summary>프레임이 시작 시점을 지나쳤다면 초과한 시간만큼 즉시 보간합니다.</summary>
+        private void UpdateKnockback(PlayableCubemap map)
+        {
+            float elapsed = _knockbackWindow - _remaining;
+            if (elapsed < 0f) return;
+            float total = map._knockbackDuration + map._knockbackRotationTime;
+            map.AnimateKnockback(Mathf.Min(elapsed, total));
+            if (elapsed < total) return;
+            map._player.EndMapMotion();
+            _knockbackWave = false;
         }
 
         /// <summary>중간에 건너뛴 코루틴이 다음 배치까지 남지 않도록 정리합니다.</summary>
@@ -243,6 +320,13 @@ public sealed partial class PlayableCubemap
         /// <summary>보드 참조와 분리한 밀기 대상을 한 번만 돌려줍니다.</summary>
         private void ReleasePushed(PlayableCubemap map)
         {
+            foreach (var item in _incoming)
+            {
+                _active.Remove(item);
+                if (item && map._objectPool) map._objectPool.Release(item);
+            }
+            _incoming.Clear();
+            _active.Remove(_pushed);
             if (_pushed && map._objectPool) map._objectPool.Release(_pushed);
             _pushed = null;
         }

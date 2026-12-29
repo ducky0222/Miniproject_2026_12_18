@@ -1,0 +1,871 @@
+fileFormatVersion: 2
+guid: c1fc5234e757d3c459c10c634c6b1f80
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3681474823411776937
+    second: Win_32_0
+  - first:
+      213: 196306792646946519
+    second: Win_32_1
+  - first:
+      213: -74629760478919457
+    second: Win_32_2
+  - first:
+      213: -3610000501290377172
+    second: Win_32_3
+  - first:
+      213: 154420822208120752
+    second: Win_32_4
+  - first:
+      213: -3045065442695251537
+    second: Win_32_5
+  - first:
+      213: 2372250558389490695
+    second: Win_32_6
+  - first:
+      213: 2415250001542608433
+    second: Win_32_7
+  - first:
+      213: -8898054810366690070
+    second: Win_32_8
+  - first:
+      213: 5594026657004828568
+    second: Win_32_9
+  - first:
+      213: -8021280775670760724
+    second: Win_32_10
+  - first:
+      213: 2589299200195330677
+    second: Win_32_11
+  - first:
+      213: -1770205609915712507
+    second: Win_32_12
+  - first:
+      213: 2646441526037624037
+    second: Win_32_13
+  - first:
+      213: 6739111057576409320
+    second: Win_32_14
+  - first:
+      213: -5389435852060683597
+    second: Win_32_15
+  - first:
+      213: 4140932424193340927
+    second: Win_32_16
+  - first:
+      213: -2473981802996493753
+    second: Win_32_17
+  - first:
+      213: -2491490535852614220
+    second: Win_32_18
+  - first:
+      213: -4594113719531774678
+    second: Win_32_19
+  - first:
+      213: -3039121552332213146
+    second: Win_32_20
+  - first:
+      213: 3056051907322095247
+    second: Win_32_21
+  - first:
+      213: 2586197904509070099
+    second: Win_32_22
+  - first:
+      213: 5380132884210560618
+    second: Win_32_23
+  - first:
+      213: 6537950826916108273
+    second: Win_32_24
+  - first:
+      213: -7914652235158857366
+    second: Win_32_25
+  - first:
+      213: -1105968860496794054
+    second: Win_32_26
+  - first:
+      213: 7800781447577243529
+    second: Win_32_27
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 256
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Win_32_0
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 214
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7524ff44726c8ecc0800000000000000
+      internalID: -3681474823411776937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_1
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 212
+        width: 13
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7dea7b2ecfb69b200800000000000000
+      internalID: 196306792646946519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_2
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 198
+        width: 37
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd44bf4d0acd6fef0800000000000000
+      internalID: -74629760478919457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_3
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 218
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c20ea91bba3b6edc0800000000000000
+      internalID: -3610000501290377172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_4
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 179
+        width: 25
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b783ad6bec942200800000000000000
+      internalID: 154420822208120752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_5
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 195
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa9f4520d11cdb5d0800000000000000
+      internalID: -3045065442695251537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_6
+      rect:
+        serializedVersion: 2
+        x: 155
+        y: 201
+        width: 13
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 704170b605debe020800000000000000
+      internalID: 2372250558389490695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_7
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 181
+        width: 27
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13675b17411b48120800000000000000
+      internalID: 2415250001542608433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_8
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 169
+        width: 7
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aec332c3b42c38480800000000000000
+      internalID: -8898054810366690070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_9
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 154
+        width: 18
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 897b6da2b99f1ad40800000000000000
+      internalID: 5594026657004828568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_10
+      rect:
+        serializedVersion: 2
+        x: 12
+        y: 146
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cea797212afaea090800000000000000
+      internalID: -8021280775670760724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_11
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 143
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57288d467e90fe320800000000000000
+      internalID: 2589299200195330677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_12
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 150
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50cf1917067fe67e0800000000000000
+      internalID: -1770205609915712507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_13
+      rect:
+        serializedVersion: 2
+        x: 12
+        y: 131
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e4b056eb8c0ab420800000000000000
+      internalID: 2646441526037624037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_14
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 136
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e8bfb03dc1268d50800000000000000
+      internalID: 6739111057576409320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_15
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 101
+        width: 19
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b21b22a5a0e435b0800000000000000
+      internalID: -5389435852060683597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_16
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 119
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff5f0f6a91c877930800000000000000
+      internalID: 4140932424193340927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_17
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 103
+        width: 20
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7421d9b68a6aaadd0800000000000000
+      internalID: -2473981802996493753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_18
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 103
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4bdd141ee827c6dd0800000000000000
+      internalID: -2491490535852614220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_19
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 97
+        width: 10
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2d5f89a9ed6e30c0800000000000000
+      internalID: -4594113719531774678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_20
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 95
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6643104dc0fd2d5d0800000000000000
+      internalID: -3039121552332213146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_21
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 101
+        width: 8
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f86a61f9407496a20800000000000000
+      internalID: 3056051907322095247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_22
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 64
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31b6f19ba4504e320800000000000000
+      internalID: 2586197904509070099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_23
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 70
+        width: 13
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6ea4cf5a521aaa40800000000000000
+      internalID: 5380132884210560618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_24
+      rect:
+        serializedVersion: 2
+        x: 142
+        y: 74
+        width: 13
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f75e4533a77bba50800000000000000
+      internalID: 6537950826916108273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_25
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 71
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a69da9ac9b1892290800000000000000
+      internalID: -7914652235158857366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_26
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 42
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3ee1795e2fc6a0f0800000000000000
+      internalID: -1105968860496794054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Win_32_27
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 30
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98f8c417561f14c60800000000000000
+      internalID: 7800781447577243529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Win_32_0: -3681474823411776937
+      Win_32_1: 196306792646946519
+      Win_32_10: -8021280775670760724
+      Win_32_11: 2589299200195330677
+      Win_32_12: -1770205609915712507
+      Win_32_13: 2646441526037624037
+      Win_32_14: 6739111057576409320
+      Win_32_15: -5389435852060683597
+      Win_32_16: 4140932424193340927
+      Win_32_17: -2473981802996493753
+      Win_32_18: -2491490535852614220
+      Win_32_19: -4594113719531774678
+      Win_32_2: -74629760478919457
+      Win_32_20: -3039121552332213146
+      Win_32_21: 3056051907322095247
+      Win_32_22: 2586197904509070099
+      Win_32_23: 5380132884210560618
+      Win_32_24: 6537950826916108273
+      Win_32_25: -7914652235158857366
+      Win_32_26: -1105968860496794054
+      Win_32_27: 7800781447577243529
+      Win_32_3: -3610000501290377172
+      Win_32_4: 154420822208120752
+      Win_32_5: -3045065442695251537
+      Win_32_6: 2372250558389490695
+      Win_32_7: 2415250001542608433
+      Win_32_8: -8898054810366690070
+      Win_32_9: 5594026657004828568
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

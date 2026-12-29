@@ -1,0 +1,28 @@
+[작업 기록] 큐브 면 전환 시 NPC 시선 선반영 수정
+일시: 2026-12-29
+대상 씬: Assets/Scenes/TestScene_JW.unity
+백업 경로: C:\UnityTeamProjects\Miniproject_2026_12_18_Backup (3개 C# 파일 SHA-256 검증 완료)
+승인 문서: _History/20261229_NpcFaceTransitionFacing.md
+
+1. 사용자 요청 및 원인
+- 큐브 면 전환 중 NPC가 이전 방향(Idle_R 등)으로 보이다가 도착 시점에 갑자기 90도 꺾이는 부자연스러운 전환 확인 및 수정.
+- CubeTransition._keepObjectsUpright는 이미 true로 NPC에 적용 중이었으나, 도착 면 회전값(_nextOrientation)에 맞춘 RefreshNpcFacing()이 전환 완료 시점(FinishStep/DisplayPreview/FinishKnockback)에야 호출되어 발생.
+
+2. 변경 파일 및 주요 내용
+- Assets/Scripts/Map/PlayableCubeMap.Interactions.cs
+  - PrepareNpcFacing(FaceType incomingFace, CubeOrientation incomingOrientation) 추가: 배치 상태(_run == null)에서 도착 면에 NPC가 있는 경우에만 회전 시작 직전 시선을 선반영(출발 면 NPC는 유지).
+- Assets/Scripts/Map/PlayableCubemap.cs
+  - TryBeginStep(), PreparePreview(), AnimateKnockback()에서 면 전환 준비 직전에 PrepareNpcFacing() 호출.
+- Assets/Scripts/Objects/Npc.cs
+  - OnEnable()에서 ApplyAnimation() 직후 _animator.Update(0f)를 호출해 비활성 면이 켜지는 첫 프레임부터 이전 방향 스프라이트 깜빡임 없이 목표 방향 클립을 즉시 평가.
+
+3. 검증 결과
+- Unity 컴파일: 성공 (codeLoadCount: 4, Error 0, Warning 0)
+- BOM 보존 확인: 3개 파일 모두 원본 BOM(False) 유지
+- PlayMode 검증 (TestScene_JW):
+  - NpcAnimationChecks.Verify(): 통과
+  - VerifyGameplay, VerifyGameState, VerifyInteractionVisuals, VerifyAdjacentEvents, VerifyAdjacentDisplay: 모두 통과
+  - 회전 면 진입 중간 프레임(progress=0.5) 라이브 검증:
+    - 플레이어 모서리 이동: Down/Idle_D/Robot_Idle_Front_01 -> 도착 Down/Idle_D (90도 꺾임 없음)
+    - 수동 화면 회전 버튼: Down/Idle_D/Robot_Idle_Front_01 -> 도착 Down/Idle_D (90도 꺾임 없음)
+- 씬 상태: sceneDirty=false

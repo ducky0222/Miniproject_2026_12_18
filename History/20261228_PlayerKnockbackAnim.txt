@@ -1,0 +1,3 @@
+요청 — 플레이어 4방향 넉백 애니메이션 연결. Assets/animation/Player1/Knockback_anim의 4개 클립 반복(m_LoopTime)을 해제하고 Player1.controller에 KnockbackSpeed 파라미터와 Knockback_D/L/R/U 상태(Action=4, Direction=0~3)를 추가했다. InteractionBoard에 넉백 출발·도착 칸과 방향을 기록하고, PlayableCubemap에서 밀기 완료 후 장애물 생성 반영과 동시에 밀려나는 반대 방향 시선으로 넉백 애니메이션과 1칸 슬라이드(면 경계 넉백 시 CubeTransition 포함)를 재생하도록 구현했다.
+검사 — Unity 6000.3.26f1 컴파일·콘솔 오류/경고 0건 확인. EditMode NUnit 16/16 통과(넉백 경로·면 경계 기록 테스트 포함), TestScene_JW PlayMode 내장 검증 6종 통과(PlayerTurnChecks 4방향 넉백 클립·비반복·속도 검증 및 GameStateIntegrationChecks 물+나무·면 경계 넉백·Undo 복구 검증 포함). Windows Player 빌드는 수행하지 않았다.
+백업 — C:\UnityTeamProjects\Miniproject_2026_12_18_Backup 아래 20261228_1539 원본 13개(스크립트 8, Player1.controller 1, 넉백 클립 4) 해시 일치. 승인 계획은 _History\20261228_implementation_plan_10.md에 보존.

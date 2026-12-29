@@ -7,7 +7,7 @@ public class Npc : MonoBehaviour
     #region Constants and Fields
 
     /// <summary>플레이어와 같은 Animator 행동 번호를 사용하며 밀기는 제외합니다.</summary>
-    public enum NpcAction { Idle = 0, Walk = 1, Turn = 3, Burst = 4, Fade = 5 }
+    public enum NpcAction { Idle = 0, Walk = 1, Turn = 3, Burst = 4, Fade = 5, Restart = 6, Victory = 7 }
     /// <summary>화면 방향별 Animator 파라미터 값입니다.</summary>
     public enum NpcDirection { Down, Left, Right, Up }
 
@@ -17,12 +17,28 @@ public class Npc : MonoBehaviour
     // 회전 전 시선과 클립별 속도를 회전 시작 시에만 전달합니다.
     private static readonly int PreviousHash = Animator.StringToHash("PreviousDirection");
     private static readonly int SpeedHash = Animator.StringToHash("TurnSpeed");
+    // 등장·재등장 클립의 재생 속도를 목표 시간에 맞춥니다.
+    private static readonly int RestartSpeedHash = Animator.StringToHash("RestartSpeed");
+    // 승리 클립의 1주기 재생 속도를 목표 시간에 맞춥니다.
+    private static readonly int VictorySpeedHash = Animator.StringToHash("VictorySpeed");
     // 방향별 원본 길이를 보관해 걷기 속도와 독립적으로 회전 시간을 맞춥니다.
     private readonly float[,] _lengths = new float[4, 4];
+    // 방향별 등장·재등장 클립의 원본 길이를 보관합니다.
+    private readonly float[] _restartLengths = new float[4];
+    // 승리 클립의 원본 길이를 보관합니다.
+    private float _victoryLength;
     // 다음 타일로 이동하기 전에 제자리에서 회전할 시간입니다.
     [Header("방향 전환 설정")]
     [Tooltip("NPC가 90도 회전을 마치고 걷기까지 걸리는 시간(초)입니다.")]
     [SerializeField, Min(0.01f)] private float _turn90Duration = 0.15f;
+    // 최초 등장과 사망 후 자동 복구 시 재생할 연출 시간입니다.
+    [Header("등장 연출 설정")]
+    [Tooltip("NPC 등장 및 사망 후 재등장 애니메이션의 재생 시간(초)입니다.")]
+    [SerializeField, Min(0.05f)] private float _restartDuration = 1f;
+    // 도착지점 도달 후 반복 재생할 승리 애니메이션의 1주기 시간입니다.
+    [Header("승리 연출 설정")]
+    [Tooltip("도착지점 도달 시 승리 애니메이션 1주기의 재생 시간(초)입니다.")]
+    [SerializeField, Min(0.05f)] private float _victoryDuration = 2f;
     // 네 번째 반복부터 사망 연출 직전까지 적용하는 경고 설정입니다.
     [Header("과부하 연출 설정")]
     [Tooltip("동일 경로가 네 번 반복되면 이 색으로 점멸합니다.")]
@@ -36,6 +52,8 @@ public class Npc : MonoBehaviour
     private float _overloadTime;
     // 전환 직전의 이전 상태를 완료로 오인하지 않도록 재생할 상태를 기억합니다.
     private int _deathStateHash;
+    private int _restartStateHash;
+    private int _victoryStateHash;
     private const string DirectionCodes = "DLRU";
     // 비활성 면에서 최초 방향을 받으면 활성화 시 적용합니다.
     private Animator _animator;
@@ -54,12 +72,18 @@ public class Npc : MonoBehaviour
     public NpcDirection CurrentDirection { get; private set; }
     /// <summary>가장 최근 회전을 시작한 방향입니다.</summary>
     public NpcDirection PreviousDirection { get; private set; }
+    /// <summary>등장 또는 사망 후 재등장 애니메이션이 재생 중이면 true입니다.</summary>
+    public bool IsRestarting => CurrentAction == NpcAction.Restart;
+    /// <summary>등장·재등장 애니메이션에 적용할 재생 시간(초)입니다.</summary>
+    internal float RestartDuration => Mathf.Max(0.05f, _restartDuration);
+    /// <summary>승리 애니메이션 1주기에 적용할 재생 시간(초)입니다.</summary>
+    internal float VictoryDuration => Mathf.Max(0.05f, _victoryDuration);
 
     #endregion
 
     #region MonoBehaviour Methods
 
-    /// <summary>처음 활성화될 때 컨트롤러에서 실제 회전 클립 길이를 읽습니다.</summary>
+    /// <summary>처음 활성화될 때 컨트롤러에서 실제 회전·등장·승리 클립 길이를 읽습니다.</summary>
     private void Awake()
     {
         _animator = GetComponent<Animator>();
@@ -69,6 +93,11 @@ public class Npc : MonoBehaviour
         {
             if (!clip) continue;
             var key = clip.name;
+            if (key == "Revive_D") { _restartLengths[(int)NpcDirection.Down] = clip.length; continue; }
+            if (key == "Restart_L") { _restartLengths[(int)NpcDirection.Left] = clip.length; continue; }
+            if (key == "Restart_R") { _restartLengths[(int)NpcDirection.Right] = clip.length; continue; }
+            if (key == "Restart_U") { _restartLengths[(int)NpcDirection.Up] = clip.length; continue; }
+            if (key == "NPC_Victory") { _victoryLength = clip.length; continue; }
             if (key.Length != 8 || !key.StartsWith("Turn_") || key[6] != '_') continue;
             int from = DirectionCodes.IndexOf(key[5]);
             int to = DirectionCodes.IndexOf(key[7]);
@@ -81,6 +110,13 @@ public class Npc : MonoBehaviour
 
     private void OnDisable() => EndEdgeStep();
 
+    /// <summary>등장 완료 시 대기 전환, 승리 전 회전 완료 시 다음 회전 또는 승리 전환을 처리합니다.</summary>
+    private void Update()
+    {
+        if (CurrentAction == NpcAction.Restart) AdvanceRestart();
+        else if (_victoryStateHash != 0) AdvanceVictory();
+    }
+
     #endregion
 
     #region Internal Methods
@@ -90,11 +126,54 @@ public class Npc : MonoBehaviour
     internal void ResetState(CubeEdge screen)
     {
         _deathStateHash = 0;
+        _restartStateHash = 0;
+        _victoryStateHash = 0;
         _overloadTime = 0f;
         if (_sprite) _sprite.color = _baseColor;
         PreviousDirection = CurrentDirection = ToDirection(screen);
         CurrentAction = NpcAction.Idle;
         ApplyAnimation();
+    }
+
+    /// <summary>최초 등장 또는 사망 후 자동 복구 시 1회 등장 애니메이션을 재생합니다.</summary>
+    /// <param name="screen">배치 방향을 현재 화면 방향으로 변환한 값입니다.</param>
+    internal void PlayRestart(CubeEdge screen)
+    {
+        _deathStateHash = 0;
+        _victoryStateHash = 0;
+        _overloadTime = 0f;
+        if (_sprite) _sprite.color = _baseColor;
+        PreviousDirection = CurrentDirection = ToDirection(screen);
+        float length = _restartLengths[(int)CurrentDirection];
+        if (!_animator || !_animator.isActiveAndEnabled || !_animator.runtimeAnimatorController || length <= 0f)
+        {
+            _restartStateHash = 0;
+            CurrentAction = NpcAction.Idle;
+            ApplyAnimation();
+            return;
+        }
+        _animator.SetFloat(RestartSpeedHash, length / RestartDuration);
+        CurrentAction = NpcAction.Restart;
+        _restartStateHash = Animator.StringToHash($"Restart_{DirectionCodes[(int)CurrentDirection]}");
+        ApplyAnimation();
+    }
+
+    /// <summary>등장 애니메이션 재생 완료 여부를 확인하고 끝나면 대기 상태로 전환합니다.</summary>
+    /// <returns>등장 연출이 완료되어 대기 상태가 되었으면 true입니다.</returns>
+    internal bool AdvanceRestart()
+    {
+        if (CurrentAction != NpcAction.Restart) return true;
+        if (!_animator || !_animator.isActiveAndEnabled || !_animator.runtimeAnimatorController)
+        {
+            _restartStateHash = 0;
+            Idle();
+            return true;
+        }
+        var state = _animator.GetCurrentAnimatorStateInfo(0);
+        if (state.shortNameHash != _restartStateHash || state.normalizedTime < 1f) return false;
+        _restartStateHash = 0;
+        Idle();
+        return true;
     }
 
     /// <summary>직각으로 꺾이는 경우에만 회전하고 직진은 보행을 이어갑니다.</summary>
@@ -166,18 +245,9 @@ public class Npc : MonoBehaviour
     /// <summary>구멍은 현재 방향으로 사라지고, 그 외 사망은 아래를 향한 뒤 폭발합니다.</summary>
     internal void BeginDeath(bool fellIntoHole)
     {
+        _victoryStateHash = 0;
         _sprite.color = _baseColor;
-        if (!fellIntoHole && CurrentDirection != NpcDirection.Down)
-        {
-            // 위에서 아래로 향할 때는 오른쪽을 거쳐 직각으로 두 번 회전합니다.
-            var next = CurrentDirection == NpcDirection.Up ? CubeEdge.East : CubeEdge.South;
-            if (BeginTurn(next) > 0f)
-            {
-                _deathStateHash = Animator.StringToHash(
-                    $"Turn_{DirectionCodes[(int)PreviousDirection]}_{DirectionCodes[(int)CurrentDirection]}");
-                return;
-            }
-        }
+        if (!fellIntoHole && TryTurnTowardDown(out _deathStateHash)) return;
         CurrentAction = fellIntoHole ? NpcAction.Fade : NpcAction.Burst;
         _deathStateHash = Animator.StringToHash(fellIntoHole
             ? $"Fade_{DirectionCodes[(int)CurrentDirection]}" : "Burst");
@@ -194,9 +264,56 @@ public class Npc : MonoBehaviour
         return false;
     }
 
+    /// <summary>도착지점 도달 시 아래를 향하도록 직각 회전한 뒤 승리 애니메이션을 반복 재생합니다.</summary>
+    internal void BeginVictory()
+    {
+        _deathStateHash = 0;
+        _restartStateHash = 0;
+        _overloadTime = 0f;
+        if (_sprite) _sprite.color = _baseColor;
+        if (TryTurnTowardDown(out _victoryStateHash)) return;
+        _victoryStateHash = 0;
+        if (_animator && _animator.isActiveAndEnabled && _animator.runtimeAnimatorController && _victoryLength > 0f)
+            _animator.SetFloat(VictorySpeedHash, _victoryLength / VictoryDuration);
+        CurrentAction = NpcAction.Victory;
+        ApplyAnimation();
+    }
+
+    /// <summary>승리 전 아래 방향 회전이 끝나면 다음 회전 또는 승리 애니메이션으로 전환합니다.</summary>
+    /// <returns>승리 애니메이션에 진입했으면 true입니다.</returns>
+    internal bool AdvanceVictory()
+    {
+        if (CurrentAction == NpcAction.Victory) return true;
+        if (_victoryStateHash == 0) return false;
+        if (!_animator || !_animator.isActiveAndEnabled || !_animator.runtimeAnimatorController)
+        {
+            BeginVictory();
+            return CurrentAction == NpcAction.Victory;
+        }
+        var state = _animator.GetCurrentAnimatorStateInfo(0);
+        if (state.shortNameHash != _victoryStateHash || state.normalizedTime < 1f) return false;
+        BeginVictory();
+        return CurrentAction == NpcAction.Victory;
+    }
+
     #endregion
 
     #region Private Methods
+
+    /// <summary>아래를 향하지 않은 경우 오른쪽을 경유해 직각 회전을 시작합니다.</summary>
+    /// <param name="turnStateHash">시작한 회전 상태의 해시입니다.</param>
+    /// <returns>회전을 시작했으면 true이고 이미 아래를 보거나 클립이 없으면 false입니다.</returns>
+    private bool TryTurnTowardDown(out int turnStateHash)
+    {
+        turnStateHash = 0;
+        if (CurrentDirection == NpcDirection.Down) return false;
+        // 위에서 아래로 향할 때는 오른쪽을 거쳐 직각으로 두 번 회전합니다.
+        var next = CurrentDirection == NpcDirection.Up ? CubeEdge.East : CubeEdge.South;
+        if (BeginTurn(next) <= 0f) return false;
+        turnStateHash = Animator.StringToHash(
+            $"Turn_{DirectionCodes[(int)PreviousDirection]}_{DirectionCodes[(int)CurrentDirection]}");
+        return true;
+    }
 
     /// <summary>큐브의 화면 방향을 컨트롤러의 방향 번호로 변환합니다.</summary>
     /// <param name="screen">현재 화면 기준 진행 방향입니다.</param>

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 /// <summary>연속 이동과 한 칸 이동의 시간을 관리하고 큐브 전환을 진행합니다.</summary>
 public sealed class Movement2D : MonoBehaviour
@@ -79,6 +79,14 @@ public sealed class Movement2D : MonoBehaviour
     {
         if (_player) _player.EndEdgeStep();
     }
+
+    /// <summary>플레이어 넉백 연출의 기본 재생 시간(초)입니다.</summary>
+    internal float KnockbackDuration => _player ? _player.KnockbackDuration : 0f;
+
+    /// <summary>장애물을 마주보는 시선으로 플레이어 넉백 애니메이션을 시작합니다.</summary>
+    /// <param name="facingScreen">플레이어가 바라볼 화면 기준 방향입니다.</param>
+    /// <returns>넉백 재생 시간(초)입니다.</returns>
+    internal float BeginKnockback(CubeEdge facingScreen) => _player ? _player.BeginKnockback(facingScreen) : 0f;
 
     /// <summary>연속 이동 모드에서 한 프레임만큼 이동합니다.</summary>
     /// <param name="direction">화면 기준 이동 벡터입니다.</param>

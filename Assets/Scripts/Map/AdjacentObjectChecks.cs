@@ -64,7 +64,7 @@ public sealed partial class PlayableCubemap
             observer.Attach(this);
             Check(scans == 2, "재구독 동기화");
             Check(TryBeginStep(Vector2.right, 4f, out _) && scans == 2, "연쇄 계산 중 대기");
-            FinishStep();
+            FinishStep(animate: false);
             Check(scans == 3, "연쇄 한 번 확정");
             UndoStep();
             Check(scans == 4, "행동 취소");

@@ -80,7 +80,20 @@ public static class PlayerTurnChecks
                 if (!Mathf.Approximately(animator.speed, 0.85f))
                     throw new InvalidOperationException($"플레이어 속도 복원 실패 · {state}");
             }
-            return "회전 12개, 동일 방향 4개, 걷기·밀기·대기 및 면 이동 8종 검증 완료";
+            var kbNames = new[] { "Player_Knockback_Down", "Player_Knockback_Left",
+                "Player_Knockback_Right", "Player_Knockback_Up" };
+            for (int i = 0; i < edges.Length; i++)
+            {
+                float kbDuration = player.BeginKnockback(edges[i]);
+                CheckClip(kbNames[i]);
+                var kbClip = animator.GetCurrentAnimatorClipInfo(0)[0].clip;
+                if (kbClip.isLooping || kbDuration <= 0f ||
+                    !Mathf.Approximately(animator.GetFloat("KnockbackSpeed") * kbDuration, kbClip.length))
+                    throw new InvalidOperationException($"넉백 클립 또는 속도 오류 · {kbNames[i]}");
+                player.Idle();
+                CheckClip($"Idle_{codes[i]}");
+            }
+            return "회전 12개, 동일 방향 4개, 걷기·밀기·대기, 면 이동 8종 및 넉백 4방향 검증 완료";
         }
         finally
         {

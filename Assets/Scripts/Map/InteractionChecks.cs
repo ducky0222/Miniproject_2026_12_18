@@ -49,7 +49,7 @@ public sealed partial class PlayableCubemap
                     if (allowed)
                     {
                         map.AnimateStep(duration, UnityEngine.AnimationCurve.Linear(0, 0, 1, 1));
-                        map.FinishStep();
+                        map.FinishStep(animate: false);
                     }
                     Check(map.CurrentFace == CubeBoard.FaceOf(state.Player));
                     Check(UnityEngine.Vector3.Distance(map._player.transform.position,
@@ -198,7 +198,7 @@ public sealed partial class PlayableCubemap
             Check(item.transform.localScale == expected && Mathf.Approximately(item.Renderer.color.a, color.a * alpha),
                 $"이동축 축소와 투명도 · {piece} {input}");
             AnimateStep(duration, curve);
-            FinishStep();
+            FinishStep(animate: false);
             Check(CurrentFace == FaceType.Front && _interaction.Cells[target] == piece &&
                 _interaction.Mobile[target] == board.Mobile[source] && _objects[target].transform.localScale == scale &&
                 _objects[target].Renderer.color == color, $"도착 면 외형 복원 · {piece} {input}");
@@ -233,7 +233,7 @@ public sealed partial class PlayableCubemap
         var delta = StepVector(heading) * _transition.WalkProgress;
         Check(_objects[first].transform.localPosition == LocalPosition(first) + delta &&
             _objects[second].transform.localPosition == LocalPosition(second) + delta, "도착 면에서 함께 이동");
-        FinishStep();
+        FinishStep(animate: false);
         Check(_interaction.Cells[second] == Water && _interaction.Player == first, "회전 밀기 확정");
 
         void Check(bool ok, string reason)
@@ -274,7 +274,7 @@ public sealed partial class PlayableCubemap
                     Vector3.Distance(walker.position + foot * scale, point + foot) > 0.0001f)
                     throw new InvalidOperationException($"회전 중 접지 오류 · {face} {input} {progress}");
             }
-            FinishStep();
+            FinishStep(animate: false);
             if (walker.localScale != original || walker.position != TargetPosition())
                 throw new InvalidOperationException("플레이어 도착 후 위치 또는 크기 복원 실패");
         }
@@ -325,7 +325,7 @@ public sealed partial class PlayableCubemap
                     !TryBeginStep(UnityEngine.Vector2.right, 4, out duration))
                     throw new InvalidOperationException("NPC 점유 또는 밀기 판정이 올바르지 않습니다.");
                 AnimateStep(duration, curve);
-                FinishStep();
+                FinishStep(animate: false);
                 if (_interaction.Cells[13] != Puddle || _objects[10].Definition.ObjectType != MapObjectType.Npc ||
                     _objects[14].Definition.ObjectType != MapObjectType.Goal)
                     throw new InvalidOperationException("상호작용 결과 또는 NPC와 목표 표시가 올바르지 않습니다.");

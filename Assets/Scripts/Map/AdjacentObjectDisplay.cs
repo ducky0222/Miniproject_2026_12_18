@@ -1,149 +1,444 @@
 using UnityEngine;
+using UnityEngine.UI;
 
-/// <summary>인접면 관찰자가 확정한 20개 줄의 대상을 월드 공간에 반투명하게 표시합니다.</summary>
+/// <summary>현재 화면에 보이지 않는 목표(Goal)와 NPC의 방향을 회전 화살표 버튼 외곽 삼각형 테두리로 표시합니다.</summary>
 [DisallowMultipleComponent, RequireComponent(typeof(PlayableCubemap))]
 public sealed class AdjacentObjectDisplay : MonoBehaviour
 {
+    #region Constants and Types
+
+    // 2배 슈퍼샘플링으로 대각선 삼각형 테두리를 선명하게 생성합니다.
+    private const int Supersample = 2;
+    // 인스펙터 버튼이 비어 있을 때 사용할 기본 화살표 크기(72×48)입니다.
+    private static readonly Vector2 DefaultButtonSize = new(72f, 48f);
+
+    /// <summary>한 방향 회전 버튼에 대응하는 단독·반반 분할 테두리 UI 이미지 묶음입니다.</summary>
+    private sealed class DirectionBorder
+    {
+        internal readonly RectTransform Holder;
+        internal readonly RectTransform ButtonRect;
+        internal readonly Image ButtonImage;
+        internal readonly Image GoalImage;
+        internal readonly Image NpcImage;
+        internal readonly Image SeamImage;
+
+        internal DirectionBorder(RectTransform holder, RectTransform buttonRect, Image buttonImage,
+            Image goalImage, Image npcImage, Image seamImage)
+        {
+            Holder = holder;
+            ButtonRect = buttonRect;
+            ButtonImage = buttonImage;
+            GoalImage = goalImage;
+            NpcImage = npcImage;
+            SeamImage = seamImage;
+        }
+    }
+
+    #endregion
+
     #region Constants and Fields
 
-    // 기본 카메라의 화면 위아래에 남는 폭은 각각 0.875칸입니다.
-    private const float Margin = 0.875f;
+    [Header("테두리 설정")]
+    [Tooltip("화살표 삼각형 바깥으로 감쌀 테두리 두께(UI px)입니다.")]
+    [SerializeField, Range(4f, 24f)] private float _borderThickness = 11f;
+    [Tooltip("테두리 바깥·안쪽 및 반반 분할 경계의 어두운 윤곽선 두께(UI px)입니다. 0이면 단색 테두리입니다.")]
+    [SerializeField, Range(0f, 5f)] private float _outlineWidth = 2f;
+    [Tooltip("직접 제작한 삼각형 테두리 스프라이트입니다. 비워 두면 화살표 비율에 맞춰 자동 생성합니다.")]
+    [SerializeField] private Sprite _borderSprite;
 
-    // 원본 크기를 유지하는 비율이며 한 칸보다 큰 스프라이트도 표시 영역 안에 맞춥니다.
-    [Tooltip("표시 크기 비율입니다. 0.8이면 한 칸짜리 오브젝트는 1920×1080에서 128px입니다.")]
-    [SerializeField, Range(0.1f, 1f)] private float _displayScale = 0.8f;
-    // 월드 좌표 한 단위가 타일 한 칸입니다.
-    [Tooltip("맵 경계와 표시 영역 사이 간격입니다. 0.0375칸은 기준 화면에서 6px입니다.")]
-    [SerializeField, Range(0f, 0.15f)] private float _edgeGap = 0.0375f;
-    // 가로축은 경계까지의 거리, 세로축은 원본 알파에 곱할 비율입니다.
-    [Tooltip("1~5칸 거리에 따른 불투명도입니다. 값이 클수록 진하게 보입니다.")]
-    [SerializeField] private AnimationCurve _opacity = new(
-        new Keyframe(1f, 0.70f), new Keyframe(2f, 0.55f), new Keyframe(3f, 0.40f),
-        new Keyframe(4f, 0.30f), new Keyframe(5f, 0.20f));
+    [Header("색상 및 투명도")]
+    [Tooltip("목표 지점(Goal) 방향을 나타내는 테두리 색상입니다.")]
+    [SerializeField] private Color _goalBorderColor = new(0.96f, 0.52f, 0.12f, 1f);
+    [Tooltip("NPC 방향을 나타내는 테두리 색상입니다.")]
+    [SerializeField] private Color _npcBorderColor = Color.white;
+    [Tooltip("반반 분할 시 중앙 구분선 색상입니다.")]
+    [SerializeField] private Color _outlineColor = new(0.08f, 0.08f, 0.10f, 1f);
+    [Tooltip("대상이 현재 면의 정반대편 면(2회전 거리)에 있을 때 적용할 불투명도 비율입니다.")]
+    [SerializeField, Range(0.15f, 1f)] private float _oppositeAlpha = 0.45f;
 
-    // 맵을 회전할 때 면 루트와 독립적으로 유지하는 표시 전용 자식입니다.
-    private Transform _root;
-    // 상·우·하·좌 각 5개를 생성한 뒤 같은 렌더러를 재사용합니다.
-    private readonly SpriteRenderer[] _slots = new SpriteRenderer[AdjacentObjectScanner.SlotCount];
-    // 표시 대상과 이벤트는 같은 맵에서만 가져옵니다.
+    // 4개 회전 버튼 뒤에 배치하는 테두리 전용 UI 루트입니다.
+    private RectTransform _root;
+    // CubeEdge(North, East, South, West) 순서로 관리하는 4방향 테두리 뷰입니다.
+    private readonly DirectionBorder[] _borders = new DirectionBorder[4];
+    // 런타임 생성 삼각형 테두리·구분선 텍스처와 스프라이트를 정리하기 위해 보관합니다.
+    private Texture2D _generatedBorderTexture;
+    private Sprite _generatedBorderSprite;
+    private Texture2D _generatedSeamTexture;
+    private Sprite _generatedSeamSprite;
+    // 현재 생성된 텍스처의 기준 치수를 기억해 설정 변경 시에만 재생성합니다.
+    private Vector2 _cachedButtonSize;
+    private float _cachedThickness = -1f;
+    private float _cachedOutline = -1f;
+    // OnValidate에서는 Destroy를 호출하지 않고 다음 Update에서 안전하게 갱신합니다.
+    private bool _needsRebuild;
+    // 표시 대상과 회전 버튼 참조를 가져오는 맵과 프리뷰 컨트롤러입니다.
     private PlayableCubemap _map;
+    private CubePreviewController _preview;
 
     #endregion
 
     #region MonoBehaviour Methods
 
-    /// <summary>맵과 같은 레이어에 스프라이트만 있는 슬롯을 한 번 생성합니다.</summary>
+    /// <summary>회전 화살표 버튼과 같은 Canvas 부모에 4방향 테두리 UI를 한 번 생성합니다.</summary>
     private void Awake()
     {
         _map = GetComponent<PlayableCubemap>();
-        _root = new GameObject("AdjacentObjectRoot").transform;
-        _root.SetParent(transform, false);
-        _root.gameObject.layer = gameObject.layer;
-        for (int i = 0; i < _slots.Length; i++)
-        {
-            var slot = new GameObject($"{(CubeEdge)(i / StageData.FaceSize)}_{i % StageData.FaceSize}");
-            slot.layer = gameObject.layer;
-            slot.transform.SetParent(_root, false);
-            _slots[i] = slot.AddComponent<SpriteRenderer>();
-            _slots[i].enabled = false;
-        }
+        _preview = GetComponent<CubePreviewController>();
+        BuildOverlays();
     }
 
     /// <summary>먼저 확정된 보드도 표시할 수 있도록 구독 직후 현재 결과를 읽습니다.</summary>
     private void OnEnable()
     {
+        if (!_root) BuildOverlays();
         _map.AdjacentObjects.Changed += Refresh;
         Refresh();
     }
 
-    /// <summary>비활성 상태에서는 갱신을 중단하고 모든 슬롯을 숨깁니다.</summary>
+    /// <summary>비활성 상태에서는 갱신을 중단하고 모든 테두리를 숨깁니다.</summary>
     private void OnDisable()
     {
         if (_map) _map.AdjacentObjects.Changed -= Refresh;
         if (_root) _root.gameObject.SetActive(false);
     }
 
-    /// <summary>컴포넌트만 제거할 때도 표시용 자식이 남지 않게 합니다.</summary>
+    /// <summary>플레이 중 인스펙터 값이 바뀌면 다음 프레임에 테두리 텍스처와 색상을 안전하게 갱신합니다.</summary>
+    private void Update()
+    {
+        if (!_needsRebuild) return;
+        _needsRebuild = false;
+        Refresh();
+    }
+
+    /// <summary>플레이 중 인스펙터 변경을 표시 갱신 예약으로 전달합니다.</summary>
+    private void OnValidate()
+    {
+        if (Application.isPlaying && isActiveAndEnabled) _needsRebuild = true;
+    }
+
+    /// <summary>컴포넌트 제거 시 UI 루트와 런타임 생성 텍스처·스프라이트를 모두 정리합니다.</summary>
     private void OnDestroy()
     {
         if (_root) Destroy(_root.gameObject);
+        ReleaseGeneratedSprites();
     }
 
     #endregion
 
     #region Private Methods
 
-    /// <summary>관찰 결과 변경 또는 플레이 중 인스펙터의 수동 적용 요청에만 응답합니다.</summary>
-    [ContextMenu("인접면 표시 설정 적용")]
+    /// <summary>관찰 결과 변경 또는 인스펙터 적용 요청에 맞춰 4방향 화살표 테두리를 갱신합니다.</summary>
+    [ContextMenu("화살표 테두리 설정 적용")]
     private void Refresh()
     {
         if (!_root || !isActiveAndEnabled || !_map) return;
-        var hits = _map.AdjacentObjects.Hits;
-        _root.gameObject.SetActive(!hits.IsEmpty);
-        if (hits.IsEmpty) return;
-
-        float gap = Mathf.Clamp(_edgeGap, 0f, 0.15f);
-        float size = Mathf.Min(_displayScale, Margin - 2f * gap);
-        float edge = StageData.FaceSize * 0.5f + gap + size * 0.5f;
-        for (int i = 0; i < _slots.Length; i++)
+        var observer = _map.AdjacentObjects;
+        if (!observer.HasSnapshot)
         {
-            var hit = hits[i];
-            var source = _map.AdjacentSource(hit);
-            var slot = _slots[i];
-            if (!source || !source.sprite)
-            {
-                slot.enabled = false;
-                slot.sprite = null;
-                continue;
-            }
+            _root.gameObject.SetActive(false);
+            return;
+        }
 
-            slot.sprite = source.sprite;
-            slot.sharedMaterial = source.sharedMaterial;
-            slot.sortingLayerID = source.sortingLayerID;
-            slot.sortingOrder = source.sortingOrder;
-            slot.flipX = source.flipX;
-            slot.flipY = source.flipY;
-            var color = source.color;
-            color.a *= Mathf.Clamp01(_opacity.Evaluate(hit.Distance));
-            slot.color = color;
-            Fit(slot, source.transform.localScale, SlotCenter(i, edge), size);
-            slot.enabled = true;
+        var snapshot = observer.Current;
+        bool anyVisible = snapshot.Goal.Visible || snapshot.Npc.Visible;
+        _root.gameObject.SetActive(anyVisible);
+        if (!anyVisible) return;
+
+        EnsureSprites();
+        for (int side = 0; side < 4; side++)
+        {
+            var border = _borders[side];
+            if (border == null) continue;
+            var edge = (CubeEdge)side;
+            bool hasGoal = snapshot.Goal.Visible && snapshot.Goal.Direction == edge;
+            bool hasNpc = snapshot.Npc.Visible && snapshot.Npc.Direction == edge;
+            ApplyDirection(border, hasGoal, snapshot.Goal.IsOpposite, hasNpc, snapshot.Npc.IsOpposite);
         }
     }
 
-    /// <summary>탐색 순서에 맞춰 경계 바깥에서 각 행 또는 열의 중앙을 구합니다.</summary>
-    /// <param name="index">관찰자의 0부터 시작하는 슬롯 번호입니다.</param>
-    /// <param name="edge">맵 중심에서 표시 영역 중심까지의 거리입니다.</param>
-    /// <returns>표시 루트 기준 로컬 좌표입니다.</returns>
-    private static Vector3 SlotCenter(int index, float edge)
+    /// <summary>회전 버튼 4개에 맞춰 테두리 UI 루트와 각 방향별 오버레이 이미지를 생성합니다.</summary>
+    private void BuildOverlays()
     {
-        float line = index % StageData.FaceSize - (StageData.FaceSize - 1) * 0.5f;
-        return (CubeEdge)(index / StageData.FaceSize) switch
+        if (!_preview || _root) return;
+        RectTransform parent = null;
+        var buttonRects = new RectTransform[4];
+        for (int side = 0; side < 4; side++)
         {
-            CubeEdge.North => new Vector3(line, edge),
-            CubeEdge.East => new Vector3(edge, line),
-            CubeEdge.South => new Vector3(line, -edge),
-            _ => new Vector3(-edge, line)
-        };
+            var button = _preview.GetRotationButton((CubeEdge)side);
+            if (!button) continue;
+            var rect = button.GetComponent<RectTransform>();
+            buttonRects[side] = rect;
+            if (!parent && rect.parent is RectTransform rt) parent = rt;
+        }
+        if (!parent) return;
+
+        var rootObj = new GameObject("RotationButtonBorderRoot", typeof(RectTransform));
+        rootObj.layer = parent.gameObject.layer;
+        _root = rootObj.GetComponent<RectTransform>();
+        _root.SetParent(parent, false);
+        _root.anchorMin = Vector2.zero;
+        _root.anchorMax = Vector2.one;
+        _root.offsetMin = Vector2.zero;
+        _root.offsetMax = Vector2.zero;
+        // 회전 버튼들보다 먼저 그려져 버튼 삼각형 바깥쪽을 감쌉니다.
+        _root.SetSiblingIndex(0);
+
+        for (int side = 0; side < 4; side++)
+        {
+            var buttonRect = buttonRects[side];
+            if (!buttonRect) continue;
+            var buttonImage = buttonRect.GetComponent<Image>();
+            var holderObj = new GameObject($"{(CubeEdge)side}Border", typeof(RectTransform));
+            holderObj.layer = parent.gameObject.layer;
+            var holder = holderObj.GetComponent<RectTransform>();
+            holder.SetParent(_root, false);
+
+            var goalImage = CreateOverlayImage("GoalBorder", holder, Image.OriginHorizontal.Left);
+            var npcImage = CreateOverlayImage("NpcBorder", holder, Image.OriginHorizontal.Right);
+            var seamImage = CreateOverlayImage("SplitSeam", holder, Image.OriginHorizontal.Left);
+            seamImage.type = Image.Type.Simple;
+
+            holder.gameObject.SetActive(false);
+            _borders[side] = new DirectionBorder(holder, buttonRect, buttonImage, goalImage, npcImage, seamImage);
+            if (_cachedButtonSize == Vector2.zero)
+                _cachedButtonSize = GetDrawnTriangleRect(buttonRect, buttonImage).Size;
+        }
+        if (_cachedButtonSize == Vector2.zero) _cachedButtonSize = DefaultButtonSize;
+        _root.gameObject.SetActive(false);
     }
 
-    /// <summary>원본의 종횡비와 반전을 유지하고 피벗 대신 실제 스프라이트 중심을 정렬합니다.</summary>
-    /// <param name="slot">표시용 렌더러입니다.</param>
-    /// <param name="scale">원본의 로컬 배율입니다.</param>
-    /// <param name="center">슬롯의 중심입니다.</param>
-    /// <param name="size">최대 크기이자 원본에 적용할 축소 비율입니다.</param>
-    private static void Fit(SpriteRenderer slot, Vector3 scale, Vector3 center, float size)
+    /// <summary>클릭을 방해하지 않는 채우기형 테두리 이미지를 하나 생성합니다.</summary>
+    private static Image CreateOverlayImage(string name, RectTransform parent, Image.OriginHorizontal origin)
     {
-        var bounds = slot.sprite.bounds;
-        float width = bounds.size.x * Mathf.Abs(scale.x);
-        float height = bounds.size.y * Mathf.Abs(scale.y);
-        float ratio = size / Mathf.Max(1f, Mathf.Max(width, height));
-        var offset = bounds.center;
-        if (slot.flipX) offset.x = -offset.x;
-        if (slot.flipY) offset.y = -offset.y;
-        scale = new Vector3(scale.x * ratio, scale.y * ratio, 1f);
-        slot.transform.localScale = scale;
-        slot.transform.localPosition = center - Vector3.Scale(offset, scale);
+        var obj = new GameObject(name, typeof(RectTransform), typeof(Image));
+        obj.layer = parent.gameObject.layer;
+        var rect = obj.GetComponent<RectTransform>();
+        rect.SetParent(parent, false);
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+
+        var image = obj.GetComponent<Image>();
+        image.raycastTarget = false;
+        image.type = Image.Type.Filled;
+        image.fillMethod = Image.FillMethod.Horizontal;
+        image.fillOrigin = (int)origin;
+        image.fillAmount = 1f;
+        image.enabled = false;
+        return image;
+    }
+
+    /// <summary>단일 방향 버튼에 대해 단독 전체 테두리 또는 Goal·NPC 반반 분할 테두리를 반영합니다.</summary>
+    private void ApplyDirection(DirectionBorder border, bool hasGoal, bool goalOpposite, bool hasNpc, bool npcOpposite)
+    {
+        bool visible = hasGoal || hasNpc;
+        border.Holder.gameObject.SetActive(visible);
+        if (!visible) return;
+
+        SyncHolderTransform(border);
+        var sprite = _borderSprite ? _borderSprite : _generatedBorderSprite;
+        bool split = hasGoal && hasNpc;
+
+        float goalAlpha = goalOpposite ? _oppositeAlpha : 1f;
+        float npcAlpha = npcOpposite ? _oppositeAlpha : 1f;
+
+        ApplyHalf(border.GoalImage, sprite, hasGoal, split, _goalBorderColor, goalAlpha);
+        ApplyHalf(border.NpcImage, sprite, hasNpc, split, _npcBorderColor, npcAlpha);
+
+        bool showSeam = split && !_borderSprite && _outlineWidth > 0f && _generatedSeamSprite;
+        border.SeamImage.enabled = showSeam;
+        if (showSeam)
+        {
+            border.SeamImage.sprite = _generatedSeamSprite;
+            var seamColor = _outlineColor;
+            seamColor.a *= Mathf.Max(goalAlpha, npcAlpha);
+            border.SeamImage.color = seamColor;
+        }
+    }
+
+    /// <summary>Goal 또는 NPC 테두리 이미지의 채움 비율(전체 1.0 또는 절반 0.5)과 색상을 적용합니다.</summary>
+    private static void ApplyHalf(Image image, Sprite sprite, bool active, bool split, Color baseColor, float alpha)
+    {
+        image.enabled = active;
+        if (!active) return;
+        image.sprite = sprite;
+        image.fillAmount = split ? 0.5f : 1f;
+        baseColor.a *= alpha;
+        image.color = baseColor;
+    }
+
+    /// <summary>버튼의 실제 삼각형 영역(스프라이트 투명 여백 제외)·위치·회전에 맞춰 테두리 홀더를 밀착 정렬합니다.</summary>
+    private void SyncHolderTransform(DirectionBorder border)
+    {
+        var buttonRect = border.ButtonRect;
+        var (drawnSize, drawnOffset) = GetDrawnTriangleRect(buttonRect, border.ButtonImage);
+        float w = drawnSize.x;
+        float h = drawnSize.y;
+        float t = _borderThickness;
+        var (extX, extTop) = TriangleExtensions(w, h, t);
+
+        border.Holder.anchorMin = buttonRect.anchorMin;
+        border.Holder.anchorMax = buttonRect.anchorMax;
+        border.Holder.pivot = new Vector2(0.5f, 0.5f);
+        border.Holder.localRotation = buttonRect.localRotation;
+        border.Holder.localScale = buttonRect.localScale;
+        // 스프라이트 내부 투명 여백 오프셋과 꼭짓점·밑변 확장 차이를 함께 보정합니다.
+        var localOffset = new Vector3(drawnOffset.x, drawnOffset.y + (extTop - t) * 0.5f, 0f);
+        border.Holder.anchoredPosition = buttonRect.anchoredPosition +
+            (Vector2)(buttonRect.localRotation * localOffset);
+        border.Holder.sizeDelta = new Vector2(w + 2f * extX, h + t + extTop);
+    }
+
+    /// <summary>버튼 Image 스프라이트의 투명 여백을 제외한 실제 삼각형 크기와 버튼 중심 기준 오프셋을 구합니다.</summary>
+    private static (Vector2 Size, Vector2 Offset) GetDrawnTriangleRect(RectTransform buttonRect, Image buttonImage)
+    {
+        var rectSize = buttonRect ? buttonRect.sizeDelta : DefaultButtonSize;
+        float w = Mathf.Max(1f, rectSize.x);
+        float h = Mathf.Max(1f, rectSize.y);
+        var sprite = buttonImage ? buttonImage.sprite : null;
+        if (!sprite || sprite.rect.width <= 0f || sprite.rect.height <= 0f)
+            return (new Vector2(w, h), Vector2.zero);
+
+        var pad = UnityEngine.Sprites.DataUtility.GetPadding(sprite);
+        float padL = pad.x / sprite.rect.width * w;
+        float padB = pad.y / sprite.rect.height * h;
+        float padR = pad.z / sprite.rect.width * w;
+        float padT = pad.w / sprite.rect.height * h;
+        float drawnW = Mathf.Max(1f, w - padL - padR);
+        float drawnH = Mathf.Max(1f, h - padB - padT);
+        var offset = new Vector2((padL - padR) * 0.5f, (padB - padT) * 0.5f);
+        return (new Vector2(drawnW, drawnH), offset);
+    }
+
+    /// <summary>이등변 삼각형의 세 변을 바깥쪽으로 두께 t만큼 균일 확장할 때 가로·상단 확장량을 구합니다.</summary>
+    private static (float ExtX, float ExtTop) TriangleExtensions(float width, float height, float thickness)
+    {
+        float halfW = width * 0.5f;
+        float leg = Mathf.Sqrt(halfW * halfW + height * height);
+        // 빗변 단위 외향 법선 (nx, ny) = (height / leg, halfW / leg)
+        float nx = height / leg;
+        float ny = halfW / leg;
+        float extX = thickness * (1f + ny) / nx;
+        float extTop = thickness / nx;
+        return (extX, extTop);
+    }
+
+    /// <summary>테두리 두께나 윤곽선 두께가 바뀐 경우에만 중공 삼각형 테두리 스프라이트를 재생성합니다.</summary>
+    private void EnsureSprites()
+    {
+        if (_borderSprite) return;
+        Vector2 size = _cachedButtonSize == Vector2.zero ? DefaultButtonSize : _cachedButtonSize;
+        if (_generatedBorderSprite &&
+            Mathf.Approximately(_cachedThickness, _borderThickness) &&
+            Mathf.Approximately(_cachedOutline, _outlineWidth))
+            return;
+
+        ReleaseGeneratedSprites();
+        _cachedThickness = _borderThickness;
+        _cachedOutline = _outlineWidth;
+
+        float w = Mathf.Max(1f, size.x);
+        float h = Mathf.Max(1f, size.y);
+        float t = _borderThickness;
+        float o = _outlineWidth;
+        var (extX, extTop) = TriangleExtensions(w, h, t);
+        float totalW = w + 2f * extX;
+        float totalH = h + t + extTop;
+
+        int texW = Mathf.Max(8, Mathf.CeilToInt(totalW * Supersample));
+        int texH = Mathf.Max(8, Mathf.CeilToInt(totalH * Supersample));
+
+        // 버튼 내부 삼각형 꼭짓점 (A: 좌하, B: 우하, C: 상단)
+        float ax = extX, ay = t;
+        float bx = extX + w, by = t;
+        float halfW = w * 0.5f;
+        float leg = Mathf.Sqrt(halfW * halfW + h * h);
+        float nx = h / leg;
+        float ny = halfW / leg;
+        float centerX = totalW * 0.5f;
+
+        var borderPixels = new Color32[texW * texH];
+        var seamPixels = new Color32[texW * texH];
+        const byte outlineLum = 22;
+
+        for (int py = 0; py < texH; py++)
+        {
+            float y = (py + 0.5f) / texH * totalH;
+            float dBottom = ay - y;
+            for (int px = 0; px < texW; px++)
+            {
+                float x = (px + 0.5f) / texW * totalW;
+                float dLeft = -nx * (x - ax) + ny * (y - ay);
+                float dRight = nx * (x - bx) + ny * (y - by);
+                // 세 변의 외향 부호 거리 최댓값이 정확히 뾰족한 삼각형 오프셋 등고선을 만듭니다.
+                float d = Mathf.Max(dBottom, Mathf.Max(dLeft, dRight));
+
+                float outerCov = 1f - SmoothStep(t - 0.65f, t + 0.35f, d);
+                // 버튼 가장자리와 미세한 틈이 생기지 않도록 안쪽으로 0.5px 겹칩니다.
+                float innerCov = SmoothStep(-1.0f, 0.0f, d);
+                float alpha = outerCov * innerCov;
+                int idx = py * texW + px;
+                if (alpha <= 0.001f) continue;
+
+                byte lum = 255;
+                if (o > 0f)
+                {
+                    float outFill = 1f - SmoothStep(t - o - 0.45f, t - o + 0.45f, d);
+                    float inFill = SmoothStep(o - 0.45f, o + 0.45f, d);
+                    float fill = outFill * inFill;
+                    lum = (byte)Mathf.RoundToInt(Mathf.Lerp(outlineLum, 255f, fill));
+
+                    float seamCov = 1f - SmoothStep(o * 0.5f - 0.45f, o * 0.5f + 0.45f, Mathf.Abs(x - centerX));
+                    float seamAlpha = alpha * seamCov;
+                    if (seamAlpha > 0.001f)
+                        seamPixels[idx] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(seamAlpha * 255f));
+                }
+                borderPixels[idx] = new Color32(lum, lum, lum, (byte)Mathf.RoundToInt(alpha * 255f));
+            }
+        }
+
+        _generatedBorderTexture = CreateTexture("RotationTriangleBorder", texW, texH, borderPixels);
+        _generatedBorderSprite = Sprite.Create(_generatedBorderTexture,
+            new Rect(0f, 0f, texW, texH), new Vector2(0.5f, 0.5f), 100f);
+
+        _generatedSeamTexture = CreateTexture("RotationTriangleSeam", texW, texH, seamPixels);
+        _generatedSeamSprite = Sprite.Create(_generatedSeamTexture,
+            new Rect(0f, 0f, texW, texH), new Vector2(0.5f, 0.5f), 100f);
+    }
+
+    /// <summary>경계 구간 [edge0, edge1]에서 x를 0~1로 부드럽게 보간합니다.</summary>
+    private static float SmoothStep(float edge0, float edge1, float x)
+    {
+        float u = Mathf.InverseLerp(edge0, edge1, x);
+        return u * u * (3f - 2f * u);
+    }
+
+    /// <summary>필터링과 클램프 설정이 적용된 UI용 RGBA32 텍스처를 생성합니다.</summary>
+    private static Texture2D CreateTexture(string name, int width, int height, Color32[] pixels)
+    {
+        var tex = new Texture2D(width, height, TextureFormat.RGBA32, false)
+        {
+            name = name,
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp
+        };
+        tex.SetPixels32(pixels);
+        tex.Apply(updateMipmaps: false, makeNoLongerReadable: true);
+        return tex;
+    }
+
+    /// <summary>런타임에 생성한 테두리 및 구분선 텍스처와 스프라이트를 해제합니다.</summary>
+    private void ReleaseGeneratedSprites()
+    {
+        if (_generatedBorderSprite) Destroy(_generatedBorderSprite);
+        if (_generatedBorderTexture) Destroy(_generatedBorderTexture);
+        if (_generatedSeamSprite) Destroy(_generatedSeamSprite);
+        if (_generatedSeamTexture) Destroy(_generatedSeamTexture);
+        _generatedBorderSprite = null;
+        _generatedBorderTexture = null;
+        _generatedSeamSprite = null;
+        _generatedSeamTexture = null;
     }
 
     #endregion

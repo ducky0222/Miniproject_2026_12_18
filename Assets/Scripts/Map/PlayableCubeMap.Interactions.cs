@@ -237,6 +237,15 @@ public sealed partial class PlayableCubemap
         return _observerIndex == i || _run.Position == i;
     }
 
+    /// <summary>면 전환으로 새로 나타날 도착 면에 배치용 NPC가 있으면 회전 시작 전에 시선을 미리 맞춥니다.</summary>
+    /// <param name="incomingFace">회전으로 화면에 진입할 도착 면입니다.</param>
+    /// <param name="incomingOrientation">도착 면이 정면에 놓였을 때의 화면 회전 상태입니다.</param>
+    private void PrepareNpcFacing(FaceType incomingFace, CubeOrientation incomingOrientation)
+    {
+        if (_run != null || _npcStart < 0 || CubeBoard.FaceOf(_npcStart) != incomingFace) return;
+        RefreshNpcFacing(incomingFace, incomingOrientation);
+    }
+
     /// <summary>배치 중 화면이 회전해도 실제 출발 방향을 화면에 맞춰 표시합니다.</summary>
     /// <param name="playRestart">최초 시작 또는 사망 자동 복구 시 등장 애니메이션을 재생할지 여부입니다.</param>
     private void RefreshNpcFacing(bool playRestart = false) => RefreshNpcFacing(CurrentFace, _orientation, playRestart);

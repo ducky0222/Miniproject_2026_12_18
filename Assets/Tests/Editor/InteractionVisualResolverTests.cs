@@ -114,5 +114,28 @@ public sealed class InteractionVisualResolverTests
         Assert.AreEqual(Fill, InteractionVisualResolver.Enter(hit));
     }
 
+    /// <summary>이동 가능 장애물을 원소로 밀었을 때 장애물·원소 퇴장과 결과 등장이 올바르게 매핑되는지 확인합니다.</summary>
+    [TestCase(Ice, Fire, Melt, ConsumeItem, null)]
+    [TestCase(Tree, Fire, Burn, ConsumeItem, Fill)]
+    [TestCase(Tree, Dirt, Condense, ConsumeItem, null)]
+    [TestCase(Rock, Grass, Break, ConsumeItem, null)]
+    [TestCase(Ice, Water, null, ConsumeItem, null)]
+    [TestCase(Tree, Water, null, ConsumeItem, null)]
+    public void ReverseObstacleIntoItemVisuals(object obstacle, object item, object sourceExit, object targetExit, object enter)
+    {
+        var board = new InteractionBoard { Player = StageData.GetIndex(FaceType.Front, 0, 2) };
+        board.Cells[StageData.GetIndex(FaceType.Front, 1, 2)] = (InteractionPiece)obstacle;
+        board.Mobile[StageData.GetIndex(FaceType.Front, 1, 2)] = true;
+        board.Cells[StageData.GetIndex(FaceType.Front, 2, 2)] = (InteractionPiece)item;
+        var next = board.Plan(CubeEdge.East, out _);
+        Assert.IsNotNull(next);
+        var hit = next.Events.Single(e => e.Wave == 0 && e.Tile == StageData.GetIndex(FaceType.Front, 2, 2) &&
+            InteractionVisualResolver.ChangesTile(e));
+        Assert.AreEqual(sourceExit, InteractionVisualResolver.Exit(hit, hit.SourcePiece));
+        Assert.AreEqual(targetExit, InteractionVisualResolver.Exit(hit, hit.BeforePiece));
+        Assert.IsNull(InteractionVisualResolver.HoleStage(hit));
+        Assert.AreEqual(enter, InteractionVisualResolver.Enter(hit));
+    }
+
     #endregion
 }

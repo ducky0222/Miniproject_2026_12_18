@@ -153,6 +153,7 @@ public sealed class CubePreviewController : MonoBehaviour
     private void TryRotate(CubeEdge screen)
     {
         if (!CanRotate) return;
+        _map.CompleteInteraction();
         if (!IsPreviewing) _current = _map.CurrentBaseView;
         BeginTurn(screen, State.Rotating);
     }

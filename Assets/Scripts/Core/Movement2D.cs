@@ -88,6 +88,12 @@ public sealed class Movement2D : MonoBehaviour
     /// <returns>넉백 재생 시간(초)입니다.</returns>
     internal float BeginKnockback(CubeEdge facingScreen) => _player ? _player.BeginKnockback(facingScreen) : 0f;
 
+    /// <summary>밀기 종료와 넉백 종료 시 현재 방향을 유지한 채 대기로 복귀합니다.</summary>
+    internal void EndMapMotion()
+    {
+        if (_player) _player.Idle();
+    }
+
     /// <summary>연속 이동 모드에서 한 프레임만큼 이동합니다.</summary>
     /// <param name="direction">화면 기준 이동 벡터입니다.</param>
     public void Move(Vector2 direction)
@@ -223,7 +229,7 @@ public sealed class Movement2D : MonoBehaviour
     /// <summary>입력과 맵 설정에 맞는 이동 방식을 실행합니다.</summary>
     private void Update()
     {
-        if (_map && !_map.PlacementActive) return;
+        if (_map && (!_map.PlacementActive || _map.IsInteractionPlaying)) return;
         if (_playerInput && (_map || _useStepMovement || _playerPush))
         {
             var input = _playerInput.Direction;

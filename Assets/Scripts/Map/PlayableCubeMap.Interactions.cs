@@ -84,14 +84,13 @@ public sealed partial class PlayableCubemap
         }
     }
 
-    /// <summary>상호작용 칸을 카탈로그의 분류와 세부 번호로 변환합니다.</summary>
+    /// <summary>상호작용 칸의 점유물을 카탈로그의 분류와 세부 번호로 변환합니다.</summary>
     /// <param name="p">현재 칸의 점유물입니다.</param>
-    /// <param name="goal">빈칸일 때 목표 지점을 표시할지 결정합니다.</param>
-    /// <returns>표시할 정의이며 표시 대상이나 일치하는 정의가 없으면 null입니다.</returns>
-    private MapObjectDefinition DefinitionFor(InteractionPiece p, bool goal)
+    /// <returns>표시할 정의이며 빈칸이거나 일치하는 정의가 없으면 null입니다.</returns>
+    private MapObjectDefinition DefinitionFor(InteractionPiece p)
     {
         var catalog = _objectPool.Catalog;
-        if (p == Empty) return goal ? catalog.Find(MapObjectType.Goal) : null;
+        if (p == Empty) return null;
         if (p == Fixed) return catalog.Find(MapObjectType.StaticWall);
         if (p == InteractionPiece.Npc) return catalog.Find(MapObjectType.Npc);
         if (InteractionBoard.IsItem(p)) return catalog.Find(MapObjectType.Item, p - Fire);
@@ -107,7 +106,9 @@ public sealed partial class PlayableCubemap
         bool placing = _interaction == null;
         _interaction = state;
         FindActors(state);
-        var face = CubeBoard.FaceOf(state.Player);
+        // 복구하는 과거 보드의 넉백은 재생하지 않습니다.
+        int displayTile = !placing && state.HasKnockback ? state.Knockback.Start : state.Player;
+        var face = CubeBoard.FaceOf(displayTile);
         if (face != CurrentFace)
         {
             _faces[(int)CurrentFace].gameObject.SetActive(false);
@@ -118,7 +119,8 @@ public sealed partial class PlayableCubemap
         }
         if (!animate || !_visualPlayer.Prepare(this, state.Events))
             SyncObjectsInstant(state, placing);
-        _player.transform.position = _faces[(int)face].TransformPoint(LocalPosition(state.Player));
+        _player.transform.position = _faces[(int)face].TransformPoint(LocalPosition(displayTile));
+        if (IsInteractionPlaying) _player.EndMapMotion();
         if (placing || _plan.ChangesFace) RefreshNpcFacing(playRestart: playNpcRestart);
     }
 
@@ -134,7 +136,7 @@ public sealed partial class PlayableCubemap
     /// <summary>중간 연출은 표시만 바꾸고 판정 보드는 최종 상태로 유지합니다.</summary>
     private void SyncTile(int i, InteractionPiece piece, bool mobile, bool placing = false)
     {
-        var definition = DefinitionFor(piece, _interaction.Goals[i]);
+        var definition = DefinitionFor(piece);
         if (_objects[i] && _objects[i].Definition != definition)
         {
             _objectPool.Release(_objects[i]);
@@ -151,7 +153,88 @@ public sealed partial class PlayableCubemap
             if (placing || piece != InteractionPiece.Npc) item.ResetAppearance();
             if (item.Visual) item.Visual.SetMobile(mobile);
         }
-        _transition.Register(i, _tiles[i], _objects[i] ? _objects[i].Renderer : null);
+        SyncGoal(i, _interaction.Goals[i], piece, placing);
+        _transition.Register(i, _tiles[i], _objects[i] ? _objects[i].Renderer : null,
+            _goals[i] ? _goals[i].Renderer : null);
+    }
+
+    /// <summary>목표 지점(깃발) 인스턴스를 점유물과 독립적으로 유지하고 겹침 투명도를 갱신합니다.</summary>
+    /// <param name="i">갱신할 칸 번호입니다.</param>
+    /// <param name="hasGoal">이 칸이 목표 지점이면 true입니다.</param>
+    /// <param name="piece">현재 칸에 표시 중인 점유물입니다.</param>
+    /// <param name="placing">최초 배치 또는 복구로 클리어 강조를 초기화할지 여부입니다.</param>
+    private void SyncGoal(int i, bool hasGoal, InteractionPiece piece, bool placing)
+    {
+        var goalDefinition = hasGoal ? _objectPool.Catalog.Find(MapObjectType.Goal) : null;
+        if (_goals[i] && _goals[i].Definition != goalDefinition)
+        {
+            if (_goals[i].TryGetComponent<Goal>(out var oldView)) oldView.ResetVisualState();
+            _objectPool.Release(_goals[i]);
+            _goals[i] = null;
+        }
+        if (!goalDefinition) return;
+
+        bool rented = !_goals[i];
+        if (rented)
+            _goals[i] = _objectPool.Get(goalDefinition, _faces[(int)CubeBoard.FaceOf(i)], LocalPosition(i));
+        var goal = _goals[i];
+        goal.transform.localPosition = LocalPosition(i);
+        goal.transform.rotation = Quaternion.identity;
+        goal.transform.localScale = goalDefinition.Prefab.transform.localScale;
+        if (placing || rented)
+        {
+            goal.ResetAppearance();
+            if (goal.TryGetComponent<Goal>(out var view)) view.ResetVisualState();
+        }
+        ApplyGoalOverlap(i, piece);
+    }
+
+    /// <summary>배치된 모든 깃발의 겹침 반투명 상태와 면 전환 기준 색상을 최신 위치에 맞춥니다.</summary>
+    private void RefreshGoalOverlaps()
+    {
+        if (_interaction == null) return;
+        for (int i = 0; i < _goals.Length; i++)
+        {
+            if (!_goals[i]) continue;
+            ApplyGoalOverlap(i, _interaction.Cells[i]);
+            _transition.RegisterGoal(i, _goals[i].Renderer);
+        }
+    }
+
+    /// <summary>지정한 깃발 칸이 점유물 또는 캐릭터와 겹치는지 판정해 앞쪽 반투명 오버레이를 반영합니다.</summary>
+    /// <param name="i">검사할 칸 번호입니다.</param>
+    /// <param name="piece">현재 해당 칸에 표시 중인 점유물입니다.</param>
+    private void ApplyGoalOverlap(int i, InteractionPiece piece)
+    {
+        var goal = _goals[i];
+        if (!goal) return;
+        bool overlapped = IsGoalOverlapped(i, piece);
+        if (goal.TryGetComponent<Goal>(out var view))
+            view.SetOverlapped(overlapped, _goalOverlapAlpha);
+        else
+        {
+            var color = goal.Renderer.color;
+            color.a = overlapped ? _goalOverlapAlpha : 1f;
+            goal.Renderer.color = color;
+            goal.Renderer.sortingOrder = overlapped ? Goal.OverlapSortingOrder : 0;
+        }
+    }
+
+    /// <summary>지정한 깃발 칸에 다른 오브젝트, 플레이어, 관찰자 또는 NPC가 겹쳐 있는지 확인합니다.</summary>
+    /// <param name="i">검사할 칸 번호입니다.</param>
+    /// <param name="piece">현재 해당 칸에 표시 중인 점유물입니다.</param>
+    /// <returns>깃발 위에 다른 대상이 있으면 true입니다.</returns>
+    private bool IsGoalOverlapped(int i, InteractionPiece piece)
+    {
+        if (piece != Empty) return true;
+        if (_interaction == null) return false;
+        if (_run == null)
+        {
+            int playerTile = _interaction.HasKnockback && IsInteractionPlaying
+                ? _interaction.Knockback.Start : _interaction.Player;
+            return playerTile == i;
+        }
+        return _observerIndex == i || _run.Position == i;
     }
 
     /// <summary>배치 중 화면이 회전해도 실제 출발 방향을 화면에 맞춰 표시합니다.</summary>

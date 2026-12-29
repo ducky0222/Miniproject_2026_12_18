@@ -1,0 +1,1261 @@
+fileFormatVersion: 2
+guid: 879f6292cf38de14c92f08dea430cce1
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4928046283740390764
+    second: WoodFire_Center_58_0
+  - first:
+      213: -8745926852768323280
+    second: WoodFire_Center_58_1
+  - first:
+      213: 8185508909805255058
+    second: WoodFire_Center_58_2
+  - first:
+      213: -6994980263040993630
+    second: WoodFire_Center_58_3
+  - first:
+      213: -7168984320017892555
+    second: WoodFire_Center_58_4
+  - first:
+      213: -6378417186695949524
+    second: WoodFire_Center_58_5
+  - first:
+      213: -3775103066164369236
+    second: WoodFire_Center_58_6
+  - first:
+      213: 4793718183411413983
+    second: WoodFire_Center_58_7
+  - first:
+      213: -38490237054066683
+    second: WoodFire_Center_58_8
+  - first:
+      213: 2713718394121266405
+    second: WoodFire_Center_58_9
+  - first:
+      213: 5632981801368837246
+    second: WoodFire_Center_58_10
+  - first:
+      213: -5278591939191598273
+    second: WoodFire_Center_58_11
+  - first:
+      213: -1594781779332501915
+    second: WoodFire_Center_58_12
+  - first:
+      213: 1709097996811953540
+    second: WoodFire_Center_58_13
+  - first:
+      213: 4761501937230610900
+    second: WoodFire_Center_58_14
+  - first:
+      213: 3394506529052641522
+    second: WoodFire_Center_58_15
+  - first:
+      213: -6875472553156666730
+    second: WoodFire_Center_58_16
+  - first:
+      213: -797349730122914906
+    second: WoodFire_Center_58_17
+  - first:
+      213: -4503925261285863942
+    second: WoodFire_Center_58_18
+  - first:
+      213: 5230467677983060723
+    second: WoodFire_Center_58_19
+  - first:
+      213: 6115701938099530080
+    second: WoodFire_Center_58_20
+  - first:
+      213: -6788339169191786498
+    second: WoodFire_Center_58_21
+  - first:
+      213: -1145458667835014031
+    second: WoodFire_Center_58_22
+  - first:
+      213: 1532960350135157662
+    second: WoodFire_Center_58_23
+  - first:
+      213: -792288643542716268
+    second: WoodFire_Center_58_24
+  - first:
+      213: 7683948810744293653
+    second: WoodFire_Center_58_25
+  - first:
+      213: -6060146279215531103
+    second: WoodFire_Center_58_26
+  - first:
+      213: 203583049687852400
+    second: WoodFire_Center_58_27
+  - first:
+      213: 5818233813529085648
+    second: WoodFire_Center_58_28
+  - first:
+      213: 7806155244822970010
+    second: WoodFire_Center_58_29
+  - first:
+      213: -7588095062390237876
+    second: WoodFire_Center_58_30
+  - first:
+      213: -6353117732923620010
+    second: WoodFire_Center_58_31
+  - first:
+      213: -2401984433243251717
+    second: WoodFire_Center_58_32
+  - first:
+      213: -4884542283711878323
+    second: WoodFire_Center_58_33
+  - first:
+      213: -4909240067784199698
+    second: WoodFire_Center_58_34
+  - first:
+      213: -4998652664673125278
+    second: WoodFire_Center_58_35
+  - first:
+      213: -4749526097835485034
+    second: WoodFire_Center_58_36
+  - first:
+      213: -1937000738622216079
+    second: WoodFire_Center_58_37
+  - first:
+      213: -8805393830335311815
+    second: WoodFire_Center_58_38
+  - first:
+      213: -3954904969144982769
+    second: WoodFire_Center_58_39
+  - first:
+      213: -4766269919074241061
+    second: WoodFire_Center_58_40
+  - first:
+      213: -252307242905006912
+    second: WoodFire_Center_58_41
+  - first:
+      213: -3705270384290354276
+    second: WoodFire_Center_58_42
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 256
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: WoodFire_Center_58_0
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 199
+        width: 37
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c65a7033cffe36440800000000000000
+      internalID: 4928046283740390764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_1
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 179
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 039a1358dd930a680800000000000000
+      internalID: -8745926852768323280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_2
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 156
+        width: 33
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 299bcba1cf4c89170800000000000000
+      internalID: 8185508909805255058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_3
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 146
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a6b2920386dcee90800000000000000
+      internalID: -6994980263040993630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_4
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 179
+        width: 18
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53bfcfc6eb6a28c90800000000000000
+      internalID: -7168984320017892555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_5
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 142
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c23ddbdec5f4b77a0800000000000000
+      internalID: -6378417186695949524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_6
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 156
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca8e8ce33c32c9bc0800000000000000
+      internalID: -3775103066164369236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_7
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 116
+        width: 49
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd371932a45b68240800000000000000
+      internalID: 4793718183411413983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_8
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 165
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50062155551477ff0800000000000000
+      internalID: -38490237054066683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_9
+      rect:
+        serializedVersion: 2
+        x: 103
+        y: 162
+        width: 18
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e4aa06608019a520800000000000000
+      internalID: 2713718394121266405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_10
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 147
+        width: 16
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7c54d08a1f5c2e40800000000000000
+      internalID: 5632981801368837246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_11
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 145
+        width: 14
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f339e36399caeb6b0800000000000000
+      internalID: -5278591939191598273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_12
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 160
+        width: 13
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56eee94db623ed9e0800000000000000
+      internalID: -1594781779332501915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_13
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 157
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 485ee4aa29fe7b710800000000000000
+      internalID: 1709097996811953540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_14
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 187
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d107fdc8c0441240800000000000000
+      internalID: 4761501937230610900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_15
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 151
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f84deb04b5bb1f20800000000000000
+      internalID: 3394506529052641522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_16
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 150
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69a1626042a6590a0800000000000000
+      internalID: -6875472553156666730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_17
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 140
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a3254e15ae3fe4f0800000000000000
+      internalID: -797349730122914906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_18
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 149
+        width: 25
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: afdc52276d7de71c0800000000000000
+      internalID: -4503925261285863942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_19
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 148
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f2b75314aa569840800000000000000
+      internalID: 5230467677983060723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_20
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 171
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0692794a2865fd450800000000000000
+      internalID: 6115701938099530080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_21
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 127
+        width: 14
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef70475ed79fac1a0800000000000000
+      internalID: -6788339169191786498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_22
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 134
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1744dc619638a10f0800000000000000
+      internalID: -1145458667835014031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_23
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 128
+        width: 11
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e938094015b264510800000000000000
+      internalID: 1532960350135157662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_24
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 136
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4907f0a2da93105f0800000000000000
+      internalID: -792288643542716268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_25
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 131
+        width: 8
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 519e2b86bbed2aa60800000000000000
+      internalID: 7683948810744293653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_26
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 131
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1abf37c211906eba0800000000000000
+      internalID: -6060146279215531103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_27
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 133
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0756fee74b543d200800000000000000
+      internalID: 203583049687852400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_28
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 139
+        width: 9
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d6419bb3d48eb050800000000000000
+      internalID: 5818233813529085648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_29
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 124
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9eb93d16d8055c60800000000000000
+      internalID: 7806155244822970010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_30
+      rect:
+        serializedVersion: 2
+        x: 79
+        y: 115
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4595548ebba1b690800000000000000
+      internalID: -7588095062390237876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_31
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 120
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6554ad8051135d7a0800000000000000
+      internalID: -6353117732923620010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_32
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 106
+        width: 15
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bfb948c52ef6aaed0800000000000000
+      internalID: -2401984433243251717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_33
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 117
+        width: 13
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4b6af02cae963cb0800000000000000
+      internalID: -4884542283711878323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_34
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 121
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee1bb9a2b20eedbb0800000000000000
+      internalID: -4909240067784199698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_35
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 117
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26c399ea2e731aab0800000000000000
+      internalID: -4998652664673125278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_36
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 109
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69891179d2b461eb0800000000000000
+      internalID: -4749526097835485034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_37
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 111
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 178e0c447146e15e0800000000000000
+      internalID: -1937000738622216079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_38
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 104
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 930927bd6f4fcc580800000000000000
+      internalID: -8805393830335311815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_39
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 109
+        width: 11
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f03afa172ea5d19c0800000000000000
+      internalID: -3954904969144982769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_40
+      rect:
+        serializedVersion: 2
+        x: 105
+        y: 105
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd533f9e2cecaddb0800000000000000
+      internalID: -4766269919074241061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_41
+      rect:
+        serializedVersion: 2
+        x: 125
+        y: 107
+        width: 12
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cc836c36ef9f7cf0800000000000000
+      internalID: -252307242905006912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: WoodFire_Center_58_42
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 104
+        width: 10
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9b2993873c349cc0800000000000000
+      internalID: -3705270384290354276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      WoodFire_Center_58_0: 4928046283740390764
+      WoodFire_Center_58_1: -8745926852768323280
+      WoodFire_Center_58_10: 5632981801368837246
+      WoodFire_Center_58_11: -5278591939191598273
+      WoodFire_Center_58_12: -1594781779332501915
+      WoodFire_Center_58_13: 1709097996811953540
+      WoodFire_Center_58_14: 4761501937230610900
+      WoodFire_Center_58_15: 3394506529052641522
+      WoodFire_Center_58_16: -6875472553156666730
+      WoodFire_Center_58_17: -797349730122914906
+      WoodFire_Center_58_18: -4503925261285863942
+      WoodFire_Center_58_19: 5230467677983060723
+      WoodFire_Center_58_2: 8185508909805255058
+      WoodFire_Center_58_20: 6115701938099530080
+      WoodFire_Center_58_21: -6788339169191786498
+      WoodFire_Center_58_22: -1145458667835014031
+      WoodFire_Center_58_23: 1532960350135157662
+      WoodFire_Center_58_24: -792288643542716268
+      WoodFire_Center_58_25: 7683948810744293653
+      WoodFire_Center_58_26: -6060146279215531103
+      WoodFire_Center_58_27: 203583049687852400
+      WoodFire_Center_58_28: 5818233813529085648
+      WoodFire_Center_58_29: 7806155244822970010
+      WoodFire_Center_58_3: -6994980263040993630
+      WoodFire_Center_58_30: -7588095062390237876
+      WoodFire_Center_58_31: -6353117732923620010
+      WoodFire_Center_58_32: -2401984433243251717
+      WoodFire_Center_58_33: -4884542283711878323
+      WoodFire_Center_58_34: -4909240067784199698
+      WoodFire_Center_58_35: -4998652664673125278
+      WoodFire_Center_58_36: -4749526097835485034
+      WoodFire_Center_58_37: -1937000738622216079
+      WoodFire_Center_58_38: -8805393830335311815
+      WoodFire_Center_58_39: -3954904969144982769
+      WoodFire_Center_58_4: -7168984320017892555
+      WoodFire_Center_58_40: -4766269919074241061
+      WoodFire_Center_58_41: -252307242905006912
+      WoodFire_Center_58_42: -3705270384290354276
+      WoodFire_Center_58_5: -6378417186695949524
+      WoodFire_Center_58_6: -3775103066164369236
+      WoodFire_Center_58_7: 4793718183411413983
+      WoodFire_Center_58_8: -38490237054066683
+      WoodFire_Center_58_9: 2713718394121266405
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

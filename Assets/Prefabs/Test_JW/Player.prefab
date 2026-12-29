@@ -158,7 +158,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ObjectShadow
   _offset: {x: 0, y: -0.38}
   _size: {x: 0.54, y: 0.22}
-  _color: {r: 0, g: 0, b: 0, a: 0.34}
+  _color: {r: 0, g: 0, b: 0, a: 1}
   _sprite: {fileID: 0}
   _useFixedOrder: 0
   _sortingOrderOffset: -1

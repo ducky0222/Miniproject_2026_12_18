@@ -1,0 +1,29 @@
+[작업 기록] 배경 영상(OrbitTwinkle.mp4) VideoPlayer + RenderTexture + URP/Unlit Quad 적용
+일시: 2026-12-29
+대상 씬: Assets/Scenes/TestScene_JW.unity
+백업 경로: C:\UnityTeamProjects\Miniproject_2026_12_18_Backup (TestScene_JW.unity, OrbitTwinkle.mp4.meta SHA-256 검증 완료)
+승인 문서: _History/20261229_BackgroundVideo.md
+
+1. 사용자 요청
+- 1번 A안: VideoPlayer + RenderTexture + URP/Unlit 머티리얼 + Quad(z=+5)로 OrbitTwinkle.mp4 배경 적용.
+- 2번 A안: Unity VideoClipImporter Transcode 활성화로 색공간 대응(원본 MP4 파일 유지).
+- 일시정지(Pause) 중에도 배경 영상은 계속 재생되도록 처리.
+
+2. 신규 및 변경 파일
+- Assets/Scripts/Objects/BackgroundVideoController.cs (신규)
+  - VideoPlayer를 무음·반복·RenderTexture·VideoTimeUpdateMode.UnscaledGameTime으로 초기화(게임 Pause 및 Time.timeScale과 무관하게 계속 재생).
+  - prepareCompleted + 첫 frameReady 시점에 폴백 정지 배경(Night_0)에서 배경 Quad로 전환해 첫 프레임 검은 깜빡임 방지.
+  - 직교 카메라(Camera.main) 크기·종횡비 변화에 맞춰 Cover 방식으로 Quad 자동 스케일링(z=+5f 고정).
+- Assets/Resources/Background/OrbitTwinkle.mp4.meta
+  - VideoClipImporter Transcode 활성화(Codec: VP8, High Quality, importAudio: false)로 런타임 WMF 의존성 및 H.264 타임스탬프 경고 회피.
+- Assets/Resources/Background/BackgroundVideoRT.renderTexture (신규, 1920×1080, ARGB32 sRGB, Depth 0)
+- Assets/Resources/Background/BackgroundVideoMat.mat (신규, Universal Render Pipeline/Unlit, _BaseMap = BackgroundVideoRT)
+- Assets/Scenes/TestScene_JW.unity
+  - Background 오브젝트에 VideoPlayer + BackgroundVideoController 연결, 자식 BackgroundVideoQuad(z=+5, scale 12×6.75, Collider 제거, Shadow Off) 배치 및 저장.
+
+3. 검증 결과
+- Unity 컴파일: 성공 (codeLoadCount: 5, Error 0, Warning 0, sceneDirty: false)
+- PlayMode 검증 (TestScene_JW):
+  - VerifyGameplay, VerifyGameState, VerifyAdjacentDisplay: 전부 통과
+  - VideoPlayer 준비·첫 프레임 렌더링(mr.enabled=True, fallback.enabled=False), UnscaledGameTime 설정 및 StepForward 프레임 진행 확인(참고: Unity Editor 창이 OS 백그라운드 상태일 때는 Unity 사양상 VideoPlayer가 자동 대기하며, 에디터/게임 창 포커스 시 즉시 연속 재생).
+  - Game View 스크린샷 육안 확인: 평상시 및 큐브 3D 면 회전(45°) 중 모두 배경 영상이 깨짐·클리핑 없이 선명하게 표시됨을 확인.

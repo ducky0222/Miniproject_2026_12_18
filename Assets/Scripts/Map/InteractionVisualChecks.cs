@@ -23,8 +23,9 @@ public sealed partial class PlayableCubemap
         try
         {
             map.CheckInteractionVisuals();
+            map.CheckPushEffects();
             map.CheckReactionStages();
-            return "웨이브 순서, 동시 생성, 입력 제한, 복구, 일시정지, 넉백, 반응 29종과 구멍 중간 단계 검증 완료";
+            return "웨이브, 복구, 일시정지, 넉백, 이동 먼지 8종과 다중 밀기, 반응 29종 검증 완료";
         }
         finally
         {
@@ -120,6 +121,54 @@ public sealed partial class PlayableCubemap
             InteractionWaveStarted -= waves.Add;
             InteractionStarted -= Begin;
             InteractionCompleted -= End;
+        }
+    }
+
+    /// <summary>실제 밀기에만 먼지가 나타나고 이동 확정 및 배치 초기화 시 사라지는지 확인합니다.</summary>
+    private void CheckPushEffects()
+    {
+        var curve = AnimationCurve.Linear(0, 0, 1, 1);
+        var pieces = new[] { InteractionPiece.Fire, InteractionPiece.Water, InteractionPiece.Dirt,
+            InteractionPiece.Grass, InteractionPiece.Wind, InteractionPiece.Ice, InteractionPiece.Tree, InteractionPiece.Rock };
+        foreach (var piece in pieces)
+        {
+            var board = new InteractionBoard { Player = 11 };
+            board.Cells[12] = piece;
+            if (InteractionBoard.IsObstacle(piece))
+            {
+                ShowBoard(board, CubeEdge.East);
+                if (TryBeginStep(Vector2.right, 4f, out _) || _objects[12].transform.Find("MoveEffect").gameObject.activeSelf)
+                    throw new InvalidOperationException($"고정 장애물 밀기 오류 · {piece}");
+                board.Mobile[12] = true;
+            }
+            else board.Cells[13] = InteractionPiece.Wind;
+            ShowBoard(board, CubeEdge.East);
+            if (!TryBeginStep(Vector2.right, 4f, out var seconds))
+                throw new InvalidOperationException($"먼지 검사 이동 실패 · {piece}");
+            var first = _objects[12].transform.Find("MoveEffect");
+            if (first.gameObject.activeSelf) throw new InvalidOperationException("이동 전 먼지 잔상");
+            AnimateStep(seconds * 0.5f, curve);
+            foreach (var index in _pending.Pushed)
+            {
+                var item = _objects[index];
+                var dust = item.transform.Find("MoveEffect");
+                var animator = dust.GetComponent<Animator>();
+                var renderer = dust.GetComponent<SpriteRenderer>();
+                var center = dust.localPosition.y - dust.localScale.y * (80f / 256f);
+                bool obstacle = InteractionBoard.IsObstacle(board.Cells[index]);
+                int expectedOrder = item.Renderer.sortingOrder + (obstacle ? 1 : -1);
+                if (!dust.gameObject.activeInHierarchy || !renderer.enabled || !renderer.sprite ||
+                    !animator.GetCurrentAnimatorStateInfo(0).IsName("BaseDust") ||
+                    !Mathf.Approximately(animator.GetCurrentAnimatorStateInfo(0).normalizedTime, 0.5f) ||
+                    !Mathf.Approximately(center, item.GetComponent<ObjectShadow>().Offset.y) ||
+                    !Mathf.Approximately(dust.localScale.x, obstacle ? 1.2f : 0.6f) ||
+                    renderer.sortingOrder != expectedOrder ||
+                    renderer.sortingOrder >= _player.GetComponent<SpriteRenderer>().sortingOrder)
+                    throw new InvalidOperationException($"이동 먼지 표시 오류 · {piece} · {index}");
+            }
+            // 마지막 보간 프레임이 생략되는 경우도 검사합니다.
+            FinishStep();
+            if (first.gameObject.activeSelf) throw new InvalidOperationException($"밀기 종료 후 먼지 잔상 · {piece}");
         }
     }
 

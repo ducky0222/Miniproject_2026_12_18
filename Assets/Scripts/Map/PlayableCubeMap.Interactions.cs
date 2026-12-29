@@ -44,6 +44,7 @@ public sealed partial class PlayableCubemap
         if (_preview) _preview.CancelPreview(publish: false);
         EndRun();
         _player.CancelMapStep();
+        StopPushEffects();
         _interaction = _pending = null;
         _transition.ResetStage();
         _orientation = default;
@@ -81,6 +82,18 @@ public sealed partial class PlayableCubemap
                     _offset, direction);
             }
             item.transform.localPosition = LocalPosition(index) + direction * distance;
+            if (item.MoveEffect) item.MoveEffect.Sample(progress);
+        }
+    }
+
+    /// <summary>배치 변경으로 원본 참조가 교체되기 전에 밀던 물체의 먼지를 숨깁니다.</summary>
+    private void StopPushEffects()
+    {
+        if (_pending == null) return;
+        foreach (int index in _pending.Pushed)
+        {
+            var item = _objects[index];
+            if (item && item.MoveEffect) item.MoveEffect.Stop();
         }
     }
 

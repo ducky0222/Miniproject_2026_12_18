@@ -2148,6 +2148,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec062fd978594e44f9a0f274918c10f2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sound
+  playOnStart: 0
+  startBgmIndex: 0
 --- !u!1 &254315321
 GameObject:
   m_ObjectHideFlags: 0
@@ -8792,6 +8794,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec062fd978594e44f9a0f274918c10f2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sound
+  playOnStart: 0
+  startBgmIndex: 0
 --- !u!1 &838877260
 GameObject:
   m_ObjectHideFlags: 0
@@ -16909,6 +16913,40 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 2d4469ca140551e4ebd361d91e9c71f3, type: 3}
   - usage: Walk2
     clip: {fileID: 8300000, guid: 68fda8f1d695cc34ca01fa2486bf7df7, type: 3}
+  - usage: Rotation3
+    clip: {fileID: 8300000, guid: 0a1c24bffe6d3ab478a723f43375f37d, type: 3}
+  - usage: Clear4
+    clip: {fileID: 8300000, guid: 17102a13865c3714f88ef435e42ac5b2, type: 3}
+  - usage: NPCStart5
+    clip: {fileID: 8300000, guid: f58279202613c014a9411d9c33848083, type: 3}
+  - usage: Reset6
+    clip: {fileID: 8300000, guid: 4f24546e9b09954468f4c733354c305e, type: 3}
+  - usage: Burn7
+    clip: {fileID: 8300000, guid: 5d907dcab7a7d1045ae9146db731ce0b, type: 3}
+  - usage: Water8
+    clip: {fileID: 8300000, guid: ca3ec0b53cd50d94984cab97b0f67384, type: 3}
+  - usage: WoodSpawn9
+    clip: {fileID: 8300000, guid: 32710736794aec24a9cb0521e3287ce3, type: 3}
+  - usage: Freeze10
+    clip: {fileID: 8300000, guid: 343982e7d826b5244970bc660dc95994, type: 3}
+  - usage: Wind11
+    clip: {fileID: 8300000, guid: 430f4031f1dfb3045af7a73b26510410, type: 3}
+  - usage: StoneBreak12
+    clip: {fileID: 8300000, guid: 4c27dfce0aac9c042beaffada090732d, type: 3}
+  - usage: FallBlock13
+    clip: {fileID: 8300000, guid: 064eb25c657f09545a591dc44097fa5c, type: 3}
+  - usage: HoleinNPC14
+    clip: {fileID: 8300000, guid: f986b978a928b3c469d64d6ca1125fe4, type: 3}
+  - usage: WaterinNPC15
+    clip: {fileID: 8300000, guid: 85b515bb61033e7428b9ea046ab5961b, type: 3}
+  - usage: Prev16
+    clip: {fileID: 8300000, guid: 9b5bb07206b3fa34da58e0129af0fac6, type: 3}
+  - usage: LeafSpawn17
+    clip: {fileID: 8300000, guid: 46442e4bf9d41a748b6396f3424bc91b, type: 3}
+  - usage: Error18
+    clip: {fileID: 8300000, guid: 6756a766659b5df428502c3651c69910, type: 3}
+  - usage: NPCMove19
+    clip: {fileID: 8300000, guid: cfa9ecc056a74874a82d6f4e08aea478, type: 3}
 --- !u!82 &1510162471
 AudioSource:
   m_ObjectHideFlags: 0
@@ -20507,6 +20545,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec062fd978594e44f9a0f274918c10f2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sound
+  playOnStart: 0
+  startBgmIndex: 0
 --- !u!1001 &1883135355
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -20848,10 +20888,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 1905785525}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bd0e2f5ff415a654fa5e4a458f3367a7, type: 3}
+  m_Script: {fileID: 11500000, guid: ec062fd978594e44f9a0f274918c10f2, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SceneBGM
-  index: 0
+  m_EditorClassIdentifier: Assembly-CSharp::Sound
+  playOnStart: 1
+  startBgmIndex: 0
 --- !u!1 &1914607493
 GameObject:
   m_ObjectHideFlags: 0

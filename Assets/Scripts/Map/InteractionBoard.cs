@@ -124,11 +124,14 @@ internal sealed class InteractionBoard
     private bool React(InteractionPiece piece, int index, CubeEdge heading)
     {
         var target = Cells[index];
-        var result = Result(piece, target);
+        bool reverseItem = IsObstacle(piece) && IsItem(target);
+        // 이미 이동 가능한 장애물은 바람 원소와 상호작용할 수 없습니다.
+        if (reverseItem && target == Wind) return false;
+        var result = reverseItem ? Result(target, piece) : Result(piece, target);
         if (result == Blocked) return false;
         int source = Pushed[^1];
         // 소모와 대상 변화는 같은 충돌 정보를 공유합니다. 실패한 계획은 통째로 폐기됩니다.
-        if (IsItem(piece))
+        if (IsItem(piece) || reverseItem)
             Events.Add(new(0, InteractionEventKind.ConsumeItem, source, index, target, piece, result, heading));
         if (piece == Wind)
         {
@@ -154,10 +157,17 @@ internal sealed class InteractionBoard
             Events.Add(new(0, ChangeKind(target, result), source, index, target, piece, result, heading));
             Events.Add(new(0, InteractionEventKind.Remove, index, other, Hole, piece, Empty, heading));
         }
-        else if (result == target)
+        else if (result == (reverseItem ? piece : target))
         {
+            var spreadPiece = reverseItem ? piece : target;
+            if (reverseItem)
+            {
+                // 물 원소 칸으로 진입한 중심 장애물만 기존 이동 가능 상태를 유지합니다.
+                Cells[index] = piece;
+                Mobile[index] = true;
+            }
             Events.Add(new(0, InteractionEventKind.Spread, source, index, target, piece, result, heading));
-            Spread(index, target, heading, -1);
+            Spread(index, spreadPiece, heading, -1);
             return ResolveWaves(index);
         }
         else Events.Add(new(0, ChangeKind(target, result), source, index, target, piece, result, heading));

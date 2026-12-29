@@ -157,5 +157,26 @@ public sealed class InteractionEventTests
         Assert.IsEmpty(board.Events);
     }
 
+    /// <summary>이동 가능 장애물을 원소로 밀 때 원소 소모와 결과 또는 확산 이벤트가 기록되는지 확인합니다.</summary>
+    [TestCase(Ice, Fire, Puddle)]
+    [TestCase(Tree, Fire, Pit)]
+    [TestCase(Tree, Dirt, Grass)]
+    [TestCase(Rock, Grass, Empty)]
+    public void ReverseObstacleIntoItemRecordsConsumptionAndResult(object incoming, object before, object after)
+    {
+        var piece = (InteractionPiece)incoming;
+        var target = (InteractionPiece)before;
+        var result = (InteractionPiece)after;
+        var board = Setup(piece, target);
+        var next = board.Plan(CubeEdge.East, out _);
+        Assert.IsNotNull(next);
+        Assert.AreEqual(2, next.Events.Count);
+        Assert.AreEqual(ConsumeItem, next.Events[0].Kind);
+        var hit = next.Events[1];
+        Assert.AreEqual((0, At(1), At(2), CubeEdge.East), (hit.Wave, hit.SourceTile, hit.Tile, hit.Direction));
+        Assert.AreEqual((piece, target, result), (hit.SourcePiece, hit.BeforePiece, hit.AfterPiece));
+        Assert.AreEqual(result == Empty ? Remove : Transform, hit.Kind);
+    }
+
     #endregion
 }

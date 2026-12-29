@@ -1,0 +1,4 @@
+TestScene_JW의 NPC에 사망 후 Ghost, 재등장과 동시에 Spawn, 승리와 동시에 Win을 재생하도록 구현했다.
+원본 10개를 14시 51분부터 54분까지 지정 폴더에 백업하고 해시를 대조했다. Npc.prefab에 Effect 자식을 연결하고 NPC_Effect.controller와 메타 파일을 생성했다. NPC.controller에 Ghost와 속도 파라미터를 추가했다. 신규 클립 세 개와 단발 검사에서 실패한 기존 Burst의 반복을 해제했다.
+Npc.cs는 사망 위치에서 Ghost를 0.8초 재생한 뒤 복구하고, Spawn과 Win을 각각 Restart 1초와 Victory 첫 주기 2초에 맞춘다. NpcAnimationChecks, NpcChecks, GameplayChecks를 갱신했다.
+TestScene_JW에서 네 방향 애니메이션, NPC 예제 15개와 첫 스테이지, 일반 모드 회귀와 게임 상태 연동, 비활성화 후 잔상 검사를 통과했다. 편집 모드 NPC 논리 검사 및 LiveNpcPositionReplacesBoardMarker 통과. Unity 최종 콘솔과 보조 빌드 오류 및 경고 0건. 씬 변경 없음. 실제 클리어 UI와 이펙트의 시각적 겹침은 육안으로 확인하지 않았다.

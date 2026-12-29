@@ -102,6 +102,11 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         _transition = GetComponent<CubeTransition>();
         _preview = GetComponent<CubePreviewController>();
         _player.GetComponent<SpriteRenderer>().sortingOrder = 2;
+        if (!_player.TryGetComponent<ObjectShadow>(out _))
+        {
+            var shadow = _player.gameObject.AddComponent<ObjectShadow>();
+            shadow.Configure(new Vector2(0f, -0.38f), new Vector2(0.54f, 0.22f), new Color(0f, 0f, 0f, 0.34f));
+        }
         for (var i = 0; i < _faces.Length; i++)
         {
             var root = new GameObject(((FaceType)i).ToString());
@@ -261,6 +266,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         if (_observer) _observer.enabled = false;
         else if (_player) _player.GetComponent<SpriteRenderer>().enabled = false;
         if (_actor) _actor.GetComponent<SpriteRenderer>().enabled = false;
+        PrepareNpcFacing(to, orientation);
         _transition.PrepareFaces(from, to, _faces, orientation, StepVector(screen));
     }
 
@@ -350,6 +356,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         if (_plan.ChangesFace)
         {
             _nextOrientation = CubeOrientation.Align(screen, _plan.Arrival);
+            PrepareNpcFacing(CubeBoard.FaceOf(_plan.Target), _nextOrientation);
             _transition.Prepare(_plan, _faces, _nextOrientation, _offset, _player.transform, isNpc: false);
             BeginViewTransition();
         }
@@ -451,6 +458,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             if (knockback.ChangesFace)
             {
                 _knockbackNextOrientation = CubeOrientation.Align(kbScreen, knockback.Arrival);
+                PrepareNpcFacing(CubeBoard.FaceOf(knockback.Target), _knockbackNextOrientation);
                 _transition.Prepare(knockback, _faces, _knockbackNextOrientation, _knockbackOffset,
                     _player.transform, isNpc: false);
                 BeginViewTransition();
@@ -536,7 +544,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         var tile = new GameObject("Floor").AddComponent<SpriteRenderer>();
         tile.sprite = _tileSprite;
         tile.sharedMaterial = _tileMaterial;
-        tile.sortingOrder = -1;
+        tile.sortingOrder = -2;
         tile.transform.localScale = new Vector3(0.96f, 0.96f, 1f);
         Place(tile.transform, index);
 

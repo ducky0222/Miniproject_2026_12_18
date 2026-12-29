@@ -7,7 +7,7 @@ public class Npc : MonoBehaviour
     #region Constants and Fields
 
     /// <summary>플레이어와 같은 Animator 행동 번호를 사용하며 밀기는 제외합니다.</summary>
-    public enum NpcAction { Idle = 0, Walk = 1, Turn = 3, Burst = 4, Fade = 5, Restart = 6, Victory = 7 }
+    public enum NpcAction { Idle = 0, Walk = 1, Turn = 3, Burst = 4, Fade = 5, Restart = 6, Victory = 7, Ghost = 8 }
     /// <summary>화면 방향별 Animator 파라미터 값입니다.</summary>
     public enum NpcDirection { Down, Left, Right, Up }
 
@@ -27,6 +27,21 @@ public class Npc : MonoBehaviour
     private readonly float[] _restartLengths = new float[4];
     // 승리 클립의 원본 길이를 보관합니다.
     private float _victoryLength;
+    // 사망 후 본체에서 재생할 영혼 클립의 길이와 속도 파라미터입니다.
+    private float _ghostLength;
+    private static readonly int GhostSpeedHash = Animator.StringToHash("GhostSpeed");
+    // 본체의 동작과 함께 시작하는 자식 이펙트 상태입니다.
+    private static readonly int SpawnHash = Animator.StringToHash("Base Layer.Spawn");
+    private static readonly int WinHash = Animator.StringToHash("Base Layer.Win");
+    // 사망 위치에서 영혼을 표시한 뒤 배치를 복구합니다.
+    [Header("사망 및 이펙트 설정")]
+    [Tooltip("폭발 또는 소멸 후 영혼을 표시하는 시간(초)입니다.")]
+    [SerializeField, Min(0.05f)] private float _ghostDuration = 0.8f;
+    // 본체와 동시에 재생할 자식의 애니메이터와 렌더러입니다.
+    [Tooltip("Effect 자식의 Animator를 연결합니다.")]
+    [SerializeField] private Animator _effectAnimator;
+    [Tooltip("Effect 자식의 SpriteRenderer를 연결합니다.")]
+    [SerializeField] private SpriteRenderer _effectRenderer;
     // 다음 타일로 이동하기 전에 제자리에서 회전할 시간입니다.
     [Header("방향 전환 설정")]
     [Tooltip("NPC가 90도 회전을 마치고 걷기까지 걸리는 시간(초)입니다.")]
@@ -87,6 +102,8 @@ public class Npc : MonoBehaviour
     private void Awake()
     {
         _animator = GetComponent<Animator>();
+        _sprite = GetComponent<SpriteRenderer>();
+        _baseColor = _sprite.color;
         var controller = _animator.runtimeAnimatorController;
         if (!controller) return;
         foreach (var clip in controller.animationClips)
@@ -98,6 +115,7 @@ public class Npc : MonoBehaviour
             if (key == "Restart_R") { _restartLengths[(int)NpcDirection.Right] = clip.length; continue; }
             if (key == "Restart_U") { _restartLengths[(int)NpcDirection.Up] = clip.length; continue; }
             if (key == "NPC_Victory") { _victoryLength = clip.length; continue; }
+            if (key == "NPC_Ghost") { _ghostLength = clip.length; continue; }
             if (key.Length != 8 || !key.StartsWith("Turn_") || key[6] != '_') continue;
             int from = DirectionCodes.IndexOf(key[5]);
             int to = DirectionCodes.IndexOf(key[7]);
@@ -105,16 +123,29 @@ public class Npc : MonoBehaviour
         }
     }
 
-    /// <summary>면 전환이나 재배치로 다시 표시될 때 저장된 시선을 복구합니다.</summary>
-    private void OnEnable() => ApplyAnimation();
+    /// <summary>면 전환이나 재배치로 다시 표시될 때 저장된 시선을 즉시 복구합니다.</summary>
+    private void OnEnable()
+    {
+        ApplyAnimation();
+        if (_animator && _animator.isActiveAndEnabled && _animator.runtimeAnimatorController)
+            _animator.Update(0f);
+    }
 
-    private void OnDisable() => EndEdgeStep();
+    /// <summary>풀 반환 시 모서리 보행과 자식 이펙트를 정리합니다.</summary>
+    private void OnDisable()
+    {
+        EndEdgeStep();
+        StopEffect();
+    }
 
     /// <summary>등장 완료 시 대기 전환, 승리 전 회전 완료 시 다음 회전 또는 승리 전환을 처리합니다.</summary>
     private void Update()
     {
         if (CurrentAction == NpcAction.Restart) AdvanceRestart();
         else if (_victoryStateHash != 0) AdvanceVictory();
+        if (_effectAnimator && _effectAnimator.isActiveAndEnabled &&
+            _effectAnimator.GetCurrentAnimatorStateInfo(0).normalizedTime >= 1f)
+            StopEffect();
     }
 
     #endregion
@@ -156,6 +187,7 @@ public class Npc : MonoBehaviour
         CurrentAction = NpcAction.Restart;
         _restartStateHash = Animator.StringToHash($"Restart_{DirectionCodes[(int)CurrentDirection]}");
         ApplyAnimation();
+        PlayEffect(SpawnHash, RestartDuration);
     }
 
     /// <summary>등장 애니메이션 재생 완료 여부를 확인하고 끝나면 대기 상태로 전환합니다.</summary>
@@ -259,8 +291,16 @@ public class Npc : MonoBehaviour
     {
         var state = _animator.GetCurrentAnimatorStateInfo(0);
         if (state.shortNameHash != _deathStateHash || state.normalizedTime < 1f) return false;
-        if (CurrentAction != NpcAction.Turn) return true;
-        BeginDeath(false);
+        if (CurrentAction == NpcAction.Turn)
+        {
+            BeginDeath(false);
+            return false;
+        }
+        if (CurrentAction == NpcAction.Ghost || _ghostLength <= 0f) return true;
+        CurrentAction = NpcAction.Ghost;
+        _deathStateHash = Animator.StringToHash("Ghost");
+        _animator.SetFloat(GhostSpeedHash, _ghostLength / Mathf.Max(0.05f, _ghostDuration));
+        ApplyAnimation();
         return false;
     }
 
@@ -277,6 +317,7 @@ public class Npc : MonoBehaviour
             _animator.SetFloat(VictorySpeedHash, _victoryLength / VictoryDuration);
         CurrentAction = NpcAction.Victory;
         ApplyAnimation();
+        PlayEffect(WinHash, VictoryDuration);
     }
 
     /// <summary>승리 전 아래 방향 회전이 끝나면 다음 회전 또는 승리 애니메이션으로 전환합니다.</summary>
@@ -329,11 +370,35 @@ public class Npc : MonoBehaviour
     /// <summary>비활성 면에서 보관 중인 상태는 다음 활성화 시 동기화합니다.</summary>
     private void ApplyAnimation()
     {
+        StopEffect();
         EndEdgeStep();
         if (!_animator || !_animator.isActiveAndEnabled || !_animator.runtimeAnimatorController) return;
         _animator.SetInteger(PreviousHash, (int)PreviousDirection);
         _animator.SetInteger(DirectionHash, (int)CurrentDirection);
         _animator.SetInteger(ActionHash, (int)CurrentAction);
+    }
+
+    /// <summary>본체보다 한 단계 앞에서 지정한 시간 동안 이펙트를 한 번 재생합니다.</summary>
+    /// <param name="state">자식 애니메이터의 전체 상태 경로 해시입니다.</param>
+    /// <param name="duration">본체 동작 한 주기의 길이(초)입니다.</param>
+    private void PlayEffect(int state, float duration)
+    {
+        if (!_effectAnimator || !_effectRenderer || !_effectAnimator.runtimeAnimatorController ||
+            !isActiveAndEnabled) return;
+        _effectRenderer.sortingLayerID = _sprite.sortingLayerID;
+        _effectRenderer.sortingOrder = _sprite.sortingOrder + 1;
+        _effectAnimator.gameObject.SetActive(true);
+        _effectAnimator.speed = 1f;
+        _effectAnimator.Play(state, 0, 0f);
+        _effectAnimator.Update(0f);
+        _effectAnimator.speed = _effectAnimator.GetCurrentAnimatorStateInfo(0).length / duration;
+    }
+
+    /// <summary>동작이 끝나거나 중단되면 자식을 숨겨 마지막 프레임이 남지 않도록 합니다.</summary>
+    private void StopEffect()
+    {
+        if (_effectAnimator && _effectAnimator.gameObject.activeSelf)
+            _effectAnimator.gameObject.SetActive(false);
     }
 
     #endregion

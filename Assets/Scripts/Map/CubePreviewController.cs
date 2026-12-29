@@ -130,6 +130,24 @@ public sealed class CubePreviewController : MonoBehaviour
         _restoreRequested = false;
     }
 
+    /// <summary>화면 기준 방향(상·우·하·좌)에 해당하는 회전 버튼을 반환합니다.</summary>
+    /// <param name="screen">찾을 화면 기준 방향입니다.</param>
+    /// <returns>해당 방향의 회전 버튼이며 연결되지 않았으면 null입니다.</returns>
+    internal Button GetRotationButton(CubeEdge screen)
+    {
+        if (_rotationButtons == null) return null;
+        foreach (var button in _rotationButtons)
+        {
+            if (!button) continue;
+            var pos = button.GetComponent<RectTransform>().anchoredPosition;
+            var edge = Mathf.Abs(pos.x) >= Mathf.Abs(pos.y)
+                ? (pos.x >= 0f ? CubeEdge.East : CubeEdge.West)
+                : (pos.y >= 0f ? CubeEdge.North : CubeEdge.South);
+            if (edge == screen) return button;
+        }
+        return null;
+    }
+
     /// <summary>스테이지 재배치나 컴포넌트 비활성화 전에 연출을 정리합니다.</summary>
     /// <param name="publish">곧바로 보드를 다시 배치하는 경우 중간 화면 알림을 생략합니다.</param>
     internal void CancelPreview(bool publish = true)

@@ -67,10 +67,24 @@ public sealed partial class PlayableCubemap
         private float _waveDuration = 0.18f;
         [SerializeField, Min(0), Tooltip("보이는 두 단계 사이의 간격(초)입니다.")]
         private float _waveInterval = 0.03f;
-        [SerializeField, Min(0), Tooltip("퇴장 구간 안에서 원소가 사라지는 최대 시간(초)입니다.")]
-        private float _itemDisappearDuration = 0.15f;
+        // 원소 사용 클립은 장애물 반응과 동시에 시작하고 퇴장 구간 안에 끝냅니다.
+        [SerializeField, Min(0), Tooltip("원소 사용 클립의 최대 재생 시간(초)입니다. 퇴장 구간이 짧으면 그 길이에 맞춥니다.")]
+        private float _itemReleaseDuration = 0.5f;
         [SerializeField, Min(0), Tooltip("퇴장 구간 안에서 장애물이 낙하하는 최대 시간(초)입니다.")]
         private float _holeFallDuration = 0.25f;
+        // 함정이 작아지는 동안 그림 중심이 아래로 이동하는 거리를 보정합니다.
+        [Header("바위 침강 연출")]
+        [SerializeField, Min(0f), Tooltip("바위가 아래로 이동하는 최대 거리입니다. 0이면 위치 보정을 끕니다.")]
+        private float _rockSinkOffsetY = 0.19f;
+        // 두 함정의 소멸 프레임에서 측정한 중심 이동량을 0~1로 환산했습니다.
+        [SerializeField, Tooltip("가로축은 퇴장 진행률, 세로축은 아래로 이동할 거리의 비율입니다.")]
+        private AnimationCurve _rockSinkCurve = new AnimationCurve(
+            new Keyframe(0f, 0f, 0f, 0.4f),
+            new Keyframe(0.25f, 0.14f, 0.68f, 0.68f),
+            new Keyframe(0.50f, 0.34f, 1f, 1f),
+            new Keyframe(0.75f, 0.65f, 1.55f, 1.55f),
+            new Keyframe(0.83f, 0.81f, 1.5f, 1.5f),
+            new Keyframe(1f, 1f, 1.1f, 0f));
         // 연출 길이가 바뀌어도 동일한 성장 비율에서 밀려납니다.
         [SerializeField, Range(0f, 1f), Tooltip("장애물 생성 중 넉백 시작 비율입니다. 0은 생성 시작, 1은 생성 완료입니다.")]
         private float _knockbackStartRatio = 0.2f;
@@ -240,10 +254,14 @@ public sealed partial class PlayableCubemap
         {
             var type = InteractionVisualResolver.Exit(hit, piece);
             if (!item || !item.Visual || !type.HasValue) return;
-            if (type == MapObjectAnimationType.ConsumeItem) seconds = Mathf.Min(seconds, _itemDisappearDuration);
+            if (type == MapObjectAnimationType.ConsumeItem) seconds = Mathf.Min(seconds, _itemReleaseDuration);
             if (type == MapObjectAnimationType.HoleFall) seconds = Mathf.Min(seconds, _holeFallDuration);
             _active.Add(item);
-            item.Visual.PlayExit(type.Value, seconds);
+            if (piece == InteractionPiece.Rock && type == MapObjectAnimationType.Sink &&
+                hit.BeforePiece is InteractionPiece.Puddle or InteractionPiece.Pit && _rockSinkOffsetY > 0f)
+                item.Visual.PlayRockSink(seconds, _rockSinkOffsetY, _rockSinkCurve);
+            else
+                item.Visual.PlayExit(type.Value, seconds);
         }
 
         /// <summary>흙 소모 또는 직접 낙하가 끝난 뒤 입구에 이미 있는 구멍만 닫습니다.</summary>

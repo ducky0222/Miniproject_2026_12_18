@@ -44,20 +44,6 @@ public sealed partial class PlayableCubemap
 
     #region Internal Methods
 
-    /// <summary>인접면 칸에 표시할 원본 렌더러를 찾습니다. 이동 중인 NPC는 출발 칸에서 대여한 인스턴스를 유지합니다.</summary>
-    /// <param name="hit">현재 관찰자가 확정한 한 줄의 탐색 결과입니다.</param>
-    /// <returns>표시할 대상이 없거나 이미 반환된 경우 null입니다.</returns>
-    internal UnityEngine.SpriteRenderer AdjacentSource(AdjacentObjectScanner.Hit hit)
-    {
-        if (hit.Kind == AdjacentObjectScanner.Target.None) return null;
-        if (hit.Kind == AdjacentObjectScanner.Target.Player)
-            return _player ? _player.GetComponent<UnityEngine.SpriteRenderer>() : null;
-
-        int index = hit.Kind == AdjacentObjectScanner.Target.Npc && _run != null ? _npcStart : hit.Index;
-        var item = _objects[index];
-        return item ? item.Renderer : null;
-    }
-
     /// <summary>회전 도중 같은 화면에서 시작 알림이 반복되지 않도록 합니다.</summary>
     internal void BeginViewTransition()
     {
@@ -84,14 +70,17 @@ public sealed partial class PlayableCubemap
         if (boardChanged) BoardChanged?.Invoke();
     }
 
-    /// <summary>확정된 화면 기준으로 탐색하며 실행 중에는 실제 캐릭터 위치를 사용합니다.</summary>
-    /// <param name="results">인접면 슬롯 20개를 담을 재사용 버퍼입니다.</param>
+    /// <summary>확정된 화면 기준으로 Goal과 NPC의 화면 바깥 방향을 탐색합니다.</summary>
+    /// <param name="snapshot">계산된 Goal과 NPC 마커 스냅샷입니다.</param>
     /// <returns>초기화 전이거나 회전 중이면 탐색하지 않고 거짓을 반환합니다.</returns>
-    internal bool TryScanAdjacent(Span<AdjacentObjectScanner.Hit> results)
+    internal bool TryScanAdjacent(out AdjacentObjectScanner.Snapshot snapshot)
     {
-        if (_interaction == null || _viewTransitioning) return false;
-        AdjacentObjectScanner.Scan(_interaction, _displayFace, _displayOrientation, results,
-            _run == null ? _interaction.Player : _observerIndex, _run?.Position);
+        if (_interaction == null || _viewTransitioning)
+        {
+            snapshot = default;
+            return false;
+        }
+        snapshot = AdjacentObjectScanner.Scan(_interaction, _displayFace, _displayOrientation, _run?.Position);
         return true;
     }
 

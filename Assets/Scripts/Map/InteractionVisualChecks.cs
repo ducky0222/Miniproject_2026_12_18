@@ -150,9 +150,31 @@ public sealed partial class PlayableCubemap
                 Step();
                 CompleteInteraction();
             }
+            var pushed = _objects[12];
             Step();
             var expected = InteractionExamples.Cases[n].Expected;
             _visualPlayer.Tick(this, 0.13f);
+            if (n is 18 or 19 or 26 or 27 or 28)
+            {
+                var visual = pushed.Visual;
+                var origin = LocalPosition(13);
+                var down = visual.transform.localRotation * Vector3.down;
+                var scale = visual.transform.localScale;
+                var color = pushed.Renderer.color;
+                bool sinkingRock = n is 26 or 27;
+                void CheckDepth(float progress, float depth)
+                {
+                    visual.SampleRockSink(progress);
+                    var target = origin + down * (sinkingRock ? depth : 0f);
+                    if (Vector3.Distance(visual.transform.localPosition, target) > 0.005f ||
+                        visual.transform.localScale != scale || pushed.Renderer.color != color)
+                        throw new InvalidOperationException($"침강 위치 또는 외형 오류 · {n} · {progress}");
+                }
+                CheckDepth(0f, 0f);
+                CheckDepth(0.5f, 0.066f);
+                CheckDepth(0.83f, 0.156f);
+                CheckDepth(0.75f, 0.125f);
+            }
             if (_interaction.Cells[13] != expected)
                 throw new InvalidOperationException($"임시 그림이 보드를 변경했습니다 · {n}");
             if (n is 11 or 17 or 21 or 25)
@@ -177,6 +199,8 @@ public sealed partial class PlayableCubemap
                     throw new InvalidOperationException($"기본 이미지 등장 연출 누락 · {n}");
             }
             _visualPlayer.Tick(this, 1f);
+            if (n is 26 or 27 && pushed && pushed.transform.localPosition != LocalPosition(13))
+                throw new InvalidOperationException($"침강 후 위치 복구 실패 · {n}");
             if (n is 0 or 4 or 12 or 20 or 22 or 24) Expect(13, expected, "Idle");
             if (IsInteractionPlaying) throw new InvalidOperationException($"연출 종료 실패 · {n}");
             for (int i = 0; i < _objects.Length; i++)

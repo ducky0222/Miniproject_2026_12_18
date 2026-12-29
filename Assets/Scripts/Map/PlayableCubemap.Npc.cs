@@ -87,7 +87,7 @@ public sealed partial class PlayableCubemap
         _observerDelay = 0f;
         // SYS-02/06: NPC 시작 시에는 일반 외형을 유지하고 관찰 모드 진입 시 반투명화합니다.
         _observer.color = _playerColor;
-        _transition.Register(_npcStart, _tiles[_npcStart], null);
+        _transition.Register(_npcStart, _tiles[_npcStart], null, _goals[_npcStart] ? _goals[_npcStart].Renderer : null);
         item.transform.SetParent(transform, true);
         _actor.Begin(item.Renderer);
         Focus(CubeBoard.FaceOf(_npcStart), default);
@@ -95,6 +95,7 @@ public sealed partial class PlayableCubemap
         _observer.enabled = CubeBoard.FaceOf(_observerIndex) == CurrentFace;
         _player.transform.position = _faces[(int)CurrentFace].TransformPoint(LocalPosition(_observerIndex));
         _actor.Display(transform.TransformPoint(LocalPosition(_npcStart)));
+        RefreshGoalOverlaps();
         if (_manager) _manager.TryTransition(GameAction.StartNpc, true);
         PrepareNpc();
         CommitBoard();
@@ -176,7 +177,10 @@ public sealed partial class PlayableCubemap
                 ? Quaternion.AngleAxis(-90 * orientation.QuarterTurns, Vector3.forward) : Quaternion.identity;
         }
         for (var i = 0; i < _objects.Length; i++)
+        {
             if (_objects[i]) _objects[i].transform.rotation = Quaternion.identity;
+            if (_goals[i]) _goals[i].transform.rotation = Quaternion.identity;
+        }
     }
 
     /// <summary>면을 넘어갈 걸음은 플레이어와 동일한 방향 변환으로 회전을 준비합니다.</summary>
@@ -334,6 +338,7 @@ public sealed partial class PlayableCubemap
         }
         if (step.ChangesFace) _actor.EndEdgeStep();
         _run.Arrive();
+        RefreshGoalOverlaps();
         PrepareNpc();
         CommitBoard();
         CompleteClearIfNeeded();
@@ -365,6 +370,7 @@ public sealed partial class PlayableCubemap
             _orientation = CubeOrientation.Align(screen, step.Arrival);
         }
         _run.Arrive();
+        RefreshGoalOverlaps();
         if (_run.State != NpcState.Moving)
         {
             _preview.CancelPreview(publish: false);
@@ -399,8 +405,13 @@ public sealed partial class PlayableCubemap
     private void CompleteClearIfNeeded()
     {
         if (_run.State != NpcState.Cleared) return;
-        var goal = _objects[_run.Position];
-        if (goal && goal.TryGetComponent<Goal>(out var view)) view.Celebrate();
+        RefreshGoalOverlaps();
+        var goal = _goals[_run.Position];
+        if (goal && goal.TryGetComponent<Goal>(out var view))
+        {
+            view.Celebrate();
+            _transition.RegisterGoal(_run.Position, goal.Renderer);
+        }
         if (_manager) _manager.TryTransition(GameAction.Clear);
         StageCleared?.Invoke();
     }
@@ -423,6 +434,7 @@ public sealed partial class PlayableCubemap
                 _observerOrientation = _orientation;
                 _observerDelay = 0.2f;
                 DisplayObserver();
+                RefreshGoalOverlaps();
                 CommitBoard();
                 return;
             }

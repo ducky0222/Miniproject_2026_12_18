@@ -23,7 +23,8 @@ public sealed partial class PlayableCubemap
         try
         {
             map.CheckInteractionVisuals();
-            return "웨이브 순서, 동시 생성, 입력 제한, 복구, 일시정지, 넉백 검증 완료";
+            map.CheckReactionStages();
+            return "웨이브 순서, 동시 생성, 입력 제한, 복구, 일시정지, 넉백, 반응 29종과 구멍 중간 단계 검증 완료";
         }
         finally
         {
@@ -69,7 +70,7 @@ public sealed partial class PlayableCubemap
             Require(IsInteractionPlaying && CanUndo && !CanStartNpc && !StartNpc() &&
                 !TryBeginStep(Vector2.up, 4, out _), "재생 중 입력");
             Require(_interaction.Cells[7] == InteractionPiece.Pit &&
-                _objects[7].Definition == DefinitionFor(InteractionPiece.Tree, false), "판정과 표시 분리");
+                _objects[7].Definition == DefinitionFor(InteractionPiece.Tree), "판정과 표시 분리");
             _visualPlayer.Tick(this, 0.30f);
             Require(_objects[7].GetComponent<Animator>().GetCurrentAnimatorStateInfo(0).IsName("Burn"), "연쇄 연소");
             _visualPlayer.Tick(this, 0.10f);
@@ -94,8 +95,25 @@ public sealed partial class PlayableCubemap
             ShowBoard(InteractionExamples.Create(3), CubeEdge.East);
             Step();
             Require(IsInteractionPlaying && _interaction.HasKnockback, "넉백 연출");
-            CompleteInteraction();
+            UndoStep();
+            Require(!IsInteractionPlaying && _interaction.Cells[12] == InteractionPiece.Water, "성장 전 복구");
+            Step();
+            _visualPlayer.Tick(this, 0.35f);
+            UndoStep();
+            Require(!IsInteractionPlaying && _interaction.Cells[12] == InteractionPiece.Water &&
+                _player.transform.position == _faces[(int)CurrentFace].TransformPoint(LocalPosition(11)), "넉백 도중 복구");
+            Step();
+            _visualPlayer.Tick(this, 0.35f);
+            RequestPause();
+            Require(!IsInteractionPlaying && _player.transform.position ==
+                _faces[(int)CurrentFace].TransformPoint(LocalPosition(11)), "넉백 일시정지 스킵");
+            RequestResume();
             Require(_objects[12] && CanAcceptStep, "넉백 결과");
+            UndoStep();
+            Step();
+            _visualPlayer.Tick(this, 0.35f);
+            RestartStage();
+            Require(!IsInteractionPlaying && !_knockbackStarted, "넉백 도중 초기화");
         }
         finally
         {
@@ -103,6 +121,83 @@ public sealed partial class PlayableCubemap
             InteractionStarted -= Begin;
             InteractionCompleted -= End;
         }
+    }
+
+    /// <summary>실제 풀을 사용해 중간 단계에서도 판정 데이터가 바뀌지 않는지 확인합니다.</summary>
+    private void CheckReactionStages()
+    {
+        void Step()
+        {
+            if (!TryBeginStep(Vector2.right, 4f, out var seconds))
+                throw new InvalidOperationException("반응 검사 중 이동 실패");
+            AnimateStep(seconds, AnimationCurve.Linear(0, 0, 1, 1));
+            FinishStep();
+        }
+
+        void Expect(int tile, InteractionPiece piece, string state)
+        {
+            var item = _objects[tile];
+            if (!item || item.Definition != DefinitionFor(piece) ||
+                !item.GetComponent<Animator>().GetCurrentAnimatorStateInfo(0).IsName(state))
+                throw new InvalidOperationException($"표시 불일치 · {tile} {piece} {state}");
+        }
+
+        for (int n = 0; n < 29; n++)
+        {
+            ShowBoard(InteractionExamples.Create(n), CubeEdge.East);
+            if (n >= 17)
+            {
+                Step();
+                CompleteInteraction();
+            }
+            Step();
+            var expected = InteractionExamples.Cases[n].Expected;
+            _visualPlayer.Tick(this, 0.13f);
+            if (_interaction.Cells[13] != expected)
+                throw new InvalidOperationException($"임시 그림이 보드를 변경했습니다 · {n}");
+            if (n is 11 or 17 or 21 or 25)
+                Expect(13, InteractionPiece.Hole, "Fade");
+            else if (_objects[13] && _objects[13].Definition == DefinitionFor(InteractionPiece.Hole) &&
+                _objects[13].GetComponent<Animator>().GetCurrentAnimatorStateInfo(0).IsName("Fade"))
+                throw new InvalidOperationException($"직접 낙하가 아닌 구멍 소멸 · {n}");
+            _visualPlayer.Tick(this, 0.07f);
+            if (n == 0) Expect(13, InteractionPiece.Ice, "Melt");
+            if (n == 4) Expect(13, InteractionPiece.Tree, "Condense");
+            if (n is 1 or 9 or 10) Expect(13, expected, "Fill");
+            if (expected == InteractionPiece.Dirt)
+            {
+                Expect(13, expected, "Spawn");
+                var clips = _objects[13].GetComponent<Animator>().GetCurrentAnimatorClipInfo(0);
+                if (clips.Length != 1 || clips[0].clip.name != "Earth_Spawn" || clips[0].clip.isLooping)
+                    throw new InvalidOperationException("흙 생성 클립 또는 반복 설정 오류");
+            }
+            if (n == 14)
+            {
+                if (_objects[13].transform.localScale != Vector3.zero)
+                    throw new InvalidOperationException($"기본 이미지 등장 연출 누락 · {n}");
+            }
+            _visualPlayer.Tick(this, 1f);
+            if (n is 0 or 4 or 12 or 20 or 22 or 24) Expect(13, expected, "Idle");
+            if (IsInteractionPlaying) throw new InvalidOperationException($"연출 종료 실패 · {n}");
+            for (int i = 0; i < _objects.Length; i++)
+            {
+                var item = _objects[i];
+                var definition = DefinitionFor(_interaction.Cells[i]);
+                if (definition ? !item || item.Definition != definition ||
+                    item.transform.localScale != definition.Prefab.transform.localScale : item)
+                    throw new InvalidOperationException($"최종 표시 불일치 · {n} {i}");
+                var goal = _goals[i];
+                if (_interaction.Goals[i] ? !goal || goal.Definition.ObjectType != MapObjectType.Goal : goal)
+                    throw new InvalidOperationException($"최종 목표 표시 불일치 · {n} {i}");
+            }
+        }
+
+        ShowBoard(InteractionExamples.Create(1), CubeEdge.East);
+        Step();
+        _visualPlayer.Tick(this, 0.11f);
+        UndoStep();
+        Expect(13, InteractionPiece.Tree, "DefaultPose");
+        Expect(12, InteractionPiece.Fire, "Idle");
     }
 
     #endregion

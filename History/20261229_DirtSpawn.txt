@@ -1,0 +1,4 @@
+요청 — 흙 생성 애니메이션을 기존 방식으로 연결.
+구현 — Earth_Spawn 48프레임의 순서를 확인하고 반복을 해제했다. Dirt.controller의 Idle을 유지하고 Spawn에 새 클립을 연결했다. InteractionVisualChecks의 기존 확대 검사 대신 물과 불구덩이 반응에서 흙 생성 클립의 이름, 반복 여부, 대기 복귀를 검사한다. MapObjectVisual의 설명도 갱신했다.
+검증 — EditMode 전체 및 TestScene_JW PlayMode 반응 29종 검증 통과. dotnet 에디터 빌드와 Unity 컴파일 성공. 콘솔 c3e59c625b85472d97728581b93e1147 커서 12~18 오류·경고 없음. 플레이 종료. 씬·프리팹 변경 없음.
+백업 — C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\DirtSpawn_20261229_0942 원본 4개 해시 일치.

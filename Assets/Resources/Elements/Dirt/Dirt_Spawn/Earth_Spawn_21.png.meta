@@ -1,0 +1,663 @@
+fileFormatVersion: 2
+guid: 5cffede22d8b9424ba9295a1b013889b
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7803799051847551969
+    second: Earth_Spawn_21_0
+  - first:
+      213: 7712476589693292399
+    second: Earth_Spawn_21_1
+  - first:
+      213: -62523851984305549
+    second: Earth_Spawn_21_2
+  - first:
+      213: 2295344543508464019
+    second: Earth_Spawn_21_3
+  - first:
+      213: -7282190220362250082
+    second: Earth_Spawn_21_4
+  - first:
+      213: 4595538665856485850
+    second: Earth_Spawn_21_5
+  - first:
+      213: -4154262784362801834
+    second: Earth_Spawn_21_6
+  - first:
+      213: 3940876646117197915
+    second: Earth_Spawn_21_7
+  - first:
+      213: -1102454502836679672
+    second: Earth_Spawn_21_8
+  - first:
+      213: 7679570505846948732
+    second: Earth_Spawn_21_9
+  - first:
+      213: -7312419016824614575
+    second: Earth_Spawn_21_10
+  - first:
+      213: -4950488124201204017
+    second: Earth_Spawn_21_11
+  - first:
+      213: -1846092399638906943
+    second: Earth_Spawn_21_12
+  - first:
+      213: 6819783696753490069
+    second: Earth_Spawn_21_13
+  - first:
+      213: 7617824375611810848
+    second: Earth_Spawn_21_14
+  - first:
+      213: 397317287674174420
+    second: Earth_Spawn_21_15
+  - first:
+      213: 6939894604491478799
+    second: Earth_Spawn_21_16
+  - first:
+      213: -8373683300475819478
+    second: Earth_Spawn_21_17
+  - first:
+      213: -1986233265050078367
+    second: Earth_Spawn_21_18
+  - first:
+      213: -1645804103577349996
+    second: Earth_Spawn_21_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 512
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Earth_Spawn_21_0
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 164
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1eb47ef24e9ac4c60800000000000000
+      internalID: 7803799051847551969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Spawn_21_1
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 158
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6f4f2b8898380b60800000000000000
+      internalID: 7712476589693292399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Spawn_21_2
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 154
+        width: 16
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3728c7c43eed12ff0800000000000000
+      internalID: -62523851984305549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Spawn_21_3
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 141
+        width: 64
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39104f873b3badf10800000000000000
+      internalID: 2295344543508464019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Spawn_21_4
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 127
+        width: 52
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e980c78c39670fa90800000000000000
+      internalID: -7282190220362250082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Spawn_21_5
+      rect:
+        serializedVersion: 2
+        x: 199
+        y: 160
+        width: 26
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad9c2f18112a6cf30800000000000000
+      internalID: 4595538665856485850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Spawn_21_6
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 134
+        width: 15
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6551e6202081956c0800000000000000
+      internalID: -4154262784362801834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Spawn_21_7
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 142
+        width: 16
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b58c2731e6ec0b630800000000000000
+      internalID: 3940876646117197915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Spawn_21_8
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 152
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80cc361887b43b0f0800000000000000
+      internalID: -1102454502836679672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Spawn_21_9
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 28
+        width: 201
+        height: 116
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c73039cdfa0539a60800000000000000
+      internalID: 7679570505846948732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Spawn_21_10
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 136
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1519b55a5a1158a90800000000000000
+      internalID: -7312419016824614575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Spawn_21_11
+      rect:
+        serializedVersion: 2
+        x: 83
+        y: 139
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc68234a7455c4bb0800000000000000
+      internalID: -4950488124201204017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Spawn_21_12
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 135
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c779f85ebc5166e0800000000000000
+      internalID: -1846092399638906943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Spawn_21_13
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 129
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 598fdf1b32db4ae50800000000000000
+      internalID: 6819783696753490069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Spawn_21_14
+      rect:
+        serializedVersion: 2
+        x: 209
+        y: 123
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02467ad98e2f7b960800000000000000
+      internalID: 7617824375611810848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Spawn_21_15
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 97
+        width: 14
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4dbd0f2d7fd838500800000000000000
+      internalID: 397317287674174420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Spawn_21_16
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 84
+        width: 16
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f075d57af557f4060800000000000000
+      internalID: 6939894604491478799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Spawn_21_17
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 77
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2aa4856763bacb80800000000000000
+      internalID: -8373683300475819478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Spawn_21_18
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 62
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16330a37e5b7f64e0800000000000000
+      internalID: -1986233265050078367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Earth_Spawn_21_19
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 42
+        width: 16
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 490546c33ede829e0800000000000000
+      internalID: -1645804103577349996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Earth_Spawn_21_0: 7803799051847551969
+      Earth_Spawn_21_1: 7712476589693292399
+      Earth_Spawn_21_10: -7312419016824614575
+      Earth_Spawn_21_11: -4950488124201204017
+      Earth_Spawn_21_12: -1846092399638906943
+      Earth_Spawn_21_13: 6819783696753490069
+      Earth_Spawn_21_14: 7617824375611810848
+      Earth_Spawn_21_15: 397317287674174420
+      Earth_Spawn_21_16: 6939894604491478799
+      Earth_Spawn_21_17: -8373683300475819478
+      Earth_Spawn_21_18: -1986233265050078367
+      Earth_Spawn_21_19: -1645804103577349996
+      Earth_Spawn_21_2: -62523851984305549
+      Earth_Spawn_21_3: 2295344543508464019
+      Earth_Spawn_21_4: -7282190220362250082
+      Earth_Spawn_21_5: 4595538665856485850
+      Earth_Spawn_21_6: -4154262784362801834
+      Earth_Spawn_21_7: 3940876646117197915
+      Earth_Spawn_21_8: -1102454502836679672
+      Earth_Spawn_21_9: 7679570505846948732
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

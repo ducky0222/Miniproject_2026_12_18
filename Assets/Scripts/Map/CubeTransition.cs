@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 /// <summary>두 면을 직각으로 맞물려 회전시키고 오브젝트의 화면 방향과 명암을 보정합니다.</summary>
 [DisallowMultipleComponent]
@@ -64,6 +64,8 @@ public sealed class CubeTransition : MonoBehaviour
     private readonly (SpriteRenderer Sprite, Color Color)[] _tiles = new (SpriteRenderer, Color)[StageData.CellCount];
     // 전환 중 투명도를 변경할 렌더러와 기준 색상입니다.
     private readonly (SpriteRenderer Sprite, Color Color)[] _objects = new (SpriteRenderer, Color)[StageData.CellCount];
+    // 전환 중 투명도와 정립 방향을 함께 갱신할 목표 지점 렌더러와 기준 색상입니다.
+    private readonly (SpriteRenderer Sprite, Color Color)[] _goals = new (SpriteRenderer, Color)[StageData.CellCount];
     // 회전하면서 화면에서 사라질 면입니다.
     private Transform _outgoing;
     // 회전 후 정면이 될 면입니다.
@@ -110,6 +112,7 @@ public sealed class CubeTransition : MonoBehaviour
             var (tile, color) = _tiles[i];
             if (tile) tile.color = color;
             _objects[i] = default;
+            _goals[i] = default;
         }
     }
 
@@ -117,10 +120,20 @@ public sealed class CubeTransition : MonoBehaviour
     /// <param name="index">전체 칸 번호입니다.</param>
     /// <param name="tile">바닥 렌더러입니다.</param>
     /// <param name="item">배치한 오브젝트의 렌더러입니다. 빈칸이면 null입니다.</param>
-    public void Register(int index, SpriteRenderer tile, SpriteRenderer item)
+    /// <param name="goal">배치한 목표 지점의 렌더러입니다. 목표 칸이 아니면 null입니다.</param>
+    public void Register(int index, SpriteRenderer tile, SpriteRenderer item, SpriteRenderer goal = null)
     {
         _tiles[index] = (tile, tile.color);
         _objects[index] = item ? (item, item.color) : default;
+        _goals[index] = goal ? (goal, goal.color) : default;
+    }
+
+    /// <summary>목표 지점의 겹침 또는 강조 색상이 바뀐 뒤 면 전환 기준 색상을 갱신합니다.</summary>
+    /// <param name="index">전체 칸 번호입니다.</param>
+    /// <param name="goal">배치한 목표 지점의 렌더러입니다. 없으면 null입니다.</param>
+    public void RegisterGoal(int index, SpriteRenderer goal)
+    {
+        _goals[index] = goal ? (goal, goal.color) : default;
     }
 
     /// <summary>배치한 오브젝트의 렌더러를 새 칸으로 옮기고 정면 방향을 맞춥니다.</summary>
@@ -130,7 +143,7 @@ public sealed class CubeTransition : MonoBehaviour
     {
         _objects[target] = _objects[source];
         _objects[source] = default;
-        SetObject(target, 1f, Quaternion.identity);
+        SetRenderer(_objects[target], 1f, Quaternion.identity);
     }
 
     /// <summary>화면 방향에 수직인 회전축과 양쪽 면의 기준 자세를 저장합니다.</summary>
@@ -269,17 +282,18 @@ public sealed class CubeTransition : MonoBehaviour
         {
             var (tile, color) = _tiles[i];
             tile.color = color * new Color(poseLight, poseLight, poseLight, 1f);
-            SetObject(i, alpha, turn);
+            SetRenderer(_objects[i], alpha, turn);
+            SetRenderer(_goals[i], alpha, turn);
         }
     }
 
     /// <summary>면의 기울기와 가시성을 반영하고 설정에 따라 면 내부의 회전을 보정합니다.</summary>
-    /// <param name="index">오브젝트가 있는 칸입니다.</param>
+    /// <param name="entry">대상 렌더러와 기준 색상입니다.</param>
     /// <param name="alpha">원본 투명도에 곱할 값입니다.</param>
     /// <param name="turn">면 내부의 방향을 제외한 큐브의 회전입니다.</param>
-    private void SetObject(int index, float alpha, Quaternion turn)
+    private void SetRenderer((SpriteRenderer Sprite, Color Color) entry, float alpha, Quaternion turn)
     {
-        var (sprite, color) = _objects[index];
+        var (sprite, color) = entry;
         if (!sprite) return;
         if (_keepObjectsUpright) sprite.transform.rotation = turn;
         else sprite.transform.localRotation = Quaternion.identity;

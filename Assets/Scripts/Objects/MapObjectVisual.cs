@@ -140,7 +140,15 @@ public sealed class MapObjectVisual : MonoBehaviour
         Cache();
         Cancel();
         bool code = type is ConsumeItem or HoleFall;
-        if (!isActiveAndEnabled || seconds <= 0f || (!code && !PlayState(type)))
+        bool playable = isActiveAndEnabled && seconds > 0f;
+        if (playable && !code && !PlayState(type))
+        {
+            // 풀, 바위 등 전용 생성 클립이 없는 경우에만 현재 그림을 펼칩니다.
+            code = spawn && type == Spawn && IsAnimating;
+            playable = code;
+            if (code) PlayIdle();
+        }
+        if (!playable)
         {
             if (spawn) PlayIdle();
             else ShowSprite();
@@ -166,6 +174,11 @@ public sealed class MapObjectVisual : MonoBehaviour
     {
         float elapsed = 0f;
         var tint = _renderer.color;
+        if (_offsetApplied && spawn)
+        {
+            transform.localScale = Vector3.zero;
+            _renderer.color = new Color(tint.r, tint.g, tint.b, 0f);
+        }
         while (elapsed < seconds)
         {
             yield return null;
@@ -173,9 +186,10 @@ public sealed class MapObjectVisual : MonoBehaviour
             elapsed += Time.deltaTime;
             if (!_offsetApplied) continue;
             float t = Mathf.Clamp01(elapsed / seconds);
-            transform.localScale = _scale * (1f - t);
+            float visible = spawn ? Mathf.SmoothStep(0f, 1f, t) : 1f - t;
+            transform.localScale = _scale * visible;
             if (type == HoleFall) transform.localPosition = _position + Vector3.down * (0.25f * t * t);
-            _renderer.color = new Color(tint.r, tint.g, tint.b, tint.a * (1f - t));
+            _renderer.color = new Color(tint.r, tint.g, tint.b, tint.a * visible);
         }
         if (spawn) PlayIdle();
         else if (IsAnimating && !_offsetApplied)

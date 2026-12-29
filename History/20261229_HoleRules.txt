@@ -1,0 +1,4 @@
+요청 — 직접 밀어 낙하한 장애물만 구멍을 메우고 변환과 중복되는 생성을 제거한다.
+결과 — 입구의 0단계 장애물 HoleFall만 Fade를 허용하고 임시 구멍 배치를 제거했다. IceToPuddle, IceToWater, TreeToGrassSprout, TreeBreakToGrass는 마지막 스프라이트가 이미 결과물이므로 Fill 또는 Spawn 없이 대기로 전환한다. 연소 뒤 불구덩이 채우기는 유지한다.
+검증 — Unity EditMode 92건 통과, TestScene_JW 직접 29종과 기존 PlayMode 검증 6종 통과. 02 튜토리얼 37번째 이동 실시간 0·1·2단계, 아래 나무 및 주변 세 칸 불구덩이, Undo 후 81회와 NPC Cleared 확인. 다른 입력은 연출을 건너뛰어 가속했다. 런타임과 에디터 dotnet 빌드 통과, 콘솔 c3e59c625b85472d97728581b93e1147 커서 18~24 오류·경고 없음. 수정 파일 공백 검사 통과. 기존 Dirt.controller의 Unity 직렬화 공백은 유지했다.
+백업 — C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\HoleRules_20261229_0955 원본 4개 해시 일치.

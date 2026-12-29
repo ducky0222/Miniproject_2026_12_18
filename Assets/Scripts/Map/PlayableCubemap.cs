@@ -33,11 +33,16 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     // 타일 렌더러가 공유하는 재질입니다.
     [Tooltip("바닥 스프라이트에 적용할 재질을 지정하세요.")]
     [SerializeField] private Material _tileMaterial;
+    // 깃발이 원소, 장애물, 플레이어 또는 NPC와 겹칠 때 원본 알파에 곱할 비율입니다.
+    [Tooltip("깃발이 다른 오브젝트나 캐릭터와 겹칠 때의 불투명도 비율입니다.")]
+    [SerializeField, Range(0f, 1f)] private float _goalOverlapAlpha = 0.35f;
 
     // 면 번호로 활성화와 회전을 제어할 부모를 찾습니다.
     private readonly Transform[] _faces = new Transform[6];
-    // 칸별로 배치된 인스턴스를 추적해 이동하거나 반환합니다.
+    // 칸별로 배치된 점유 인스턴스를 추적해 이동하거나 반환합니다.
     private readonly MapObject[] _objects = new MapObject[StageData.CellCount];
+    // 칸별 목표 지점(깃발) 인스턴스를 점유물과 분리해 상시 유지합니다.
+    private readonly MapObject[] _goals = new MapObject[StageData.CellCount];
     // 칸별 바닥 렌더러를 전환 연출에 등록합니다.
     private readonly SpriteRenderer[] _tiles = new SpriteRenderer[StageData.CellCount];
     // 두 면 사이의 회전과 음영 처리를 담당합니다.
@@ -59,7 +64,6 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     // 한 걸음에서 도착 면 진입 처리를 한 번만 실행하도록 표시합니다.
     private bool _entered;
     // 넉백이 포함된 걸음에서 밀기 완료 시점과 넉백 구간 시간(초)입니다.
-    private float _pushDuration;
     private float _knockbackDuration;
     private float _knockbackRotationTime;
     // 넉백 슬라이드의 출발 위치와 화면 기준 이동 벡터입니다.
@@ -320,7 +324,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     /// <summary>화면 입력을 논리 방향으로 변환하고 한 칸 이동의 전체 시간을 계산합니다.</summary>
     /// <param name="input">화면 기준 이동 입력입니다.</param>
     /// <param name="speed">초당 이동할 칸 수입니다.</param>
-    /// <param name="duration">모서리 회전을 포함한 이동 시간입니다.</param>
+    /// <param name="duration">밀기와 진입 회전까지의 시간입니다. 넉백은 생성 웨이브에서 처리합니다.</param>
     /// <returns>이동 계획을 세웠으면 true입니다. 이때만 duration을 사용합니다.</returns>
     public bool TryBeginStep(Vector2 input, float speed, out float duration)
     {
@@ -336,12 +340,11 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         _offset = StepVector(screen);
         _halfStep = Mathf.Max(0.0005f, 0.5f / speed);
         _rotationTime = _plan.ChangesFace ? _transition.Duration : 0f;
-        _pushDuration = 2f * _halfStep + _rotationTime;
         _knockbackStarted = false;
         _knockbackEntered = false;
         _knockbackDuration = _pending.HasKnockback ? _player.KnockbackDuration : 0f;
         _knockbackRotationTime = _knockbackDuration > 0f && _pending.Knockback.ChangesFace ? _transition.Duration : 0f;
-        duration = _pushDuration + _knockbackDuration + _knockbackRotationTime;
+        duration = 2f * _halfStep + _rotationTime;
         _start = _player.transform.position;
         _entered = false;
         if (_plan.ChangesFace)
@@ -366,12 +369,6 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     public void AnimateStep(float elapsed, AnimationCurve curve)
     {
         if (!PlacementActive || _pending == null) return;
-        if (_knockbackDuration > 0f && elapsed >= _pushDuration)
-        {
-            AnimateKnockback(elapsed - _pushDuration);
-            return;
-        }
-
         if (!_plan.ChangesFace)
         {
             var progress = Mathf.Clamp01(curve.Evaluate(elapsed / (2f * _halfStep)));
@@ -421,16 +418,15 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             EnterFace();
             _player.EndEdgeStep();
         }
-        if (_knockbackStarted && _pending.Knockback.ChangesFace) EnterKnockbackFace();
         if (_manager) _history.Push((_interaction, _stepOrientation));
         var next = _pending;
         _pending = null;
-        _knockbackStarted = false;
-        _knockbackEntered = false;
-        _knockbackDuration = 0f;
-        _knockbackRotationTime = 0f;
         ApplyInteraction(next, animate: animate);
-        if (!IsInteractionPlaying) CommitBoard();
+        if (!IsInteractionPlaying)
+        {
+            FinishKnockback();
+            CommitBoard();
+        }
         else StartInteraction();
     }
 
@@ -438,22 +434,15 @@ public sealed partial class PlayableCubemap : MonoBehaviour
 
     #region Private Methods
 
-    /// <summary>밀기 완료 시점에 장애물 생성 결과를 반영하고 넉백 애니메이션과 슬라이드를 시작합니다.</summary>
+    /// <summary>생성 연출에서 지정한 시점부터 확정된 경로를 따라 플레이어를 밀어냅니다.</summary>
     /// <param name="kbElapsed">넉백 구간 진입 후 경과 시간(초)입니다.</param>
     private void AnimateKnockback(float kbElapsed)
     {
-        var knockback = _pending.Knockback;
+        var knockback = _interaction.Knockback;
         if (!_knockbackStarted)
         {
             _knockbackStarted = true;
-            if (_plan.ChangesFace)
-            {
-                EnterFace();
-                _player.EndEdgeStep();
-            }
-            // 밀기 위치만 맞추고 반응 대상은 걸음 확정 후 퇴장시킵니다.
-            AnimatePush(1f);
-            var kbScreen = (CubeEdge)(((int)_pending.KnockbackDirection + _orientation.QuarterTurns) & 3);
+            var kbScreen = (CubeEdge)(((int)_interaction.KnockbackDirection + _orientation.QuarterTurns) & 3);
             var facingScreen = (CubeEdge)(((int)kbScreen + 2) & 3);
             _knockbackStart = _faces[(int)CurrentFace].TransformPoint(LocalPosition(knockback.Start));
             _knockbackOffset = StepVector(kbScreen);
@@ -513,8 +502,27 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         if (_knockbackEntered) return;
         _knockbackEntered = true;
         _transition.Complete();
-        CurrentFace = CubeBoard.FaceOf(_pending.Knockback.Target);
+        CurrentFace = CubeBoard.FaceOf(_interaction.Knockback.Target);
         _orientation = _knockbackNextOrientation;
+    }
+
+    /// <summary>정상 종료와 스킵 모두 같은 도착 면, 방향, 위치로 복구합니다.</summary>
+    private void FinishKnockback()
+    {
+        if (!_interaction.HasKnockback) return;
+        if (_interaction.Knockback.ChangesFace)
+        {
+            if (_knockbackStarted) EnterKnockbackFace();
+            else
+            {
+                var screen = (CubeEdge)(((int)_interaction.KnockbackDirection + _orientation.QuarterTurns) & 3);
+                Focus(CubeBoard.FaceOf(_interaction.Player), CubeOrientation.Align(screen, _interaction.Knockback.Arrival));
+            }
+            RefreshNpcFacing();
+        }
+        _player.transform.position = _faces[(int)CurrentFace].TransformPoint(LocalPosition(_interaction.Player));
+        _player.EndMapMotion();
+        RefreshGoalOverlaps();
     }
 
     /// <summary>현재 표시 회전을 반영한 플레이어의 도착 지점을 구합니다.</summary>

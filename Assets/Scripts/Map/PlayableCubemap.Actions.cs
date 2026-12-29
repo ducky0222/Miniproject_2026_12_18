@@ -40,7 +40,7 @@ public sealed partial class PlayableCubemap
     /// <summary>다른 면 정지 확인 중에는 직전 행동 취소로 플레이어 면에 복귀하되 화면 전환·NPC 등장 중에는 차단합니다.</summary>
     public bool CanUndo => _history.Count > 0 && PlacementActive && _manager.Can(GameAction.Undo)
         && _pending == null && !_player.IsTurning && _run == null
-        && !_viewTransitioning && !IsNpcRestarting && (!_preview || !_preview.IsRotating);
+        && (!_viewTransitioning || IsInteractionPlaying) && !IsNpcRestarting && (!_preview || !_preview.IsRotating);
 
     #endregion
 

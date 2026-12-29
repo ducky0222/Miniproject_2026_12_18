@@ -1,0 +1,2 @@
+TestScene_JW에서 사용하는 Npc 프리팹의 사망 후 Ghost, Restart와 Spawn, Victory와 Win 연동 계획을 요청받았다.
+씬 카탈로그 참조와 클립, 복구 및 승리 순서를 조사했다. 본체에 Ghost를 추가하고 자식 하나에서 Spawn과 Win을 재생하는 안을 제안했다. 구현 및 실행 검증은 진행하지 않았다.

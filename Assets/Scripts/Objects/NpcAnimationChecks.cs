@@ -22,7 +22,9 @@ public static class NpcAnimationChecks
             var animator = host.GetComponent<Animator>();
             var renderer = host.GetComponent<SpriteRenderer>();
             actor.Begin(renderer);
-            if (animator.runtimeAnimatorController.animationClips.Length != 26 || animator.applyRootMotion)
+            var effect = host.transform.Find("Effect").GetComponent<Animator>();
+            var overlay = effect.GetComponent<SpriteRenderer>();
+            if (animator.runtimeAnimatorController.animationClips.Length != 27 || animator.applyRootMotion)
                 throw new InvalidOperationException("NPC 컨트롤러의 클립 수와 루트 모션 설정을 확인하세요.");
             const string codes = "URDL";
             var restartClips = new[] { "Restart_U", "Restart_R", "Revive_D", "Restart_L" };
@@ -31,8 +33,18 @@ public static class NpcAnimationChecks
                 animator.Update(0.01f);
                 var info = animator.GetCurrentAnimatorClipInfo(0);
                 if (info.Length != 1 || info[0].clip.name != expected || !renderer.sprite ||
-                    !UnityEditor.AssetDatabase.GetAssetPath(info[0].clip).StartsWith("Assets/animation/NPC1/"))
+                    !UnityEditor.AssetDatabase.GetAssetPath(info[0].clip).StartsWith(expected == "NPC_Ghost"
+                        ? "Assets/animation/Effect/NPC_Ghost/" : "Assets/animation/NPC1/"))
                     throw new InvalidOperationException($"NPC 클립 선택 실패 · {expected}");
+            }
+
+            void CheckEffect(string name, float seconds)
+            {
+                if (!effect.isActiveAndEnabled || !overlay.sprite || overlay.sortingOrder != renderer.sortingOrder + 1)
+                    throw new InvalidOperationException($"이펙트 표시 오류 · {name}");
+                var clip = effect.GetCurrentAnimatorClipInfo(0)[0].clip;
+                if (clip.name != name || clip.isLooping || !Mathf.Approximately(effect.speed * seconds, clip.length))
+                    throw new InvalidOperationException($"이펙트 클립 또는 속도 오류 · {name}");
             }
 
             void CheckDeathStage(string name, bool final)
@@ -82,23 +94,26 @@ public static class NpcAnimationChecks
                 }
                 actor.ResetState((CubeEdge)i);
                 actor.BeginDeath(true);
-                CheckDeathStage($"Fade_{codes[i]}", true);
+                CheckDeathStage($"Fade_{codes[i]}", false);
+                CheckDeathStage("NPC_Ghost", true);
                 actor.ResetState((CubeEdge)i);
                 CheckClip($"Idle_{codes[i]}");
                 actor.BeginDeath(false);
                 if (i == 0) CheckDeathStage("Turn_U_R", false);
                 if (i == 0 || i == 1) CheckDeathStage("Turn_R_D", false);
                 if (i == 3) CheckDeathStage("Turn_L_D", false);
-                CheckDeathStage("Burst", true);
+                CheckDeathStage("Burst", false);
+                CheckDeathStage("NPC_Ghost", true);
 
                 actor.PlayRestart((CubeEdge)i);
                 CheckClip(restartClips[i]);
+                CheckEffect("NPC_Spawn", actor.RestartDuration);
                 var restartClip = animator.GetCurrentAnimatorClipInfo(0)[0].clip;
                 if (!actor.IsRestarting || restartClip.isLooping || actor.AdvanceRestart() ||
                     !Mathf.Approximately(animator.GetFloat("RestartSpeed") * actor.RestartDuration, restartClip.length))
                     throw new InvalidOperationException($"등장 클립 또는 속도 오류 · {restartClips[i]}");
                 animator.Update(actor.RestartDuration + 0.02f);
-                if (!actor.AdvanceRestart() || actor.IsRestarting)
+                if (!actor.AdvanceRestart() || actor.IsRestarting || effect.gameObject.activeSelf)
                     throw new InvalidOperationException($"등장 연출 종료 전환 오류 · {restartClips[i]}");
                 CheckClip($"Idle_{codes[i]}");
 
@@ -118,13 +133,17 @@ public static class NpcAnimationChecks
                 if (i == 0 || i == 1) CheckVictoryTurn("Turn_R_D");
                 if (i == 3) CheckVictoryTurn("Turn_L_D");
                 CheckClip("NPC_Victory");
+                CheckEffect("NPC_Win", actor.VictoryDuration);
+                effect.Update(actor.VictoryDuration + 0.02f);
+                actor.SendMessage("Update");
+                if (effect.gameObject.activeSelf) throw new InvalidOperationException("승리 이펙트 종료 실패");
                 var victoryClip = animator.GetCurrentAnimatorClipInfo(0)[0].clip;
                 if (actor.CurrentAction != Npc.NpcAction.Victory || actor.CurrentDirection != Npc.NpcDirection.Down ||
                     !victoryClip.isLooping ||
                     !Mathf.Approximately(animator.GetFloat("VictorySpeed") * actor.VictoryDuration, victoryClip.length))
                     throw new InvalidOperationException("승리 클립 반복 또는 속도 오류");
             }
-            return "NPC 대기·걷기·면 이동 각 4개, 회전 8개, Fade·Burst·Restart·Victory 4방향 검증 완료";
+            return "NPC 대기·걷기·면 이동 각 4개, 회전 8개, Fade·Burst·Ghost·Restart·Spawn·Victory·Win 4방향 검증 완료";
         }
         finally
         {

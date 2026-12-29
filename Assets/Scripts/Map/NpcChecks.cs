@@ -153,6 +153,13 @@ public sealed partial class PlayableCubemap
                     Check(map._run != null, "사망 연출 중 복구 방지");
                     animator.Update(animator.GetCurrentAnimatorStateInfo(0).length);
                     map.TickNpc(0.01f);
+                    Check(map._run != null && map._actor.CurrentAction == Npc.NpcAction.Ghost &&
+                        map._actor.transform.position == position, "사망 위치에서 영혼 재생");
+                    animator.Update(0.01f);
+                    map.TickNpc(0.01f);
+                    Check(map._run != null, "영혼 재생 중 복구 방지");
+                    animator.Update(animator.GetCurrentAnimatorStateInfo(0).length + 0.02f);
+                    map.TickNpc(0.01f);
                 }
                 Check(clears == before + (expected == NpcState.Cleared ? 1 : 0), "성공 이벤트 횟수");
                 if (expected == NpcState.Cleared) map.RestoreRun();

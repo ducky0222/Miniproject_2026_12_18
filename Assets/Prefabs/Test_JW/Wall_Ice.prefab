@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 11400001}
   - component: {fileID: 5424917641294939434}
   - component: {fileID: 5354425405524303762}
+  - component: {fileID: 2030949689665060072}
   m_Layer: 0
   m_Name: Wall_Ice
   m_TagString: Untagged
@@ -140,3 +141,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 14390707466336b4696a0c6f06072efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MapObjectVisual
+--- !u!114 &2030949689665060072
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330622308269436472}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d34694b4be678894290e4d25ee1d726d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectShadow
+  _offset: {x: 0, y: -0.43}
+  _size: {x: 0.9, y: 0.24}
+  _color: {r: 0, g: 0, b: 0, a: 0.36}
+  _sprite: {fileID: 0}
+  _useFixedOrder: 0
+  _sortingOrderOffset: -1
+  _fixedSortingOrder: -1

@@ -56,6 +56,17 @@ public sealed partial class PlayableCubemap
     public bool CanStartNpc => CanAcceptStep && (!_manager || _manager.Can(GameAction.StartNpc, true)) &&
         _npcStart >= 0 && (uint)InitialHeading < 4;
 
+    /// <summary>NPC 시작 버튼 외형을 활성 색으로 유지할지 나타냅니다. 배치 중 이동·회전·일시정지·팝업에서도 색을 유지합니다.</summary>
+    internal bool CanDisplayStartNpc
+    {
+        get
+        {
+            if (_interaction == null || _run != null || _npcStart < 0 || (uint)InitialHeading >= 4) return false;
+            if (!_manager) return true;
+            return _manager.CurrentState is GameState.Placement or GameState.PlacementPaused;
+        }
+    }
+
     /// <summary>복귀할 실행 직전 배치가 있으면 true입니다.</summary>
     public bool CanRestoreRun => !_dialogOpen && _run != null && (!_manager ||
         (!_manager.IsNotifying && _manager.Can(GameAction.Restart)));

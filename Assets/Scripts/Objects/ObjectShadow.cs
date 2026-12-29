@@ -76,6 +76,12 @@ public sealed class ObjectShadow : MonoBehaviour
 
     #region Internal Methods
 
+    /// <summary>그림자와 같은 지면 위치에 연출을 배치하기 위한 로컬 오프셋입니다.</summary>
+    internal Vector2 Offset => _offset;
+
+    /// <summary>그림자가 차지하는 로컬 가로 및 세로 길이입니다.</summary>
+    internal Vector2 Size => _size;
+
     /// <summary>프리팹이나 런타임 기본값으로 그림자 배치와 외형을 일괄 설정합니다.</summary>
     /// <param name="offset">부모 중심 기준 로컬 오프셋입니다.</param>
     /// <param name="size">그림자 타원의 가로·세로 크기입니다.</param>

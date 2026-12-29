@@ -238,6 +238,18 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         }
     }
 
+    /// <summary>회전 버튼 외형을 활성 색으로 유지할지 나타냅니다. 짧은 이동·회전·일시정지·팝업 중에도 깜빡이지 않습니다.</summary>
+    internal bool CanDisplayRotateView
+    {
+        get
+        {
+            if (_interaction == null) return false;
+            if (!_manager) return _run == null || IsObserving || IsNpcRunning;
+            return _manager.CurrentState is GameState.Placement or GameState.PlacementPaused
+                or GameState.NpcRunning or GameState.Observing;
+        }
+    }
+
     /// <summary>진행 중인 수동 화면 전환 타이머와 Space 복귀 입력을 처리할 수 있는 단계인지 나타냅니다.</summary>
     internal bool CanTickPreview => _interaction != null && !_dialogOpen &&
         (!_manager || (!_manager.IsNotifying && _manager.Can(GameAction.Rotate))) &&
@@ -427,6 +439,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         }
         if (_manager) _history.Push((_interaction, _stepOrientation));
         var next = _pending;
+        StopPushEffects();
         _pending = null;
         ApplyInteraction(next, animate: animate);
         if (!IsInteractionPlaying)

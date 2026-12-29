@@ -108,10 +108,10 @@ public sealed class InGameUIController : MonoBehaviour
         else if (keyboard.zKey.wasPressedThisFrame) _map.UndoStep();
     }
 
-    /// <summary>상태 변경 없이 한 걸음이 끝나거나 회전이 시작되는 경우에도 취소 권한을 맞춥니다.</summary>
+    /// <summary>상태 변경 없이 이력이 생겨도 뒤로가기 버튼 외형을 동기화하며 짧은 동작 중에는 색을 유지합니다.</summary>
     private void LateUpdate()
     {
-        bool canUndo = _map.CanUndo;
+        bool canUndo = _map.CanDisplayUndo;
         if (_undo.interactable == canUndo) return;
         _undo.interactable = canUndo;
         _undoLabel.color = canUndo ? Color.white : Color.gray;
@@ -167,20 +167,22 @@ public sealed class InGameUIController : MonoBehaviour
             GameState.Cleared => "스테이지 성공",
             _ => "준비 중"
         };
+        bool pausedPlacement = state == GameState.PlacementPaused;
         bool resume = _manager.Can(GameAction.Resume);
         _pause.interactable = resume || _manager.Can(GameAction.Pause);
         _pause.GetComponentInChildren<Text>().text = resume ? "▶" : "Ⅱ";
         _restart.interactable = _manager.Can(GameAction.Restart);
         _restart.GetComponentInChildren<Text>().color = _restart.interactable ? Color.white : Color.gray;
-        _reset.interactable = _manager.Can(GameAction.ResetStage) || _manager.Can(GameAction.Retry);
+        _reset.interactable = pausedPlacement || _manager.Can(GameAction.ResetStage) || _manager.Can(GameAction.Retry);
         _reset.GetComponentInChildren<Text>().text = state == GameState.Cleared ? "다시하기" : "초기화";
-        _hint.interactable = _manager.Can(GameAction.Hint, true);
+        _hint.interactable = pausedPlacement || _manager.Can(GameAction.Hint, true);
     }
 
     /// <summary>성공 후 다시하기 또는 진행 중 초기화를 확인합니다.</summary>
     private void AskReset()
     {
-        if (!_reset.interactable || _dialog.activeSelf) return;
+        if (!_reset.interactable || _dialog.activeSelf ||
+            (!_manager.Can(GameAction.ResetStage) && !_manager.Can(GameAction.Retry))) return;
         _heading.text = _manager.CurrentState == GameState.Cleared ? "다시하기" : "스테이지 초기화";
         _message.text = "처음 배치로 돌아갈까요?\n현재 배치와 뒤로가기 기록이 사라집니다.";
         OpenDialog(true);
@@ -189,7 +191,7 @@ public sealed class InGameUIController : MonoBehaviour
     /// <summary>현재 스테이지에 지정된 힌트 또는 테스트용 공통 안내를 표시합니다.</summary>
     private void ShowHint()
     {
-        if (!_hint.interactable || _dialog.activeSelf) return;
+        if (!_hint.interactable || _dialog.activeSelf || !_manager.Can(GameAction.Hint, true)) return;
         _heading.text = "힌트";
         _message.text = "NPC는 앞, 오른쪽, 왼쪽 순서로 길을 찾습니다.\n막아야 하는 길을 먼저 살펴보세요.";
         foreach (var hint in _hints)

@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -16,8 +17,20 @@ public class AudioManager : MonoBehaviour
         public AudioClip clip;
     }
 
+    [System.Serializable]
+    private struct BgmEntry
+    {
+        public string usage;
+        public AudioClip clip;
+        public float startTime; // 시작 초
+        public float endTime;   // 끝 초 (0이면 곡 끝까지)
+    }
+
+    private float loopStart;
+    private float loopEnd;
+
     [Header("BGM")]
-    [SerializeField] private SoundEntry[] bgmClips; // 곡 등록
+    [SerializeField] private BgmEntry[] bgmClips; // 곡 등록
 
     [Header("Sound Effects")]
     [SerializeField] private SoundEntry[] sfxClips; // 효과음 등록
@@ -54,19 +67,37 @@ public class AudioManager : MonoBehaviour
     {
         if (bgmClips == null || index < 0 || index >= bgmClips.Length) return;
 
-        PlayBGM(bgmClips[index].clip);
+        BgmEntry e = bgmClips[index];
+        PlayRange(e.clip, e.startTime, e.endTime);
     }
 
-    public void PlayBGM(AudioClip clip)
+    public void PlayBGM(AudioClip clip) => PlayRange(clip, 0f, 0f);
+
+    private void PlayRange(AudioClip clip, float start, float end)
     {
         if (bgmSource == null || clip == null) return;
 
-        // 같은 곡이 재생 중이면 처음부터 다시 틀지 않음
-        if (bgmSource.clip == clip && bgmSource.isPlaying) return;
+        start = Mathf.Clamp(start, 0f, Mathf.Max(0f, clip.length - 0.1f));
 
+        // 같은 곡, 같은 구간이 재생 중이면 다시 틀지 않음
+        if (bgmSource.clip == clip && bgmSource.isPlaying && loopStart == start && loopEnd == end) return;
+
+        loopStart = start;
+        loopEnd = end;
         bgmSource.clip = clip;
         bgmSource.loop = true;
+        bgmSource.time = start;
         bgmSource.Play();
+    }
+
+    private void Update()
+    {
+        if (bgmSource == null || !bgmSource.isPlaying) return;
+
+        bool passedEnd = loopEnd > loopStart && bgmSource.time >= loopEnd;
+        bool wrapped = bgmSource.time < loopStart - 0.5f; // 곡 끝에서 처음으로 돌아간 경우
+
+        if (passedEnd || wrapped) bgmSource.time = loopStart;
     }
 
     // 0번부터 시작: PlaySFX(0)은 첫 번째 효과음

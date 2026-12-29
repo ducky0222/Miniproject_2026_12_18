@@ -6277,14 +6277,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.3962264, g: 0.3962264, b: 0.3962264, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -8397345125273054732, guid: 316bcb2834038344b94bc78d5d985c11, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -16882,19 +16882,33 @@ MonoBehaviour:
   bgmSource: {fileID: 1510162472}
   sfxSource: {fileID: 1510162471}
   bgmClips:
-  - usage: Title
+  - usage: Title0
     clip: {fileID: 8300000, guid: 6c78832c41c334549b067e5fb817b445, type: 3}
-  - usage: Forest
+    startTime: 19.62
+    endTime: 188
+  - usage: Forest1
     clip: {fileID: 8300000, guid: 94344128d6b51ba4a91cf554ac7f5841, type: 3}
-  - usage: Mountain
+    startTime: 0
+    endTime: 0
+  - usage: Mountain2
     clip: {fileID: 8300000, guid: 45c9b033b90171746ba0363aa37d6801, type: 3}
-  - usage: IceCave
+    startTime: 0
+    endTime: 0
+  - usage: IceCave3
     clip: {fileID: 8300000, guid: 8508f42aeb2ba4243a7f0aa7ab3290f9, type: 3}
-  - usage: LavaFeild
+    startTime: 0
+    endTime: 0
+  - usage: LavaFeild4
     clip: {fileID: 8300000, guid: 3d5ca6b2e59f1b3489fbb6dc219df9a5, type: 3}
+    startTime: 0
+    endTime: 0
   sfxClips:
-  - usage: Click
+  - usage: Click0
     clip: {fileID: 8300000, guid: 4700a2a2b5d15c443a49a674bb6cd5c8, type: 3}
+  - usage: Walk1
+    clip: {fileID: 8300000, guid: 2d4469ca140551e4ebd361d91e9c71f3, type: 3}
+  - usage: Walk2
+    clip: {fileID: 8300000, guid: 68fda8f1d695cc34ca01fa2486bf7df7, type: 3}
 --- !u!82 &1510162471
 AudioSource:
   m_ObjectHideFlags: 0

@@ -1,0 +1,5 @@
+요청 — SYS-08 Phase 2 Action 기반 옵저버 구현.
+신규 — PlayableCubemap.Adjacent, AdjacentObjectObserver, AdjacentObjectChecks. 보드와 화면을 확정한 뒤 변경 번호로 중복 탐색을 막고 활성화 시 동기화한다. 회전 중에는 결과를 비우고 최종 화면만 탐색한다.
+연결 — PlayableCubemap 본체, Npc, State, Interactions 및 CubePreviewController에 이동 완료, 복구, 관찰 및 미리보기 이벤트를 연결했다. 렌더러와 씬 변경은 제외했다.
+백업 — C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Map 안의 20261228_1111 백업 5개 해시 일치.
+검증 — Unity Play Mode 인접면 이벤트 검증 2회, 기존 게임 상태 및 공통 게임 로직 검사 통과. 대기 15프레임 동안 변경 번호 45 유지. 런타임과 에디터 빌드 경고·오류 0건. Unity 최종 콘솔 오류·경고 0건. 미저장 씬은 저장하지 않고 Play Mode를 종료했다.

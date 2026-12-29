@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 /// <summary>실행 중 이동과 종료 사유를 구분합니다. 실행 객체가 없으면 배치 단계입니다.</summary>
 internal enum NpcState { Moving, Trapped, Stuck, Repeated, Cleared }
@@ -22,6 +22,8 @@ internal sealed class NpcRun
     internal CubeMovePlan Step;
     // 종료하면 다음 걸음을 예약하지 않습니다.
     internal NpcState State;
+    // 한 경로라도 네 번째 반복에 도달하면 이번 실행이 끝날 때까지 경고를 유지합니다.
+    internal bool IsOverloaded { get; private set; }
 
     #endregion
 
@@ -57,16 +59,17 @@ internal sealed class NpcRun
     /// <summary>전방, 우측, 좌측 순으로 다음 한 칸을 결정하고 같은 경로의 다섯 번째 시도를 감지합니다.</summary>
     private void Plan()
     {
-        for (int i = 0; i < 3; i++)
+        for (var i = 0; i < 3; i++)
         {
             Exit = (CubeEdge)(((int)Direction + (i == 2 ? 3 : i)) & 3);
-            int target = CubeBoard.Advance(Position, Exit, out var arrival);
+            var target = CubeBoard.Advance(Position, Exit, out var arrival);
             var piece = Board.Cells[target];
             if (target != Start && piece != InteractionPiece.Empty &&
                 !InteractionBoard.IsItem(piece) && !InteractionBoard.IsTrap(piece)) continue;
             var key = (Position, Direction, Exit);
-            _visits.TryGetValue(key, out int count);
+            _visits.TryGetValue(key, out var count);
             _visits[key] = count + 1;
+            if (count + 1 >= 4) IsOverloaded = true;
             if (count + 1 >= 5) State = NpcState.Repeated;
             Step = new CubeMovePlan(Position, target, arrival);
             return;

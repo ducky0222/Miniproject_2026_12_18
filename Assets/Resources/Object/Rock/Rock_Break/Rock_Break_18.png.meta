@@ -1,0 +1,1053 @@
+fileFormatVersion: 2
+guid: 6e4fe6b3fd1e5ca45af33b656359cdc7
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7293816393833523979
+    second: Rock_Break_18_0
+  - first:
+      213: -1568387536608048392
+    second: Rock_Break_18_1
+  - first:
+      213: -8948051707818473794
+    second: Rock_Break_18_2
+  - first:
+      213: -2206605404317286860
+    second: Rock_Break_18_3
+  - first:
+      213: -2553888861915103427
+    second: Rock_Break_18_4
+  - first:
+      213: -777816199051353772
+    second: Rock_Break_18_5
+  - first:
+      213: -2738994330652877546
+    second: Rock_Break_18_6
+  - first:
+      213: -1226595691707799491
+    second: Rock_Break_18_7
+  - first:
+      213: 2572711592288955662
+    second: Rock_Break_18_8
+  - first:
+      213: 6970565235856936258
+    second: Rock_Break_18_9
+  - first:
+      213: 375925275737365119
+    second: Rock_Break_18_10
+  - first:
+      213: -1409017524699572000
+    second: Rock_Break_18_11
+  - first:
+      213: -1532667398671176776
+    second: Rock_Break_18_12
+  - first:
+      213: 1671310024347478585
+    second: Rock_Break_18_13
+  - first:
+      213: 2208310267214763972
+    second: Rock_Break_18_14
+  - first:
+      213: 1537518241934365180
+    second: Rock_Break_18_15
+  - first:
+      213: -6306357857643542095
+    second: Rock_Break_18_16
+  - first:
+      213: 8127366014383688403
+    second: Rock_Break_18_17
+  - first:
+      213: 1585917756464491199
+    second: Rock_Break_18_18
+  - first:
+      213: -7776586644850184805
+    second: Rock_Break_18_19
+  - first:
+      213: 752171865231480544
+    second: Rock_Break_18_20
+  - first:
+      213: -6876750690674963820
+    second: Rock_Break_18_21
+  - first:
+      213: 361784772198411951
+    second: Rock_Break_18_22
+  - first:
+      213: -902467851157815228
+    second: Rock_Break_18_23
+  - first:
+      213: -2574378622315640208
+    second: Rock_Break_18_24
+  - first:
+      213: 3597195228285593694
+    second: Rock_Break_18_25
+  - first:
+      213: 7177984662280009665
+    second: Rock_Break_18_26
+  - first:
+      213: -3328332927103263086
+    second: Rock_Break_18_27
+  - first:
+      213: -5491451271377585207
+    second: Rock_Break_18_28
+  - first:
+      213: -5670303349959510642
+    second: Rock_Break_18_29
+  - first:
+      213: -2146294759032500060
+    second: Rock_Break_18_30
+  - first:
+      213: 2426195136979671501
+    second: Rock_Break_18_31
+  - first:
+      213: 7542298784854887173
+    second: Rock_Break_18_32
+  - first:
+      213: -962023377313910501
+    second: Rock_Break_18_33
+  - first:
+      213: -1776260293214090449
+    second: Rock_Break_18_34
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 256
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Rock_Break_18_0
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 228
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0b2e5bad57d83560800000000000000
+      internalID: 7293816393833523979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_1
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 169
+        width: 30
+        height: 65
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fac35a58d7fb3ae0800000000000000
+      internalID: -1568387536608048392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_2
+      rect:
+        serializedVersion: 2
+        x: 148
+        y: 218
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb607ab616222d380800000000000000
+      internalID: -8948051707818473794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_3
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 215
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43ef53c63109061e0800000000000000
+      internalID: -2206605404317286860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_4
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 196
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3f39b57c93ce8cd0800000000000000
+      internalID: -2553888861915103427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_5
+      rect:
+        serializedVersion: 2
+        x: 133
+        y: 187
+        width: 25
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 451effab944a435f0800000000000000
+      internalID: -777816199051353772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_6
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 169
+        width: 16
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61d50a70b232df9d0800000000000000
+      internalID: -2738994330652877546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_7
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 150
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d386bb897b14afee0800000000000000
+      internalID: -1226595691707799491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_8
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 151
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0da9e7ff8b14b320800000000000000
+      internalID: 2572711592288955662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_9
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 113
+        width: 35
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24d80fe762c6cb060800000000000000
+      internalID: 6970565235856936258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_10
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 61
+        width: 35
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7a9a6aeb0e873500800000000000000
+      internalID: 375925275737365119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_11
+      rect:
+        serializedVersion: 2
+        x: 164
+        y: 117
+        width: 20
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e85bfdc60a227ce0800000000000000
+      internalID: -1409017524699572000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_12
+      rect:
+        serializedVersion: 2
+        x: 183
+        y: 131
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8bbe16f0f1fdabae0800000000000000
+      internalID: -1532667398671176776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_13
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 73
+        width: 25
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93ae7c6bc9fa13710800000000000000
+      internalID: 1671310024347478585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_14
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 94
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c71f27ec7e75ae10800000000000000
+      internalID: 2208310267214763972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_15
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 77
+        width: 31
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf15e26e1bc565510800000000000000
+      internalID: 1537518241934365180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_16
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 97
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b9c9a4e0f05b78a0800000000000000
+      internalID: -6306357857643542095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_17
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 73
+        width: 25
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3da0ce654543ac070800000000000000
+      internalID: 8127366014383688403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_18
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 71
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbaec050ccf420610800000000000000
+      internalID: 1585917756464491199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_19
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 73
+        width: 23
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9d68ac06a3041490800000000000000
+      internalID: -7776586644850184805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_20
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 72
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e65a258350407a00800000000000000
+      internalID: 752171865231480544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_21
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 76
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49a85617eafd090a0800000000000000
+      internalID: -6876750690674963820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_22
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 76
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fae28006551550500800000000000000
+      internalID: 361784772198411951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_23
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 66
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4404786554ac973f0800000000000000
+      internalID: -902467851157815228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_24
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 61
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07a448b5848f54cd0800000000000000
+      internalID: -2574378622315640208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_25
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 54
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5861b9500ecbe130800000000000000
+      internalID: 3597195228285593694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_26
+      rect:
+        serializedVersion: 2
+        x: 12
+        y: 38
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c7f66e05035d9360800000000000000
+      internalID: 7177984662280009665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_27
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 21
+        width: 53
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29e16c946d26fc1d0800000000000000
+      internalID: -3328332927103263086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_28
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 39
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9cbfb24e9227ac3b0800000000000000
+      internalID: -5491451271377585207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_29
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 33
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e85b4f055290f41b0800000000000000
+      internalID: -5670303349959510642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_30
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 36
+        width: 38
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a0d598c944d632e0800000000000000
+      internalID: -2146294759032500060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_31
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 17
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc9147f5f939ba120800000000000000
+      internalID: 2426195136979671501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_32
+      rect:
+        serializedVersion: 2
+        x: 119
+        y: 23
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50bc225b8c0aba860800000000000000
+      internalID: 7542298784854887173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_33
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 18
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b113599d5d436a2f0800000000000000
+      internalID: -962023377313910501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rock_Break_18_34
+      rect:
+        serializedVersion: 2
+        x: 205
+        y: 21
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2bc752aca47957e0800000000000000
+      internalID: -1776260293214090449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Rock_Break_18_0: 7293816393833523979
+      Rock_Break_18_1: -1568387536608048392
+      Rock_Break_18_10: 375925275737365119
+      Rock_Break_18_11: -1409017524699572000
+      Rock_Break_18_12: -1532667398671176776
+      Rock_Break_18_13: 1671310024347478585
+      Rock_Break_18_14: 2208310267214763972
+      Rock_Break_18_15: 1537518241934365180
+      Rock_Break_18_16: -6306357857643542095
+      Rock_Break_18_17: 8127366014383688403
+      Rock_Break_18_18: 1585917756464491199
+      Rock_Break_18_19: -7776586644850184805
+      Rock_Break_18_2: -8948051707818473794
+      Rock_Break_18_20: 752171865231480544
+      Rock_Break_18_21: -6876750690674963820
+      Rock_Break_18_22: 361784772198411951
+      Rock_Break_18_23: -902467851157815228
+      Rock_Break_18_24: -2574378622315640208
+      Rock_Break_18_25: 3597195228285593694
+      Rock_Break_18_26: 7177984662280009665
+      Rock_Break_18_27: -3328332927103263086
+      Rock_Break_18_28: -5491451271377585207
+      Rock_Break_18_29: -5670303349959510642
+      Rock_Break_18_3: -2206605404317286860
+      Rock_Break_18_30: -2146294759032500060
+      Rock_Break_18_31: 2426195136979671501
+      Rock_Break_18_32: 7542298784854887173
+      Rock_Break_18_33: -962023377313910501
+      Rock_Break_18_34: -1776260293214090449
+      Rock_Break_18_4: -2553888861915103427
+      Rock_Break_18_5: -777816199051353772
+      Rock_Break_18_6: -2738994330652877546
+      Rock_Break_18_7: -1226595691707799491
+      Rock_Break_18_8: 2572711592288955662
+      Rock_Break_18_9: 6970565235856936258
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

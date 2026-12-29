@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 /// <summary>스테이지를 생성하고 화면 입력에 따라 면 전환과 점유 상태를 동기화합니다.</summary>
 [RequireComponent(typeof(CubeTransition))]
@@ -9,7 +9,13 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     // 초기화할 때만 읽고 실행 중에는 선택한 예제 모드로 입력을 구분합니다.
     [Header("테스트 설정")]
     [Tooltip("플레이 전에 켜면 테스트 UI와 숫자키 1·2·3을 사용합니다. 끄면 지정된 스테이지로 시작합니다.")]
-    [SerializeField] private bool _enableTestMode = false;
+    [SerializeField] private bool _enableTestMode;
+
+    // 예제 전환 키를 유지하면서 인게임 UI를 바로 시험할 때 사용합니다.
+    [Tooltip("테스트 모드에서도 상호작용 예제 대신 지정한 스테이지를 먼저 표시합니다.")]
+    [SerializeField] private bool _startWithStage;
+    // 관찰 기능이 없는 기존 씬에서는 비어 있습니다.
+    private CubePreviewController _preview;
 
     [Header("스테이지 설정")]
     // 재시작 시 복원할 원본 배치입니다.
@@ -52,6 +58,18 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     private float _rotationTime;
     // 한 걸음에서 도착 면 진입 처리를 한 번만 실행하도록 표시합니다.
     private bool _entered;
+    // 넉백이 포함된 걸음에서 밀기 완료 시점과 넉백 구간 시간(초)입니다.
+    private float _pushDuration;
+    private float _knockbackDuration;
+    private float _knockbackRotationTime;
+    // 넉백 슬라이드의 출발 위치와 화면 기준 이동 벡터입니다.
+    private Vector3 _knockbackStart;
+    private Vector3 _knockbackOffset;
+    // 넉백 시작 및 넉백 중 도착 면 진입을 한 번씩만 처리합니다.
+    private bool _knockbackStarted;
+    private bool _knockbackEntered;
+    // 넉백으로 면 경계를 넘은 뒤 적용할 화면 방향입니다.
+    private CubeOrientation _knockbackNextOrientation;
 
     #endregion
 
@@ -78,6 +96,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         }
 
         _transition = GetComponent<CubeTransition>();
+        _preview = GetComponent<CubePreviewController>();
         _player.GetComponent<SpriteRenderer>().sortingOrder = 2;
         for (var i = 0; i < _faces.Length; i++)
         {
@@ -87,38 +106,53 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             _faces[i] = root.transform;
         }
 
-        for (int i = 0; i < _tiles.Length; i++) CreateFloor(i);
-        if (_enableTestMode)
-            ShowExample(0);
-        else LoadStage(_stage);
+        for (var i = 0; i < _tiles.Length; i++) CreateFloor(i);
+        if (_enableTestMode && !_startWithStage) ShowExample(0);
+        else if (_enableTestMode)
+        {
+            _testMode = TestMode.CustomStage;
+            if (!LoadStage(_stage, playNpcRestart: true)) ShowExample(0);
+        }
+        else LoadStage(_stage, playNpcRestart: true);
     }
 
     /// <summary>NPC 진행은 입력 장치와 테스트 모드에 관계없이 갱신합니다.</summary>
     private void Update()
     {
-        if (_run != null && Time.deltaTime > 0f) TickNpc(Time.deltaTime);
-        if (_testMode != TestMode.None) ReadTestInput();
+        if (_dialogOpen && (_freezeDialog || _manager.CurrentState != GameState.NpcRunning)) return;
+        if (!_dialogOpen && _testMode != TestMode.None) ReadTestInput();
+        if (IsInteractionPlaying) _visualPlayer.Tick(this, Time.deltaTime);
+        if (_run == null || Time.deltaTime <= 0f) return;
+        if (_manager && _manager.CurrentState == GameState.Observing) Observe(Time.deltaTime);
+        else TickNpc(Time.deltaTime);
     }
 
     #endregion
 
     #region Public Methods
 
-    /// <summary>현재 스테이지의 원본 배치를 복원합니다.</summary>
+    /// <summary>현재 스테이지의 원본 배치를 복원합니다. 유저 직접 초기화이므로 NPC 등장 연출은 생략합니다.</summary>
     [ContextMenu("스테이지 다시 배치")]
     public void RestartStage()
     {
+        if (!CanLoadBoard) return;
         if (_testMode == TestMode.InteractionExample) ShowExample(_example);
         else if (_testMode == TestMode.NpcExample) ShowNpcExample(_npcExample);
-        else LoadStage(_stage);
+        else LoadStage(_stage, playNpcRestart: false);
     }
 
     /// <summary>배치를 검증한 뒤 모든 모드에서 동일한 상호작용 보드를 생성합니다.</summary>
     /// <param name="stage">표시할 스테이지의 원본 데이터입니다.</param>
     /// <returns>검증 후 배치를 완료하면 true이고 잘못된 배치이면 false입니다.</returns>
-    public bool LoadStage(StageData stage)
+    public bool LoadStage(StageData stage) => LoadStage(stage, playNpcRestart: false);
+
+    /// <summary>배치를 검증한 뒤 필요 시 NPC 등장 연출과 함께 상호작용 보드를 생성합니다.</summary>
+    /// <param name="stage">표시할 스테이지의 원본 데이터입니다.</param>
+    /// <param name="playNpcRestart">최초 입장처럼 NPC 등장 애니메이션을 재생할지 여부입니다.</param>
+    /// <returns>검증 후 배치를 완료하면 true이고 잘못된 배치이면 false입니다.</returns>
+    internal bool LoadStage(StageData stage, bool playNpcRestart)
     {
-        if (!Application.isPlaying || !_transition) return false;
+        if (!Application.isPlaying || !_transition || !CanLoadBoard) return false;
         if (!stage || !stage.HasValidSize)
         {
             Debug.LogError("150칸으로 구성된 StageData가 필요합니다.", this);
@@ -156,12 +190,18 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             return false;
         }
 
-        var state = InteractionBoardFactory.Create(stage, start, out int holes);
-        if (holes != 0 && holes != 2)
-            Debug.LogWarning($"{stage.name}의 구멍이 {holes}개입니다. 정확히 2개일 때만 연결됩니다.", stage);
+        var state = InteractionBoardFactory.Create(stage, start);
+        for (int i = 0; i < state.Cells.Length; i++)
+        {
+            if (state.Cells[i] != InteractionPiece.Hole) continue;
+            int other = CubeTopology.GetOppositeIndex(i);
+            if (state.Cells[other] != InteractionPiece.Hole)
+                Debug.LogWarning($"{stage.name}의 {CubeTopology.CellLabel(i)} 구멍은 반대편 " +
+                    $"{CubeTopology.CellLabel(other)}에 구멍이 없어 연결되지 않습니다.", stage);
+        }
         _stage = stage;
         if (_testMode != TestMode.None) _testMode = TestMode.CustomStage;
-        ShowBoard(state, stage.NpcStartDirection);
+        ShowBoard(state, stage.NpcStartDirection, playNpcRestart: playNpcRestart);
         return true;
     }
 
@@ -173,8 +213,109 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             ? input.x > 0 ? CubeEdge.East : CubeEdge.West
             : input.y > 0 ? CubeEdge.North : CubeEdge.South;
 
-    /// <summary>배치가 준비되고 진행 중인 이동이나 NPC 실행이 없을 때만 방향 입력을 받습니다.</summary>
-    internal bool CanAcceptStep => _run == null && _interaction != null && _pending == null && !_player.IsTurning;
+    /// <summary>배치가 준비되고 진행 중인 이동, NPC 실행이나 NPC 등장 연출이 없을 때만 방향 입력을 받습니다.</summary>
+    internal bool CanAcceptStep => PlacementActive && (!_preview || !_preview.IsPreviewing) && _run == null &&
+        _interaction != null && _pending == null && !IsInteractionPlaying && !_player.IsTurning && !IsNpcRestarting;
+
+    /// <summary>현재 진행 단계에서 상하좌우 수동 화면 전환을 시작할 수 있으면 참입니다.</summary>
+    internal bool CanRotateView
+    {
+        get
+        {
+            if (_interaction == null || _dialogOpen || _viewTransitioning || IsNpcRestarting) return false;
+            if (_manager && (_manager.IsNotifying || !_manager.Can(GameAction.Rotate))) return false;
+            if (_run == null) return _pending == null && !_player.IsTurning;
+            return IsObserving || IsNpcRunning;
+        }
+    }
+
+    /// <summary>진행 중인 수동 화면 전환 타이머와 Space 복귀 입력을 처리할 수 있는 단계인지 나타냅니다.</summary>
+    internal bool CanTickPreview => _interaction != null && !_dialogOpen &&
+        (!_manager || (!_manager.IsNotifying && _manager.Can(GameAction.Rotate))) &&
+        (_run == null || IsObserving || IsNpcRunning);
+
+    /// <summary>관찰 중에도 변하지 않는 플레이 화면의 방향입니다.</summary>
+    internal CubeOrientation PlayOrientation => _orientation;
+
+    /// <summary>수동 전환 시작 시 기준이 되는 현재 추적 면과 방향입니다.</summary>
+    internal CubePreviewController.View CurrentBaseView => new(CurrentFace, _orientation);
+
+    /// <summary>Space 키 입력 시 복귀할 플레이어 위치 면과 방향입니다.</summary>
+    internal CubePreviewController.View PlayerReturnView => _run == null
+        ? new(CurrentFace, _orientation)
+        : new(CubeBoard.FaceOf(_observerIndex), _observerOrientation);
+
+    /// <summary>맵의 실제 위치를 유지한 채 관찰할 두 면을 준비합니다.</summary>
+    /// <param name="from">현재 관찰 면입니다.</param>
+    /// <param name="to">인접한 목적 면입니다.</param>
+    /// <param name="orientation">목적 면을 표시할 방향입니다.</param>
+    /// <param name="screen">눌린 버튼의 화면 방향입니다.</param>
+    internal void PreparePreview(FaceType from, FaceType to, CubeOrientation orientation, CubeEdge screen)
+    {
+        CompleteInteraction();
+        BeginViewTransition();
+        if (_observer) _observer.enabled = false;
+        else if (_player) _player.GetComponent<SpriteRenderer>().enabled = false;
+        if (_actor) _actor.GetComponent<SpriteRenderer>().enabled = false;
+        _transition.PrepareFaces(from, to, _faces, orientation, StepVector(screen));
+    }
+
+    /// <summary>관찰이 멈춘 면에 맞춰 플레이어와 NPC 표시만 갱신합니다.</summary>
+    /// <param name="face">화면에 표시할 면입니다.</param>
+    /// <param name="orientation">해당 면의 표시 방향입니다.</param>
+    internal void DisplayPreview(FaceType face, CubeOrientation orientation)
+    {
+        // TODO 현재 화면 회전 버튼을 클릭한 채로 강제 종료하면 여기서 씬을 종료하기 전에 null인 _player에 접속해 null exception이 발생한다.
+        if (!_player) return;
+        if (_run == null)
+        {
+            var root = _faces[(int)CurrentFace];
+            root.localRotation = Quaternion.AngleAxis(-90f * (face == CurrentFace
+                ? orientation.QuarterTurns : _orientation.QuarterTurns), Vector3.forward);
+            _player.transform.position = root.TransformPoint(LocalPosition(_interaction.Player));
+            _player.GetComponent<SpriteRenderer>().enabled = face == CurrentFace;
+            RefreshNpcFacing(face, orientation);
+            return;
+        }
+
+        var faceRoot = _faces[(int)face];
+        faceRoot.localRotation = Quaternion.AngleAxis(-90f * orientation.QuarterTurns, Vector3.forward);
+        bool showObserver = CubeBoard.FaceOf(_observerIndex) == face;
+        if (_observer)
+        {
+            _observer.enabled = showObserver;
+            if (showObserver) _player.transform.position = faceRoot.TransformPoint(LocalPosition(_observerIndex));
+        }
+
+        if (IsObserving && _pausedNpc)
+        {
+            bool showPausedNpc = face == _npcFace && _pausedRotation < 0f;
+            _pausedNpc.enabled = showPausedNpc;
+            if (showPausedNpc && _actor) _actor.Display(faceRoot.TransformPoint(_pausedNpcLocal));
+        }
+        else if (_actor)
+        {
+            var actorRenderer = _actor.GetComponent<SpriteRenderer>();
+            bool showNpc = face == CurrentFace;
+            actorRenderer.enabled = showNpc;
+            if (showNpc) PositionActorOnFace(faceRoot);
+        }
+    }
+
+    /// <summary>중단된 관찰을 정리하고 조작 가능한 면을 복원합니다.</summary>
+    internal void RestorePlayView()
+    {
+        Focus(CurrentFace, _orientation);
+        DisplayPreview(CurrentFace, _orientation);
+    }
+
+    /// <summary>수동 회전으로 플레이어 위치 면에 돌아왔을 때 현재 표시 방향을 조작 기준으로 채택합니다.</summary>
+    /// <param name="orientation">플레이어 면에 도착한 시점의 화면 방향입니다.</param>
+    internal void AdoptPlayerView(CubeOrientation orientation)
+    {
+        _orientation = orientation;
+        if (IsObserving) _observerOrientation = orientation;
+    }
 
     /// <summary>화면 입력을 논리 방향으로 변환하고 한 칸 이동의 전체 시간을 계산합니다.</summary>
     /// <param name="input">화면 기준 이동 입력입니다.</param>
@@ -190,33 +331,47 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         var direction = _orientation.ToLocalDirection(screen);
         _pending = _interaction.Plan(direction, out _plan);
         if (_pending == null) return false;
+        _stepOrientation = _orientation;
 
-        _offset = screen switch
-        {
-            CubeEdge.North => Vector3.up,
-            CubeEdge.East => Vector3.right,
-            CubeEdge.South => Vector3.down,
-            _ => Vector3.left
-        };
+        _offset = StepVector(screen);
         _halfStep = Mathf.Max(0.0005f, 0.5f / speed);
         _rotationTime = _plan.ChangesFace ? _transition.Duration : 0f;
-        duration = 2f * _halfStep + _rotationTime;
+        _pushDuration = 2f * _halfStep + _rotationTime;
+        _knockbackStarted = false;
+        _knockbackEntered = false;
+        _knockbackDuration = _pending.HasKnockback ? _player.KnockbackDuration : 0f;
+        _knockbackRotationTime = _knockbackDuration > 0f && _pending.Knockback.ChangesFace ? _transition.Duration : 0f;
+        duration = _pushDuration + _knockbackDuration + _knockbackRotationTime;
         _start = _player.transform.position;
         _entered = false;
         if (_plan.ChangesFace)
         {
             _nextOrientation = CubeOrientation.Align(screen, _plan.Arrival);
-            _transition.Prepare(_plan, _faces, _nextOrientation, _offset,
-                transform.InverseTransformPoint(_start));
+            _transition.Prepare(_plan, _faces, _nextOrientation, _offset, _player.transform, isNpc: false);
+            BeginViewTransition();
         }
         return true;
     }
 
-    /// <summary>일반 이동 또는 모서리 접근, 회전, 도착 이동을 시간 순서대로 표시합니다.</summary>
+    /// <summary>화면 또는 면 내부 방향을 해당 좌표계의 한 칸 벡터로 변환합니다.</summary>
+    private static Vector3 StepVector(CubeEdge direction) => direction switch
+    {
+        CubeEdge.North => Vector3.up, CubeEdge.East => Vector3.right,
+        CubeEdge.South => Vector3.down, _ => Vector3.left
+    };
+
+    /// <summary>일반 이동 또는 모서리 접근, 회전, 도착 이동과 넉백 연출을 시간 순서대로 표시합니다.</summary>
     /// <param name="elapsed">이번 이동의 누적 시간입니다.</param>
     /// <param name="curve">걷기와 아이템 밀기에 사용할 보간 곡선입니다.</param>
     public void AnimateStep(float elapsed, AnimationCurve curve)
     {
+        if (!PlacementActive || _pending == null) return;
+        if (_knockbackDuration > 0f && elapsed >= _pushDuration)
+        {
+            AnimateKnockback(elapsed - _pushDuration);
+            return;
+        }
+
         if (!_plan.ChangesFace)
         {
             var progress = Mathf.Clamp01(curve.Evaluate(elapsed / (2f * _halfStep)));
@@ -225,37 +380,122 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             return;
         }
 
+        float distance;
+        var afterRotation = elapsed - _halfStep - _rotationTime;
         if (elapsed < _halfStep)
         {
-            _player.transform.position = _start + _offset * (0.5f * curve.Evaluate(elapsed / _halfStep));
-            return;
+            distance = _transition.ApproachDistance * Mathf.Clamp01(curve.Evaluate(elapsed / _halfStep));
+            _player.transform.position = _start + _offset * distance;
         }
-
-        var afterRotation = elapsed - _halfStep - _rotationTime;
-        if (afterRotation < 0f)
+        else if (afterRotation < 0f)
         {
             _player.transform.position = _transition.Rotate((elapsed - _halfStep) / _rotationTime);
-            return;
+            distance = _transition.WalkProgress;
+            AnimatePush(distance);
         }
-
-        EnterFace();
-        var entry = Mathf.Clamp01(curve.Evaluate(afterRotation / _halfStep));
-        _player.transform.position = TargetPosition() - _offset * (0.5f * (1f - entry));
-        AnimatePush(entry);
+        else
+        {
+            EnterFace();
+            var entry = Mathf.Clamp01(curve.Evaluate(afterRotation / _halfStep));
+            distance = 1f - _transition.ApproachDistance * (1f - entry);
+            _player.transform.position = TargetPosition() - _offset * (1f - distance);
+            AnimatePush(distance);
+        }
+        _player.SampleEdgeStep(EdgeGait(distance, elapsed / (2f * _halfStep + _rotationTime)));
     }
 
+    /// <summary>가감속으로 이동량이 작아지는 구간에도 발걸음이 이어지도록 시간과 거리를 섞습니다.</summary>
+    private static float EdgeGait(float distance, float time) =>
+        Mathf.Lerp(distance, Mathf.Clamp01(time), 0.5f);
+
     /// <summary>프레임이 건너뛴 경우에도 최종 자세를 맞춘 후 이동을 한 번 확정합니다.</summary>
-    public void FinishStep()
+    public void FinishStep() => FinishStep(true);
+
+    /// <summary>이동 판정과 이력은 한 번만 확정하고 동기식 검사에서는 연출을 생략합니다.</summary>
+    /// <param name="animate">현재 면에서 반응을 단계별로 표시할지 정합니다.</param>
+    private void FinishStep(bool animate)
     {
-        if (_pending == null) return;
-        if (_plan.ChangesFace) EnterFace();
-        ApplyInteraction(_pending);
+        if (!PlacementActive || _pending == null) return;
+        if (_plan.ChangesFace)
+        {
+            EnterFace();
+            _player.EndEdgeStep();
+        }
+        if (_knockbackStarted && _pending.Knockback.ChangesFace) EnterKnockbackFace();
+        if (_manager) _history.Push((_interaction, _stepOrientation));
+        var next = _pending;
         _pending = null;
+        _knockbackStarted = false;
+        _knockbackEntered = false;
+        _knockbackDuration = 0f;
+        _knockbackRotationTime = 0f;
+        ApplyInteraction(next, animate: animate);
+        if (!IsInteractionPlaying) CommitBoard();
+        else StartInteraction();
     }
 
     #endregion
 
     #region Private Methods
+
+    /// <summary>밀기 완료 시점에 장애물 생성 결과를 반영하고 넉백 애니메이션과 슬라이드를 시작합니다.</summary>
+    /// <param name="kbElapsed">넉백 구간 진입 후 경과 시간(초)입니다.</param>
+    private void AnimateKnockback(float kbElapsed)
+    {
+        var knockback = _pending.Knockback;
+        if (!_knockbackStarted)
+        {
+            _knockbackStarted = true;
+            if (_plan.ChangesFace)
+            {
+                EnterFace();
+                _player.EndEdgeStep();
+            }
+            // 밀기 위치만 맞추고 반응 대상은 걸음 확정 후 퇴장시킵니다.
+            AnimatePush(1f);
+            var kbScreen = (CubeEdge)(((int)_pending.KnockbackDirection + _orientation.QuarterTurns) & 3);
+            var facingScreen = (CubeEdge)(((int)kbScreen + 2) & 3);
+            _knockbackStart = _faces[(int)CurrentFace].TransformPoint(LocalPosition(knockback.Start));
+            _knockbackOffset = StepVector(kbScreen);
+            _player.transform.position = _knockbackStart;
+            _player.BeginKnockback(facingScreen);
+            if (knockback.ChangesFace)
+            {
+                _knockbackNextOrientation = CubeOrientation.Align(kbScreen, knockback.Arrival);
+                _transition.Prepare(knockback, _faces, _knockbackNextOrientation, _knockbackOffset,
+                    _player.transform, isNpc: false);
+                BeginViewTransition();
+            }
+        }
+
+        if (!knockback.ChangesFace)
+        {
+            float t = Mathf.Clamp01(kbElapsed / _knockbackDuration);
+            float progress = 1f - (1f - t) * (1f - t);
+            _player.transform.position = _knockbackStart + _knockbackOffset * progress;
+            return;
+        }
+
+        float kbHalf = _knockbackDuration * 0.5f;
+        float afterRotation = kbElapsed - kbHalf - _knockbackRotationTime;
+        if (kbElapsed < kbHalf)
+        {
+            float distance = _transition.ApproachDistance * Mathf.Clamp01(kbElapsed / kbHalf);
+            _player.transform.position = _knockbackStart + _knockbackOffset * distance;
+        }
+        else if (afterRotation < 0f)
+        {
+            _player.transform.position = _transition.Rotate((kbElapsed - kbHalf) / _knockbackRotationTime);
+        }
+        else
+        {
+            EnterKnockbackFace();
+            float entry = Mathf.Clamp01(afterRotation / kbHalf);
+            float distance = 1f - _transition.ApproachDistance * (1f - entry);
+            var end = _faces[(int)CurrentFace].TransformPoint(LocalPosition(knockback.Target));
+            _player.transform.position = end - _knockbackOffset * (1f - distance);
+        }
+    }
 
     /// <summary>회전이 끝난 면과 입력 기준 방향을 확정합니다.</summary>
     private void EnterFace()
@@ -265,6 +505,16 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         _transition.Complete();
         CurrentFace = CubeBoard.FaceOf(_plan.Target);
         _orientation = _nextOrientation;
+    }
+
+    /// <summary>넉백 중 면 경계 회전이 끝난 도착 면과 화면 방향을 확정합니다.</summary>
+    private void EnterKnockbackFace()
+    {
+        if (_knockbackEntered) return;
+        _knockbackEntered = true;
+        _transition.Complete();
+        CurrentFace = CubeBoard.FaceOf(_pending.Knockback.Target);
+        _orientation = _knockbackNextOrientation;
     }
 
     /// <summary>현재 표시 회전을 반영한 플레이어의 도착 지점을 구합니다.</summary>
@@ -279,8 +529,6 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         tile.sprite = _tileSprite;
         tile.sharedMaterial = _tileMaterial;
         tile.sortingOrder = -1;
-        // TODO 현재 테스트 맵의 색깔로 체스판처럼 약간의 명암이 들어가있음. 리소스가 많이 들어오면 색깔은 하얀색을 할것.
-        //tile.color = index % 2 == 0 ? new Color(0.19f, 0.24f, 0.31f) : new Color(0.22f, 0.28f, 0.36f);
         tile.transform.localScale = new Vector3(0.96f, 0.96f, 1f);
         Place(tile.transform, index);
 

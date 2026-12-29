@@ -1,0 +1,3 @@
+요청 — 수동 화면 회전으로 플레이어 면 복귀 시 즉시 재개(선택지 1). CubePreviewController.TickPreview()에서 수동 회전 완료 시 도착 면이 플레이어 위치 면(ReturnTarget.Face)과 일치하면 PlayableCubemap.AdoptPlayerView()로 현재 화면 방향을 채택하고 State.Idle로 전환해 Space 입력 없이 즉시 조작(맵 배치·관찰 이동)이 재개되도록 구현했다.
+검사 — Unity 6000.3.26f1 컴파일·콘솔 오류/경고 0건 확인. EditMode NUnit 15/15 통과, TestScene_JW PlayMode 내장 검증 6종 통과(GameStateIntegrationChecks에 단순 왕복 Up→Down, 3회 회전 90도 복귀 Up→Right→Down 및 채택 방향 이동, 관찰 모드 Up→Down 복귀 케이스 추가 검증). Windows Player 빌드는 수행하지 않았다.
+백업 — C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Map 아래 20261228_1439 원본 3개(CubePreviewController, PlayableCubemap, GameStateIntegrationChecks) 해시 일치. 승인 계획은 _History\20261228_implementation_plan_09.md에 보존.

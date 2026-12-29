@@ -61,7 +61,39 @@ public static class PlayerTurnChecks
                 player.Idle();
                 CheckClip($"Idle_{codes[to]}");
             }
-            return "회전 12개, 동일 방향 4개, 걷기·밀기·대기 검증 완료";
+            for (int i = 0; i < edges.Length; i++)
+            foreach (bool push in new[] { false, true })
+            {
+                animator.speed = 0.85f;
+                player.ShowStep(edges[i], true, push);
+                string state = (push ? "Push_" : "Walk_") + codes[i];
+                player.SampleEdgeStep(0.25f);
+                CheckClip(state);
+                var before = renderer.sprite;
+                player.SampleEdgeStep(0.5f);
+                CheckClip(state);
+                float frame = animator.GetCurrentAnimatorStateInfo(0).normalizedTime * 11f;
+                if (before == renderer.sprite || Mathf.FloorToInt(frame) != (i == 3 ? 4 : 3))
+                    throw new InvalidOperationException($"모서리 접지 프레임 오류 · {state} · {frame}");
+                if (push) player.ResetState();
+                else player.EndEdgeStep();
+                if (!Mathf.Approximately(animator.speed, 0.85f))
+                    throw new InvalidOperationException($"플레이어 속도 복원 실패 · {state}");
+            }
+            var kbNames = new[] { "Player_Knockback_Down", "Player_Knockback_Left",
+                "Player_Knockback_Right", "Player_Knockback_Up" };
+            for (int i = 0; i < edges.Length; i++)
+            {
+                float kbDuration = player.BeginKnockback(edges[i]);
+                CheckClip(kbNames[i]);
+                var kbClip = animator.GetCurrentAnimatorClipInfo(0)[0].clip;
+                if (kbClip.isLooping || kbDuration <= 0f ||
+                    !Mathf.Approximately(animator.GetFloat("KnockbackSpeed") * kbDuration, kbClip.length))
+                    throw new InvalidOperationException($"넉백 클립 또는 속도 오류 · {kbNames[i]}");
+                player.Idle();
+                CheckClip($"Idle_{codes[i]}");
+            }
+            return "회전 12개, 동일 방향 4개, 걷기·밀기·대기, 면 이동 8종 및 넉백 4방향 검증 완료";
         }
         finally
         {

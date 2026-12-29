@@ -13,6 +13,9 @@ public sealed partial class PlayableCubemap
     // 일반 씬에서는 기본값을 유지해 테스트 입력과 GUI를 비활성화합니다.
     private TestMode _testMode;
 
+    // 인게임 버튼 위에 디버그 패널이 겹치지 않도록 필요할 때만 표시합니다.
+    private bool _showPanel;
+
     // NPC 예제 페이지를 모드 전환 후에도 유지합니다.
     private int _npcExample;
     // 화면의 예제 번호보다 1 작은 배열 인덱스입니다.
@@ -27,12 +30,15 @@ public sealed partial class PlayableCubemap
     {
         if (Keyboard.current == null) return;
         var keyboard = Keyboard.current;
+        if (keyboard.f2Key.wasPressedThisFrame) _showPanel = !_showPanel;
+        if (keyboard.pKey.wasPressedThisFrame) { TogglePause(); return; }
+        if (keyboard.nKey.wasPressedThisFrame) { RequestNpcStart(); return; }
+        if (keyboard.rKey.wasPressedThisFrame) { RestartStage(); return; }
+        if (keyboard.tKey.wasPressedThisFrame) { RestoreRun(); return; }
+        if (!PlacementActive) return;
         if (keyboard.digit1Key.wasPressedThisFrame || keyboard.numpad1Key.wasPressedThisFrame) ShowExample(_example);
         else if (keyboard.digit2Key.wasPressedThisFrame || keyboard.numpad2Key.wasPressedThisFrame) LoadStage(_stage);
         else if (keyboard.digit3Key.wasPressedThisFrame || keyboard.numpad3Key.wasPressedThisFrame) ShowNpcExample(_npcExample);
-        else if (keyboard.rKey.wasPressedThisFrame) RestartStage();
-        else if (keyboard.spaceKey.wasPressedThisFrame) StartNpc();
-        else if (keyboard.tKey.wasPressedThisFrame) RestoreRun();
         else if (_testMode == TestMode.NpcExample)
         {
             if (keyboard.pageDownKey.wasPressedThisFrame) ShowNpcExample(_npcExample + 1);
@@ -49,10 +55,17 @@ public sealed partial class PlayableCubemap
     /// <summary>기존 모드 선택과 NPC 테스트 조작을 같은 IMGUI 패널에 표시합니다.</summary>
     private void DrawGUI()
     {
-        if (_testMode == TestMode.None) return;
+        if (_testMode == TestMode.None || _dialogOpen || (_manager && !_showPanel)) return;
+        if (_manager)
+        {
+            GUI.Box(new Rect(8, 114, 460, 25), $"{_manager.CurrentState}   ·   N 시작 / P 정지·재개 / T 복귀 / R 초기화");
+        }
+        bool original = GUI.enabled;
+        GUI.enabled = original && PlacementActive;
         if (GUI.Button(new Rect(8, 8, 165, 25), "1  상호작용 예제")) ShowExample(_example);
         if (GUI.Button(new Rect(173, 8, 165, 25), "2  커스텀 맵")) LoadStage(_stage);
         if (GUI.Button(new Rect(338, 8, 130, 25), "3  NPC 테스트")) ShowNpcExample(_npcExample);
+        GUI.enabled = original;
         if (_testMode is TestMode.CustomStage or TestMode.NpcExample)
         {
             DrawNpcPanel();
@@ -84,6 +97,7 @@ public sealed partial class PlayableCubemap
     /// <param name="number">0부터 시작하는 인덱스입니다. 양 끝에서 한 칸 넘으면 반대편으로 순환합니다.</param>
     private void ShowExample(int number)
     {
+        if (!CanLoadBoard) return;
         int count = InteractionExamples.Cases.Length;
         _example = (number + count) % count;
         _testMode = TestMode.InteractionExample;

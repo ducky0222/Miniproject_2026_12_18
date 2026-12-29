@@ -38,12 +38,27 @@ public sealed partial class PlayableCubemap
     /// <summary>배치를 불러올 때 확정한 NPC의 최초 진행 방향입니다.</summary>
     private CubeEdge InitialHeading { get; set; }
 
+    /// <summary>NPC 자동 이동이 진행 중인 상태인지 나타냅니다.</summary>
+    internal bool IsNpcRunning => _run != null && _run.State == NpcState.Moving &&
+        (!_manager || _manager.CurrentState == GameState.NpcRunning);
+
+    /// <summary>NPC 이동 일시정지 후 관찰 모드인지 나타냅니다.</summary>
+    internal bool IsObserving => _run != null && _manager && _manager.CurrentState == GameState.Observing;
+
+    /// <summary>NPC 등장 또는 사망 후 자동 복구 재등장 애니메이션이 재생 중이면 true입니다.</summary>
+    internal bool IsNpcRestarting => _run == null && _npcStart >= 0 && _objects[_npcStart] &&
+        _objects[_npcStart].TryGetComponent<Npc>(out var npc) && npc.IsRestarting;
+
+    /// <summary>NPC 실행 중 수동으로 다른 면을 확인하거나 전환하는 중이면 참입니다.</summary>
+    private bool IsNpcManualView => IsNpcRunning && _preview && _preview.IsPreviewing;
+
     /// <summary>맵에 NPC와 목표가 하나씩 있고 진행 중인 동작이 없으면 시작할 수 있습니다.</summary>
-    public bool CanStartNpc => CanAcceptStep &&
+    public bool CanStartNpc => CanAcceptStep && (!_manager || _manager.Can(GameAction.StartNpc, true)) &&
         _npcStart >= 0 && (uint)InitialHeading < 4;
 
     /// <summary>복귀할 실행 직전 배치가 있으면 true입니다.</summary>
-    public bool CanRestoreRun => _run != null;
+    public bool CanRestoreRun => !_dialogOpen && _run != null && (!_manager ||
+        (!_manager.IsNotifying && _manager.Can(GameAction.Restart)));
 
     #region Public Methods
 
@@ -61,6 +76,7 @@ public sealed partial class PlayableCubemap
         var item = _objects[_npcStart];
         if (!item || !item.TryGetComponent(out _actor)) return false;
         _savedOrientation = _orientation;
+        _observerOrientation = _orientation;
         _run = new NpcRun(_interaction, _npcStart, InitialHeading);
         _lastResult = null;
         _player.CancelMapStep();
@@ -69,7 +85,8 @@ public sealed partial class PlayableCubemap
         _playerColor = _observer.color;
         _observerIndex = _interaction.Player;
         _observerDelay = 0f;
-        _observer.color = _playerColor * new Color(1, 1, 1, _observerAlpha);
+        // SYS-02/06: NPC 시작 시에는 일반 외형을 유지하고 관찰 모드 진입 시 반투명화합니다.
+        _observer.color = _playerColor;
         _transition.Register(_npcStart, _tiles[_npcStart], null);
         item.transform.SetParent(transform, true);
         _actor.Begin(item.Renderer);
@@ -78,20 +95,37 @@ public sealed partial class PlayableCubemap
         _observer.enabled = CubeBoard.FaceOf(_observerIndex) == CurrentFace;
         _player.transform.position = _faces[(int)CurrentFace].TransformPoint(LocalPosition(_observerIndex));
         _actor.Display(transform.TransformPoint(LocalPosition(_npcStart)));
+        if (_manager) _manager.TryTransition(GameAction.StartNpc, true);
         PrepareNpc();
+        CommitBoard();
         return true;
     }
 
     /// <summary>수동 재시작과 사망 연출 종료 시 시작 직전의 보드를 다시 표시합니다.</summary>
     public void RestoreRun()
     {
-        if (_run == null) return;
-        var saved = _run.Board;
-        var orientation = _savedOrientation;
-        ShowBoard(saved, InitialHeading);
+        if (CanRestoreRun) RestoreBoard(GameAction.Restart);
+    }
+
+    /// <summary>복구한 배치와 화면이 일치한 뒤에만 입력을 다시 허용합니다.</summary>
+    /// <param name="reason">수동 재시작 또는 실패 연출 종료입니다.</param>
+    private void RestoreBoard(GameAction reason)
+    {
+        RestorePlacement(_run.Board, _savedOrientation, playNpcRestart: reason == GameAction.Recovered);
+        if (_manager) _manager.TryTransition(reason);
+    }
+
+    /// <summary>실행 복귀와 행동 취소에서 같은 방식으로 보드 및 화면을 복원합니다.</summary>
+    /// <param name="saved">행동 전 확정된 보드입니다.</param>
+    /// <param name="orientation">플레이어의 원래 화면 방향입니다.</param>
+    /// <param name="playNpcRestart">사망 후 자동 복구처럼 NPC 재등장 애니메이션을 재생할지 여부입니다.</param>
+    private void RestorePlacement(InteractionBoard saved, CubeOrientation orientation, bool playNpcRestart = false)
+    {
+        ShowBoard(saved, InitialHeading, restoring: true);
         Focus(CubeBoard.FaceOf(saved.Player), orientation);
-        RefreshNpcFacing();
+        RefreshNpcFacing(playRestart: playNpcRestart);
         _player.transform.position = _faces[(int)CurrentFace].TransformPoint(LocalPosition(saved.Player));
+        CommitBoard();
     }
 
     #endregion
@@ -119,6 +153,8 @@ public sealed partial class PlayableCubemap
         _npcTurnRemaining = 0f;
         _lastResult = null;
         if (_run == null) return;
+        if (_actor) _actor.GetComponent<SpriteRenderer>().enabled = true;
+        _actor.ResetState(InitialHeading);
         Place(_actor.transform, _run.Start);
         _observer.enabled = true;
         _observer.color = _playerColor;
@@ -133,13 +169,13 @@ public sealed partial class PlayableCubemap
     {
         CurrentFace = face;
         _orientation = orientation;
-        for (int i = 0; i < _faces.Length; i++)
+        for (var i = 0; i < _faces.Length; i++)
         {
             _faces[i].gameObject.SetActive(i == (int)face);
             _faces[i].localRotation = i == (int)face
                 ? Quaternion.AngleAxis(-90 * orientation.QuarterTurns, Vector3.forward) : Quaternion.identity;
         }
-        for (int i = 0; i < _objects.Length; i++)
+        for (var i = 0; i < _objects.Length; i++)
             if (_objects[i]) _objects[i].transform.rotation = Quaternion.identity;
     }
 
@@ -150,46 +186,97 @@ public sealed partial class PlayableCubemap
         _npcTurnRemaining = 0f;
         if (_run.State != NpcState.Moving)
         {
-            _actor.Idle();
+            if (_run.State == NpcState.Cleared) _actor.BeginVictory();
+            else
+            {
+                if (_manager) _manager.TryTransition(GameAction.Fail);
+                _actor.BeginDeath(_run.State == NpcState.Trapped &&
+                    _run.Board.Cells[_run.Position] == InteractionPiece.Hole);
+            }
             return;
         }
-        var screen = (CubeEdge)(((int)_run.Exit + _orientation.QuarterTurns) & 3);
+        var screen = NpcScreenDirection(_run.Exit);
         _npcTurnRemaining = _actor.BeginTurn(screen);
-        _npcOffset = screen switch
+        _npcOffset = StepVector(screen);
+    }
+
+    /// <summary>NPC의 면 기준 방향을 현재 추적 방향 기준의 화면 방향으로 변환합니다.</summary>
+    /// <param name="localDirection">현재 면 기준 이동 방향입니다.</param>
+    /// <returns>화면에 표시할 진행 방향입니다.</returns>
+    private CubeEdge NpcScreenDirection(CubeEdge localDirection) =>
+        (CubeEdge)(((int)localDirection + _orientation.QuarterTurns) & 3);
+
+    /// <summary>지정한 면의 현재 회전을 반영해 NPC의 월드 위치를 맞춥니다.</summary>
+    /// <param name="faceRoot">NPC가 위치한 면의 루트입니다.</param>
+    private void PositionActorOnFace(Transform faceRoot)
+    {
+        if (!_actor || _run == null) return;
+        if (_run.State != NpcState.Moving)
         {
-            CubeEdge.North => Vector3.up, CubeEdge.East => Vector3.right,
-            CubeEdge.South => Vector3.down, _ => Vector3.left
-        };
-        if (!_run.Step.ChangesFace) return;
-        _nextOrientation = CubeOrientation.Align(screen, _run.Step.Arrival);
-        _transition.Prepare(_run.Step, _faces, _nextOrientation, _npcOffset,
-            transform.InverseTransformPoint(_actor.transform.position));
+            _actor.Display(faceRoot.TransformPoint(LocalPosition(_run.Position)));
+            return;
+        }
+        var step = _run.Step;
+        float walk = Mathf.Max(0.05f, _npcSeconds);
+        float distance = step.ChangesFace
+            ? _transition.ApproachDistance * Mathf.Clamp01(_npcTime / (walk * 0.5f))
+            : Mathf.Clamp01(_npcTime / walk);
+        _actor.Display(faceRoot.TransformPoint(LocalPosition(step.Start) + StepVector(_run.Exit) * distance));
+    }
+
+    /// <summary>수동 확인이 끝난 면에 NPC가 위치하면 현재 화면 방향으로 자동 추적을 재개합니다.</summary>
+    /// <param name="face">수동 전환이 완료된 표시 면입니다.</param>
+    /// <param name="orientation">표시 면의 현재 회전 상태입니다.</param>
+    /// <returns>자동 추적을 즉시 재개하면 true입니다.</returns>
+    internal bool TryResumeNpcTracking(FaceType face, CubeOrientation orientation)
+    {
+        if (!IsNpcRunning || face != CurrentFace) return false;
+        float half = Mathf.Max(0.05f, _npcSeconds) * 0.5f;
+        if (_run.Step.ChangesFace && _npcTime >= half) return false;
+
+        _orientation = orientation;
+        var screen = NpcScreenDirection(_run.Exit);
+        _npcOffset = StepVector(screen);
+        if (_actor)
+        {
+            _actor.GetComponent<SpriteRenderer>().enabled = true;
+            if (_npcTurnRemaining <= 0f)
+            {
+                _actor.ResetState(screen);
+                _actor.Walk();
+            }
+            PositionActorOnFace(_faces[(int)CurrentFace]);
+        }
+        DisplayObserver();
+        return true;
     }
 
     /// <summary>한 프레임에 최대 한 번 도착을 확정하며 사망 시 짧은 연출 뒤 복구합니다.</summary>
     /// <param name="delta">일시정지를 반영한 경과 초입니다.</param>
     private void TickNpc(float delta)
     {
+        if (_manager && !_manager.Can(GameAction.MoveNpc) && _manager.CurrentState != GameState.Failure) return;
         if (_run.State == NpcState.Cleared) return;
+        if (_run.State == NpcState.Moving && _run.IsOverloaded) _actor.TickOverload(delta);
         if (_npcTurnRemaining > 0f)
         {
-            float wait = Mathf.Min(delta, _npcTurnRemaining);
+            var wait = Mathf.Min(delta, _npcTurnRemaining);
             _npcTurnRemaining -= wait;
             if (_npcTurnRemaining > 0f)
             {
-                Observe(delta);
+                if (!IsNpcManualView) DisplayObserver();
                 return;
             }
             _actor.Walk();
             delta -= wait;
         }
+        float previousTime = _npcTime;
         _npcTime += delta;
         if (_run.State != NpcState.Moving)
         {
-            _actor.Fade(_npcTime / 0.6f);
-            if (_npcTime < 0.6f) return;
-            string reason = RunLabel;
-            RestoreRun();
+            if (!_actor.AdvanceDeath()) return;
+            var reason = RunLabel;
+            RestoreBoard(GameAction.Recovered);
             _lastResult = reason + " · 배치 복구 완료";
             return;
         }
@@ -198,16 +285,33 @@ public sealed partial class PlayableCubemap
         float walk = Mathf.Max(0.05f, _npcSeconds);
         float half = walk * 0.5f;
         float rotate = step.ChangesFace ? _transition.Duration : 0f;
+        if (IsNpcManualView)
+        {
+            TickNpcOffscreen(walk, rotate);
+            return;
+        }
         var origin = _faces[(int)CurrentFace].TransformPoint(LocalPosition(step.Start));
+        if (step.ChangesFace && previousTime < half && _npcTime >= half)
+        {
+            _actor.Display(origin);
+            _nextOrientation = CubeOrientation.Align(NpcScreenDirection(_run.Exit), step.Arrival);
+            _transition.Prepare(step, _faces, _nextOrientation, _npcOffset, _actor.transform, isNpc: true);
+            BeginViewTransition();
+        }
+        float distance;
         if (!step.ChangesFace || _npcTime < half)
         {
-            Observe(delta);
-            _actor.Display(origin + _npcOffset * Mathf.Clamp01(_npcTime / walk));
+            DisplayObserver();
+            distance = step.ChangesFace
+                ? _transition.ApproachDistance * Mathf.Clamp01(_npcTime / half)
+                : Mathf.Clamp01(_npcTime / walk);
+            _actor.Display(origin + _npcOffset * distance);
         }
         else if (_npcTime < half + rotate)
         {
             _observer.enabled = false;
             _actor.Display(_transition.Rotate((_npcTime - half) / rotate));
+            distance = _transition.WalkProgress;
         }
         else
         {
@@ -217,37 +321,118 @@ public sealed partial class PlayableCubemap
                 CurrentFace = CubeBoard.FaceOf(step.Target);
                 _orientation = _nextOrientation;
             }
-            Observe(delta);
+            DisplayObserver();
             var end = _faces[(int)CurrentFace].TransformPoint(LocalPosition(step.Target));
-            _actor.Display(end - _npcOffset * Mathf.Max(0, (walk + rotate - _npcTime) / walk));
+            float remaining = Mathf.Clamp01((walk + rotate - _npcTime) / half);
+            distance = 1f - _transition.ApproachDistance * remaining;
+            _actor.Display(end - _npcOffset * (1f - distance));
         }
-        if (_npcTime < walk + rotate) return;
+        if (_npcTime < walk + rotate)
+        {
+            if (step.ChangesFace) _actor.SampleEdgeStep(EdgeGait(distance, _npcTime / (walk + rotate)));
+            return;
+        }
+        if (step.ChangesFace) _actor.EndEdgeStep();
         _run.Arrive();
         PrepareNpc();
+        CommitBoard();
+        CompleteClearIfNeeded();
+    }
+
+    /// <summary>다른 면을 수동 확인하는 동안 화면 전환을 건드리지 않고 NPC 이동과 추적 복귀를 처리합니다.</summary>
+    /// <param name="walk">평지 한 칸 이동 시간(초)입니다.</param>
+    /// <param name="rotate">면 경계 이동 시 포함할 회전 시간(초)입니다.</param>
+    private void TickNpcOffscreen(float walk, float rotate)
+    {
+        var step = _run.Step;
+        var actorRenderer = _actor.GetComponent<SpriteRenderer>();
+        if (!_preview.IsRotating && CurrentFace == _displayFace && (!step.ChangesFace || _npcTime < walk * 0.5f))
+        {
+            if (TryResumeNpcTracking(_displayFace, _displayOrientation))
+            {
+                _preview.AdoptCurrentView();
+                CommitBoard();
+                return;
+            }
+        }
+        actorRenderer.enabled = false;
+        if (_npcTime < walk + rotate) return;
+
+        if (step.ChangesFace)
+        {
+            var screen = NpcScreenDirection(_run.Exit);
+            CurrentFace = CubeBoard.FaceOf(step.Target);
+            _orientation = CubeOrientation.Align(screen, step.Arrival);
+        }
+        _run.Arrive();
+        if (_run.State != NpcState.Moving)
+        {
+            _preview.CancelPreview(publish: false);
+            Focus(CurrentFace, _orientation);
+            actorRenderer.enabled = true;
+            _actor.Display(_faces[(int)CurrentFace].TransformPoint(LocalPosition(_run.Position)));
+            DisplayObserver();
+            PrepareNpc();
+            CommitBoard();
+            CompleteClearIfNeeded();
+            return;
+        }
+
+        if (!_preview.IsRotating && CurrentFace == _displayFace)
+        {
+            _orientation = _displayOrientation;
+            _preview.AdoptCurrentView();
+            actorRenderer.enabled = true;
+            _actor.Display(_faces[(int)CurrentFace].TransformPoint(LocalPosition(_run.Position)));
+            DisplayObserver();
+            PrepareNpc();
+            CommitBoard();
+            return;
+        }
+
+        PrepareNpc();
+        actorRenderer.enabled = false;
+        if (!_preview.IsRotating) CommitView(_displayFace, _displayOrientation, boardChanged: true);
+    }
+
+    /// <summary>NPC가 도착지점에 도달했을 때 성공 연출과 상태 전환을 처리합니다.</summary>
+    private void CompleteClearIfNeeded()
+    {
         if (_run.State != NpcState.Cleared) return;
         var goal = _objects[_run.Position];
         if (goal && goal.TryGetComponent<Goal>(out var view)) view.Celebrate();
-        _actor.GetComponent<SpriteRenderer>().color = new Color(1f, 0.87f, 0.32f);
+        if (_manager) _manager.TryTransition(GameAction.Clear);
         StageCleared?.Invoke();
     }
 
-    /// <summary>표시 중인 면에 있을 때만 관찰자를 이동시키며 맵과 추적 대상은 유지합니다.</summary>
+    /// <summary>관찰 중에는 배치 보드를 건드리지 않고 관찰자 좌표와 화면만 바꿉니다.</summary>
     /// <param name="delta">입력 반복 간격에서 차감할 초입니다.</param>
     private void Observe(float delta)
     {
+        if (_preview && _preview.IsPreviewing) return;
         _observerDelay -= delta;
         if (_observerDelay <= 0 && CubeBoard.FaceOf(_observerIndex) == CurrentFace && _observerInput)
         {
             var input = _observerInput.Direction;
             if (input != Vector2.zero)
             {
-                var edge = Mathf.Abs(input.x) >= Mathf.Abs(input.y)
-                    ? input.x > 0 ? CubeEdge.East : CubeEdge.West
-                    : input.y > 0 ? CubeEdge.North : CubeEdge.South;
-                _observerIndex = CubeBoard.Advance(_observerIndex, _orientation.ToLocalDirection(edge), out _);
+                var edge = GetScreenDirection(input);
+                _observerIndex = CubeBoard.Advance(_observerIndex, _orientation.ToLocalDirection(edge), out var arrival);
+                var face = CubeBoard.FaceOf(_observerIndex);
+                if (face != CurrentFace) ShowObserverFace(face, CubeOrientation.Align(edge, arrival));
+                _observerOrientation = _orientation;
                 _observerDelay = 0.2f;
+                DisplayObserver();
+                CommitBoard();
+                return;
             }
         }
+        DisplayObserver();
+    }
+
+    /// <summary>NPC 추적 중에도 관찰자 위치를 유지하되 다른 면에서는 숨깁니다.</summary>
+    private void DisplayObserver()
+    {
         _observer.enabled = CubeBoard.FaceOf(_observerIndex) == CurrentFace;
         if (_observer.enabled)
             _player.transform.position = _faces[(int)CurrentFace].TransformPoint(LocalPosition(_observerIndex));

@@ -1,0 +1,1 @@
+승인된 Phase 2 범위 — 기존 SingletonMonoBehaviour를 상속하는 GameStateManager, 게임 상태 및 기능 권한 정의, 유효한 전환만 허용하는 메서드, 상태 변경 이벤트와 전환 테스트를 구현한다. 실제 맵 및 UI 연결은 다음 단계로 남긴다.

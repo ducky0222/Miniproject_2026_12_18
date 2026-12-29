@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using static InteractionPiece;
 using static CubeBoard;
 
@@ -21,12 +21,18 @@ internal sealed class InteractionBoard
     internal readonly bool[] Goals = new bool[StageData.CellCount];
     // 현재 상태에서 플레이어가 차지하는 칸 번호입니다.
     internal int Player;
-    // 서로 연결된 두 구멍의 인덱스이며 미지정 값은 -1입니다.
-    internal int HoleA = -1, HoleB = -1;
     // 밀기 연출에 사용할 출발 칸을 플레이어와 가까운 순서로 기록합니다.
     internal readonly List<int> Pushed = new();
-    // 같은 단계의 확산 후보를 도착 칸별로 합쳐 충돌을 판정합니다.
-    private readonly Dictionary<int, (InteractionPiece Piece, CubeEdge Direction, int Source)> _wave = new();
+    // Plan이 반환하는 새 보드에 이번 행동의 확정 반응만 기록합니다.
+    internal readonly List<InteractionEvent> Events = new();
+    // 장애물 생성으로 플레이어가 밀려날 때의 출발·도착 칸과 도착 방향입니다.
+    internal CubeMovePlan Knockback;
+    // 넉백 출발 면 기준 밀려나는 로컬 방향입니다.
+    internal CubeEdge KnockbackDirection;
+    /// <summary>이번 행동에서 장애물 생성에 의한 플레이어 넉백이 발생하면 true입니다.</summary>
+    internal bool HasKnockback => Knockback.Start != Knockback.Target;
+    // 같은 단계의 확산 후보를 도착 칸별로 합쳐 충돌과 원천 목록을 판정합니다.
+    private readonly Dictionary<int, (InteractionPiece Piece, CubeEdge Direction, List<int> Sources)> _wave = new();
 
     #endregion
 
@@ -40,7 +46,7 @@ internal sealed class InteractionBoard
     {
         int target = Advance(Player, direction, out var arrival);
         move = new CubeMovePlan(Player, target, arrival);
-        var next = new InteractionBoard { Player = target, HoleA = HoleA, HoleB = HoleB };
+        var next = new InteractionBoard { Player = target };
         Cells.CopyTo(next.Cells, 0);
         Mobile.CopyTo(next.Mobile, 0);
         Goals.CopyTo(next.Goals, 0);
@@ -78,6 +84,10 @@ internal sealed class InteractionBoard
     /// <param name="p">검사할 점유 종류입니다.</param>
     /// <returns>Hole부터 Spikes까지이면 true입니다.</returns>
     internal static bool IsTrap(InteractionPiece p) => p >= Hole && p <= Spikes;
+    /// <summary>상호작용과 연쇄 반응 대상인 장애물 범위를 검사합니다.</summary>
+    /// <param name="p">검사할 점유 종류입니다.</param>
+    /// <returns>Ice부터 Rock까지이면 true입니다.</returns>
+    internal static bool IsObstacle(InteractionPiece p) => p >= Ice && p <= Rock;
 
     #endregion
 
@@ -93,7 +103,8 @@ internal sealed class InteractionBoard
         (Fire, Ice) or (Water, Hole) => Puddle,
         (Fire, Tree or Hole) => Pit,
         (Dirt, Tree) or (Tree, Puddle or Spikes) => Grass,
-        (Grass, Rock) or (Dirt, Hole) or (Ice, Pit) or (Rock, Puddle or Pit) => Empty,
+        (Grass, Rock) or (Dirt, Hole) or (Ice, Pit) or (Rock, Puddle or Pit)
+            => Empty,
         (Wind, Ice or Tree or Rock) => target,
         (Water, Pit) => Dirt,
         (Fire, Puddle) or (Ice, Spikes) => Water,
@@ -115,34 +126,63 @@ internal sealed class InteractionBoard
         var target = Cells[index];
         var result = Result(piece, target);
         if (result == Blocked) return false;
+        int source = Pushed[^1];
+        // 소모와 대상 변화는 같은 충돌 정보를 공유합니다. 실패한 계획은 통째로 폐기됩니다.
+        if (IsItem(piece))
+            Events.Add(new(0, InteractionEventKind.ConsumeItem, source, index, target, piece, result, heading));
         if (piece == Wind)
         {
+            if (Mobile[index]) return false;
+
             Mobile[index] = true;
+            Events.Add(new(0, InteractionEventKind.SetMobile, source, index, target, piece, result, heading));
             return true;
         }
         if (target == Hole)
         {
-            int other = index == HoleA ? HoleB : index == HoleB ? HoleA : -1;
-            if (other < 0 || other == index || Cells[other] != Hole) return false;
+            int other = CubeTopology.GetOppositeIndex(index);
+            if (Cells[other] != Hole) return false;
             Cells[other] = IsItem(piece) ? Empty : piece;
             Mobile[other] = !IsItem(piece);
-            if (!IsItem(piece)) result = Empty;
+            if (IsObstacle(piece))
+            {
+                Cells[index] = Empty;
+                Mobile[index] = false;
+                RecordFall(0, source, index, other, piece, heading);
+                return true;
+            }
+            Events.Add(new(0, ChangeKind(target, result), source, index, target, piece, result, heading));
+            Events.Add(new(0, InteractionEventKind.Remove, index, other, Hole, piece, Empty, heading));
         }
-        if (result == target)
+        else if (result == target)
         {
+            Events.Add(new(0, InteractionEventKind.Spread, source, index, target, piece, result, heading));
             Spread(index, target, heading, -1);
-            return ResolveWaves();
+            return ResolveWaves(index);
         }
+        else Events.Add(new(0, ChangeKind(target, result), source, index, target, piece, result, heading));
         Cells[index] = result;
         Mobile[index] = false;
         return true;
+    }
+
+    /// <summary>빈칸 여부에 따라 일반적인 점유 변화의 종류를 결정합니다.</summary>
+    private static InteractionEventKind ChangeKind(InteractionPiece before, InteractionPiece after) =>
+        after == Empty ? InteractionEventKind.Remove :
+        before == Empty ? InteractionEventKind.Spawn : InteractionEventKind.Transform;
+
+    /// <summary>연결된 구멍의 입구와 출구를 같은 단계에 기록합니다.</summary>
+    private void RecordFall(int wave, int source, int entry, int exit, InteractionPiece piece, CubeEdge direction)
+    {
+        Events.Add(new(wave, InteractionEventKind.HoleFall, source, entry, Hole, piece, Empty, direction));
+        Events.Add(new(wave, InteractionEventKind.HoleArrive, entry, exit, Hole, piece, piece, direction));
     }
 
     /// <summary>다음 단계의 확산 후보를 모으고 서로 다른 종류가 겹친 칸을 차단합니다.</summary>
     /// <param name="center">확산 중심 칸입니다.</param>
     /// <param name="piece">퍼질 물체의 종류입니다.</param>
     /// <param name="direction">확산 축을 정할 진행 방향입니다.</param>
-    /// <param name="source">성공 시 복원 대상에서 뺄 칸이며 최초 확산에서는 -1입니다.</param>
+    /// <param name="source">성공 시 확정할 원천 노드이며 최초 확산에서는 -1입니다.</param>
     private void Spread(int center, InteractionPiece piece, CubeEdge direction, int source)
     {
         for (var n = 0; n < 4; n++)
@@ -151,53 +191,162 @@ internal sealed class InteractionBoard
             var tile = Advance(center, (CubeEdge)(((int)direction + n) & 3), out var arrival);
             if (_wave.TryGetValue(tile, out var existing))
             {
-                if (existing.Piece != piece) _wave[tile] = (Blocked, arrival, -1);
+                if (existing.Piece == piece) existing.Sources.Add(source);
+                else _wave[tile] = (Blocked, arrival, existing.Sources);
                 continue;
             }
-            _wave.Add(tile, (piece, arrival, source));
+            _wave.Add(tile, (piece, arrival, new List<int> { source }));
         }
     }
 
-    /// <summary>확산을 단계별로 적용하고 후속 확산에 실패한 물 칸을 복원합니다.</summary>
-    /// <returns>한 칸 이상에 결과를 적용했으면 true입니다.</returns>
-    private bool ResolveWaves()
+    /// <summary>생성·확산 물체와 대상 칸의 기존 점유물 간 연쇄 반응 결과를 판정합니다.</summary>
+    /// <param name="piece">이번 웨이브로 유입되는 생성·확산 물체입니다.</param>
+    /// <param name="old">대상 칸의 기존 점유물입니다.</param>
+    /// <param name="result">반응이 성립했을 때 해당 칸에 남을 점유물입니다.</param>
+    /// <param name="spreads">이 반응이 추가 생성 또는 4방향 확산을 유발하면 true입니다.</param>
+    /// <param name="becomesMobile">바람 원소와의 반응으로 이동 가능 상태가 되면 true입니다.</param>
+    /// <returns>유효한 배치 또는 연쇄 반응이면 true입니다.</returns>
+    private static bool TryResolveWaveHit(InteractionPiece piece, InteractionPiece old,
+        out InteractionPiece result, out bool spreads, out bool becomesMobile)
     {
-        bool success = false;
-        var pending = new Dictionary<int, InteractionPiece>();
-        while (_wave.Count > 0)
+        spreads = false;
+        becomesMobile = false;
+        if (old == Empty)
         {
-            var batch = new Dictionary<int, (InteractionPiece Piece, CubeEdge Direction, int Source)>(_wave);
+            result = piece;
+            return true;
+        }
+        if (IsItem(old))
+        {
+            result = Result(old, piece);
+            if (result == Blocked) return false;
+            spreads = old == Water && result == piece;
+            becomesMobile = old == Wind;
+            return true;
+        }
+        if (IsObstacle(old) && IsTrap(piece))
+        {
+            result = Result(old, piece);
+            if (result == Blocked) return false;
+            spreads = result == piece;
+            return true;
+        }
+        if (IsTrap(old) && IsObstacle(piece))
+        {
+            result = Result(piece, old);
+            if (result == Blocked) return false;
+            spreads = result == old;
+            return true;
+        }
+        result = Blocked;
+        return false;
+    }
+
+    /// <summary>확산과 연쇄 반응을 단계별로 적용하고 자식 웨이브가 모두 실패한 연쇄 칸을 복원합니다.</summary>
+    /// <returns>최초 확산에서 실제 확정된 변경이 한 칸 이상이면 true입니다.</returns>
+    private bool ResolveWaves(int center)
+    {
+        bool rootCommitted = false;
+        var pending = new List<(int Tile, InteractionPiece Piece, bool Mobile, List<int> Parents,
+            int EventStart, int EventCount)>();
+        var activePending = new Dictionary<int, int>();
+        var committed = new HashSet<int>();
+
+        void CommitSources(List<int> sources)
+        {
+            var stack = new Stack<int>(sources);
+            while (stack.Count > 0)
+            {
+                int src = stack.Pop();
+                if (src < 0)
+                {
+                    rootCommitted = true;
+                    continue;
+                }
+                if (!committed.Add(src)) continue;
+                var info = pending[src];
+                if (activePending.TryGetValue(info.Tile, out int activeId) && activeId == src)
+                    activePending.Remove(info.Tile);
+                foreach (int parent in info.Parents) stack.Push(parent);
+            }
+        }
+
+        for (int guard = 0; _wave.Count > 0 && guard < StageData.CellCount; guard++)
+        {
+            var batch = new Dictionary<int, (InteractionPiece Piece, CubeEdge Direction, List<int> Sources)>(_wave);
             _wave.Clear();
-            var previous = pending;
-            pending = new Dictionary<int, InteractionPiece>();
             foreach (var pair in batch)
             {
                 int tile = pair.Key;
-                var (piece, direction, source) = pair.Value;
-                if (Goals[tile] || piece == Blocked || previous.ContainsKey(tile)) continue;
+                var (piece, direction, sources) = pair.Value;
+                if (Goals[tile] || piece == Blocked || activePending.ContainsKey(tile)) continue;
+
                 var old = Cells[tile];
-                if (old != Empty && !IsItem(old)) continue;
-                var result = old == Empty ? piece : Result(old, piece);
-                if (result == Blocked) continue;
-                if (tile == Player && !IsTrap(result) && result != Empty && !IsItem(result))
+                int wave = guard + 1;
+                int source = sources[0] < 0 ? center : pending[sources[0]].Tile;
+                if (old == Hole && IsObstacle(piece))
                 {
-                    int back = Advance(tile, direction, out _);
-                    if (Cells[back] != Empty && !IsTrap(Cells[back])) continue;
-                    Player = back;
+                    int other = CubeTopology.GetOppositeIndex(tile);
+                    if (Cells[other] != Hole || Goals[other] || other == Player) continue;
+                    Cells[tile] = Empty;
+                    Mobile[tile] = false;
+                    Cells[other] = piece;
+                    Mobile[other] = false;
+                    RecordFall(wave, source, tile, other, piece, direction);
+                    CommitSources(sources);
+                    continue;
                 }
-                if (old == Water && result == piece)
+
+                if (!TryResolveWaveHit(piece, old, out var result, out bool spreads, out bool becomesMobile)) continue;
+
+                if (tile == Player)
                 {
-                    pending[tile] = old;
-                    Spread(tile, piece, direction, tile);
+                    if (IsObstacle(result))
+                    {
+                        int back = Advance(tile, direction, out var kbArrival);
+                        if (Cells[back] != Empty && !IsTrap(Cells[back])) continue;
+                        Knockback = new CubeMovePlan(tile, back, kbArrival);
+                        KnockbackDirection = direction;
+                        Player = back;
+                    }
+                    else if (IsItem(result)) continue;
                 }
+
+                int start = Events.Count;
+                if (IsItem(old))
+                    Events.Add(new(wave, InteractionEventKind.ConsumeItem, source, tile, old, piece, result, direction));
+                if (spreads)
+                {
+                    Events.Add(new(wave, InteractionEventKind.Spread, source, tile, old, piece, result, direction));
+                    int nodeId = pending.Count;
+                    pending.Add((tile, old, Mobile[tile], sources, start, Events.Count - start));
+                    activePending[tile] = nodeId;
+                    Cells[tile] = result;
+                    Mobile[tile] = false;
+                    Spread(tile, result, direction, nodeId);
+                    continue;
+                }
+
                 Cells[tile] = result;
-                Mobile[tile] = old == Wind;
-                if (source >= 0) previous.Remove(source);
-                success = true;
+                Mobile[tile] = becomesMobile;
+                Events.Add(new(wave, ChangeKind(old, result), source, tile, old, piece, result, direction));
+                if (becomesMobile)
+                    Events.Add(new(wave, InteractionEventKind.SetMobile, source, tile, old, piece, result, direction));
+                CommitSources(sources);
             }
-            foreach (var failed in previous) Cells[failed.Key] = failed.Value;
         }
-        return success;
+
+        for (int id = pending.Count - 1; id >= 0; id--)
+        {
+            if (committed.Contains(id)) continue;
+            var saved = pending[id];
+            // 뒤에서부터 제거하면 앞선 후보의 기록 위치가 유지됩니다.
+            Events.RemoveRange(saved.EventStart, saved.EventCount);
+            Cells[saved.Tile] = saved.Piece;
+            Mobile[saved.Tile] = saved.Mobile;
+        }
+
+        return rootCommitted;
     }
 
     #endregion

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 /// <summary>연속 이동과 한 칸 이동의 시간을 관리하고 큐브 전환을 진행합니다.</summary>
 public sealed class Movement2D : MonoBehaviour
@@ -68,6 +68,25 @@ public sealed class Movement2D : MonoBehaviour
         _delayRemaining = 0f;
         _movingBox = null;
     }
+
+    /// <summary>면 전환 애니메이션을 사용하는 플레이어에게 걸음 진행률을 전달합니다.</summary>
+    internal void SampleEdgeStep(float progress)
+    {
+        if (_player) _player.SampleEdgeStep(progress);
+    }
+
+    internal void EndEdgeStep()
+    {
+        if (_player) _player.EndEdgeStep();
+    }
+
+    /// <summary>플레이어 넉백 연출의 기본 재생 시간(초)입니다.</summary>
+    internal float KnockbackDuration => _player ? _player.KnockbackDuration : 0f;
+
+    /// <summary>장애물을 마주보는 시선으로 플레이어 넉백 애니메이션을 시작합니다.</summary>
+    /// <param name="facingScreen">플레이어가 바라볼 화면 기준 방향입니다.</param>
+    /// <returns>넉백 재생 시간(초)입니다.</returns>
+    internal float BeginKnockback(CubeEdge facingScreen) => _player ? _player.BeginKnockback(facingScreen) : 0f;
 
     /// <summary>연속 이동 모드에서 한 프레임만큼 이동합니다.</summary>
     /// <param name="direction">화면 기준 이동 벡터입니다.</param>
@@ -194,6 +213,7 @@ public sealed class Movement2D : MonoBehaviour
     /// <summary>비활성화되면 아직 이동 판정에 들어가지 않은 회전 예약을 취소합니다.</summary>
     private void OnDisable()
     {
+        EndEdgeStep();
         if (!IsTurning) return;
         _turnRemaining = 0f;
         _pendingDirection = Vector2.zero;
@@ -203,6 +223,7 @@ public sealed class Movement2D : MonoBehaviour
     /// <summary>입력과 맵 설정에 맞는 이동 방식을 실행합니다.</summary>
     private void Update()
     {
+        if (_map && !_map.PlacementActive) return;
         if (_playerInput && (_map || _useStepMovement || _playerPush))
         {
             var input = _playerInput.Direction;

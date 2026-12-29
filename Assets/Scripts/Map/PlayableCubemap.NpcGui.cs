@@ -18,33 +18,35 @@ public sealed partial class PlayableCubemap
     /// <param name="page">첫 페이지가 0인 테스트 번호입니다.</param>
     private void ShowNpcExample(int page)
     {
+        if (!CanLoadBoard) return;
         int count = NpcExamples.Names.Length;
         _npcExample = (page + count) % count;
         _testMode = TestMode.NpcExample;
         ShowBoard(NpcExamples.Create(_npcExample), CubeEdge.East);
     }
 
-    /// <summary>시작과 재시작은 현재 상태에 맞춰 활성화하고 초기화는 항상 허용합니다.</summary>
+    /// <summary>NPC 실행 상태와 배치 복귀 및 초기화 버튼을 표시합니다.</summary>
     private void DrawNpcPanel()
     {
+        bool enabled = GUI.enabled;
         if (_testMode == TestMode.NpcExample)
         {
+            GUI.enabled = enabled && PlacementActive;
             if (GUI.Button(new Rect(8, 34, 78, 25), "< PgUp")) ShowNpcExample(_npcExample - 1);
             GUI.Box(new Rect(86, 34, 304, 25),
                 $"{_npcExample + 1:00}/{NpcExamples.Names.Length}   {NpcExamples.Names[_npcExample]}");
             if (GUI.Button(new Rect(390, 34, 78, 25), "PgDn >")) ShowNpcExample(_npcExample + 1);
+            GUI.enabled = enabled;
         }
         else GUI.Box(new Rect(8, 34, 460, 25), $"{_stage.name}  ·  {_stage.StageName}");
 
         string status = _npcStart < 0 ? "NPC와 도착 지점을 하나씩 배치하세요." :
             $"{RunLabel}  ·  {CurrentFace}  ·  진행 방향 {_run?.Direction ?? InitialHeading}";
         GUI.Box(new Rect(8, 60, 460, 25), status);
-        bool enabled = GUI.enabled;
-        GUI.enabled = enabled && CanStartNpc;
-        if (GUI.Button(new Rect(8, 86, 165, 26), "NPC 시작 (Space)")) StartNpc();
         GUI.enabled = enabled && CanRestoreRun;
         if (GUI.Button(new Rect(173, 86, 165, 26), "배치 복귀 (T)")) RestoreRun();
-        GUI.enabled = enabled;
+        GUI.enabled = enabled && CanLoadBoard;
         if (GUI.Button(new Rect(338, 86, 130, 26), "초기화 (R)")) RestartStage();
+        GUI.enabled = enabled;
     }
 }

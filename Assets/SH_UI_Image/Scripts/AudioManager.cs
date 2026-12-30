@@ -1,6 +1,14 @@
-
+using System;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.SceneManagement;
+
+public enum SoundChannel
+{
+    Master = 0,
+    BGM = 1,
+    SFX = 2,
+}
 
 public class AudioManager : MonoBehaviour
 {
@@ -9,6 +17,12 @@ public class AudioManager : MonoBehaviour
     [Header("Audio Sources")]
     [SerializeField] private AudioSource bgmSource;
     [SerializeField] private AudioSource sfxSource;
+
+    [Header("Volume")]
+    [SerializeField] private AudioMixer audioMixer;
+
+    public event Action<SoundChannel, float> OnVolumeChanged;
+    private readonly float[] volumes = { 1f, 1f, 1f };
 
     [System.Serializable]
     private struct SoundEntry
@@ -46,10 +60,31 @@ public class AudioManager : MonoBehaviour
         Instance = this;
         transform.SetParent(null);
         DontDestroyOnLoad(gameObject);
+
+        LoadAllVolumes();
+    }
+
+    // Mixer °ªÀº Awake ÀÌÈÄ¿¡ Àû¿ëÇØ¾ß ¹Ý¿µµË´Ï´Ù.
+    private void Start()
+    {
+        for (int i = 0; i < volumes.Length; i++)
+            ApplyToMixer((SoundChannel)i, volumes[i]);
     }
 
     private void OnEnable() => SceneManager.sceneLoaded += OnSceneLoaded;
-    private void OnDisable() => SceneManager.sceneLoaded -= OnSceneLoaded;
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        Save();
+    }
+
+    private void OnApplicationQuit() => Save();
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
 
     // ¾ÀÀÌ ¹Ù²î¸é BGM ²ô±â
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -115,10 +150,10 @@ public class AudioManager : MonoBehaviour
         sfxSource.PlayOneShot(clip, volumeScale);
     }
 
-    // â”€â”€â”€â”€â”€ ë³¼ë¥¨ â”€â”€â”€â”€â”€
+    // ¦¡¦¡¦¡¦¡¦¡ º¼·ý ¦¡¦¡¦¡¦¡¦¡
     public float GetVolume(SoundChannel channel) => volumes[(int)channel];
 
-    // ì¸ìŠ¤íŽ™í„° On Value Changed (Dynamic float) ì§ì ‘ ì—°ê²°ìš©
+    // ÀÎ½ºÆåÅÍ On Value Changed (Dynamic float) Á÷Á¢ ¿¬°á¿ë
     public void SetMasterVolume(float value) => SetVolume(SoundChannel.Master, value);
     public void SetBGMVolume(float value) => SetVolume(SoundChannel.BGM, value);
     public void SetSFXVolume(float value) => SetVolume(SoundChannel.SFX, value);
@@ -139,6 +174,16 @@ public class AudioManager : MonoBehaviour
     private void LoadAllVolumes()
     {
         for (int i = 0; i < volumes.Length; i++)
-        float db = normalizedValue <= 0.0001f ? -80f : Mathf.Log10(normalizedValue) * 20f;
+            volumes[i] = Mathf.Clamp01(PlayerPrefs.GetFloat(GetPrefKey((SoundChannel)i), 1f));
     }
+
+    private void ApplyToMixer(SoundChannel channel, float normalizedValue)
+    {
+        if (audioMixer == null) return;
+
+        float db = normalizedValue <= 0.0001f ? -80f : Mathf.Log10(normalizedValue) * 20f;
+        audioMixer.SetFloat(channel.ToString(), db);
+    }
+
+    private static string GetPrefKey(SoundChannel channel) => $"SavedVolume_{channel}";
 }

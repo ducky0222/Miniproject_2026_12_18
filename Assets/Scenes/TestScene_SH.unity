@@ -17827,7 +17827,6 @@ GameObject:
   - component: {fileID: 1510162472}
   - component: {fileID: 1510162471}
   - component: {fileID: 1510162470}
-  - component: {fileID: 1510162475}
   - component: {fileID: 1510162474}
   m_Layer: 0
   m_Name: SettingsManagers
@@ -17850,6 +17849,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
   bgmSource: {fileID: 1510162472}
   sfxSource: {fileID: 1510162471}
+  audioMixer: {fileID: 24100000, guid: 6c843978fae6f584e8cf5b4de5873758, type: 2}
   bgmClips:
   - usage: Title0
     clip: {fileID: 8300000, guid: 62160946d261b4340b3c7cc976bd8f99, type: 3}
@@ -18155,20 +18155,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ResolutionManager
   keepAcrossScenes: 1
   clampToDisplayMax: 0
---- !u!114 &1510162475
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1510162469}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 604fc49c9cc34d649a2d84d2cb7295f9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SoundManager
-  audioMixer: {fileID: 24100000, guid: 6c843978fae6f584e8cf5b4de5873758, type: 2}
-  keepAcrossScenes: 1
 --- !u!1 &1528900207
 GameObject:
   m_ObjectHideFlags: 0
@@ -24824,11 +24810,11 @@ PrefabInstance:
     - target: {fileID: 343187646372163487, guid: 87e36898f9083a84f95537850fe7ffa1, type: 3}
       propertyPath: m_OnValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
-      objectReference: {fileID: 1510162475}
+      objectReference: {fileID: 0}
     - target: {fileID: 5623832563119508650, guid: 87e36898f9083a84f95537850fe7ffa1, type: 3}
       propertyPath: m_OnValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
-      objectReference: {fileID: 1510162475}
+      objectReference: {fileID: 0}
     - target: {fileID: 6131959967702972014, guid: 87e36898f9083a84f95537850fe7ffa1, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -24912,7 +24898,7 @@ PrefabInstance:
     - target: {fileID: 7269628765981555724, guid: 87e36898f9083a84f95537850fe7ffa1, type: 3}
       propertyPath: m_OnValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
-      objectReference: {fileID: 1510162475}
+      objectReference: {fileID: 0}
     - target: {fileID: 8078527724553185195, guid: 87e36898f9083a84f95537850fe7ffa1, type: 3}
       propertyPath: m_Name
       value: GameConfigPopupArea

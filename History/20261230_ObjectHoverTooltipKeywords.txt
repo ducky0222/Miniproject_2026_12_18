@@ -1,0 +1,19 @@
+[작업 일시] 2026-12-30
+[작업 제목] 오브젝트 호버 힌트 분류 키워드(장애물·함정·원소) 색칠 확장 및 태그 오타 수정
+
+[요청 내용]
+- 설명 본문에서 개별 오브젝트 명칭뿐 아니라 분류 키워드인 '장애물'(하늘색), '함정'(보라색), '원소'(초록색)에도 자동으로 분류 색상을 적용.
+- 직접 편집 중 발생한 태그 오류 점검 및 수정.
+
+[소스 백업 (SHA-256 일치 검증 완료)]
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\UI\ObjectHoverTooltip_backup_20261230_1214.cs.txt
+
+[주요 변경 내용]
+- Assets/Scripts/UI/ObjectHoverTooltip.cs
+  - 함정 키워드 치환 문자열에 들어가 있던 태그 공백 오타(" < color=#...")를 "<color=#..."로 수정.
+  - KeywordRegex 및 FormatRichDescription에 분류 키워드 '장애물'(하늘색), '함정'(보라색), '원소'(초록색)를 추가하고, 오탐 방지 예외어("불가", "물결", "물음표", "물체", "불필요")를 유지.
+
+[검증 결과]
+- Unity 6000.3.26f1 컴파일 성공 (오류 0, 경고 0, sceneDirty: false).
+- 15종 MapObjectDefinition 전체 Rich Text 변환 검증 완료 (깨진 태그 0건, Npc의 '장애물'/'함정', Dig_Hole의 '장애물', Item_Fire의 '원소' 등 모두 정확한 분류 색상 적용 확인).
+- 실제 TestScene_JW PlayMode에서 불구덩이 툴팁 스크린샷(사용자 줄바꿈 편집본 반영) 시각 검증 완료.

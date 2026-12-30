@@ -1460,7 +1460,7 @@ MonoBehaviour:
   _manager: {fileID: 2100382284}
   _enableTestMode: 1
   _startWithStage: 1
-  _stage: {fileID: 11400000, guid: 1d44709a2bdb6215f9cd96f150d8796c, type: 2}
+  _stage: {fileID: 11400000, guid: 2742d404070c0634c8291568c5a392b2, type: 2}
   _player: {fileID: 150006}
   _objectPool: {fileID: 171002}
   _tileSprite: {fileID: 3770795098822395512, guid: 3fe0a80cbb8217e4ea3dc192cf58803d, type: 3}
@@ -3551,6 +3551,7 @@ GameObject:
   - component: {fileID: 175369495}
   - component: {fileID: 175369494}
   - component: {fileID: 175369496}
+  - component: {fileID: 175369497}
   m_Layer: 5
   m_Name: InGamePalette
   m_TagString: Untagged
@@ -3686,6 +3687,35 @@ MonoBehaviour:
   _message: {fileID: 906676117}
   _confirm: {fileID: 1719734630}
   _cancel: {fileID: 80103687}
+--- !u!114 &175369497
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 175369492}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9570aec9773565445a2e658756169c2d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectHoverTooltip
+  _map: {fileID: 170002}
+  _camera: {fileID: 0}
+  _hoverDelay: 1
+  _fadeDuration: 0.14
+  _cursorOffset: {x: 24, y: -24}
+  _screenMargin: 18
+  _maxWidth: 460
+  _panelColor: {r: 0.118, g: 0.184, b: 0.165, a: 0.95}
+  _borderColor: {r: 0.92, g: 0.96, b: 0.94, a: 0.28}
+  _bodyTextColor: {r: 0.84, g: 0.89, b: 0.86, a: 1}
+  _titleFontSize: 25
+  _bodyFontSize: 19
+  _npcColor: {r: 1, g: 1, b: 1, a: 1}
+  _goalColor: {r: 0.98, g: 0.86, b: 0.42, a: 1}
+  _trapColor: {r: 0.8, g: 0.62, b: 1, a: 1}
+  _obstacleColor: {r: 0.55, g: 0.86, b: 1, a: 1}
+  _elementColor: {r: 0.55, g: 0.9, b: 0.6, a: 1}
 --- !u!1 &176594390
 GameObject:
   m_ObjectHideFlags: 0

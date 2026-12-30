@@ -374,6 +374,72 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         if (IsObserving) _observerOrientation = orientation;
     }
 
+    /// <summary>배치 단계에서 마우스가 가리키는 타일의 호버 힌트 조회 결과입니다.</summary>
+    internal readonly struct HoverCellInfo
+    {
+        /// <summary>현재 마우스가 위치한 보드 전체 칸 번호(0~149)입니다.</summary>
+        public readonly int CellIndex;
+        /// <summary>해당 칸에서 호버 힌트로 표시할 오브젝트 정의입니다.</summary>
+        public readonly MapObjectDefinition Definition;
+        /// <summary>바람 원소로 이동 가능 상태가 된 장애물이면 true입니다.</summary>
+        public readonly bool IsMobile;
+        /// <summary>다른 오브젝트 아래에 도착 지점이 함께 겹쳐 있으면 true입니다.</summary>
+        public readonly bool HasGoalBelow;
+
+        public HoverCellInfo(int cellIndex, MapObjectDefinition definition, bool isMobile, bool hasGoalBelow)
+        {
+            CellIndex = cellIndex;
+            Definition = definition;
+            IsMobile = isMobile;
+            HasGoalBelow = hasGoalBelow;
+        }
+    }
+
+    /// <summary>배치 단계에서 월드 좌표 아래의 플레이어 제외 오브젝트 정보를 조회합니다.</summary>
+    /// <param name="worldPosition">카메라에서 변환한 커서의 월드 좌표입니다.</param>
+    /// <param name="info">유효한 오브젝트가 있으면 해당 칸의 호버 정보를 반환합니다.</param>
+    /// <returns>배치 단계에서 표시 가능한 오브젝트가 있으면 true입니다.</returns>
+    internal bool TryGetHoverCell(Vector3 worldPosition, out HoverCellInfo info)
+    {
+        info = default;
+        if (!PlacementActive || _run != null || _interaction == null || _pending != null ||
+            IsInteractionPlaying || _viewTransitioning || IsNpcRestarting ||
+            (_preview && _preview.IsRotating))
+            return false;
+
+        FaceType visibleFace = _preview && _preview.IsPreviewing ? _displayFace : CurrentFace;
+        var root = _faces[(int)visibleFace];
+        if (!root || !root.gameObject.activeInHierarchy) return false;
+
+        const int center = StageData.FaceSize / 2;
+        Vector3 local = root.InverseTransformPoint(worldPosition);
+        int col = Mathf.RoundToInt(local.x + center);
+        int row = Mathf.RoundToInt(local.y + center);
+        if (col < 0 || col >= StageData.FaceSize || row < 0 || row >= StageData.FaceSize) return false;
+        if (Mathf.Abs(local.x - (col - center)) > 0.48f || Mathf.Abs(local.y - (row - center)) > 0.48f) return false;
+
+        int index = StageData.GetIndex(visibleFace, col, row);
+        var piece = _interaction.Cells[index];
+        MapObjectDefinition definition = null;
+        bool isMobile = false;
+        bool hasGoalBelow = false;
+
+        if (piece != InteractionPiece.Empty)
+        {
+            definition = DefinitionFor(piece);
+            isMobile = _interaction.Mobile[index];
+            hasGoalBelow = _interaction.Goals[index];
+        }
+        else if (_interaction.Goals[index])
+        {
+            definition = _objectPool.Catalog.Find(MapObjectType.Goal);
+        }
+
+        if (!definition || definition.ObjectType == MapObjectType.Player) return false;
+        info = new HoverCellInfo(index, definition, isMobile, hasGoalBelow);
+        return true;
+    }
+
     /// <summary>화면 입력을 논리 방향으로 변환하고 한 칸 이동의 전체 시간을 계산합니다.</summary>
     /// <param name="input">화면 기준 이동 입력입니다.</param>
     /// <param name="speed">초당 이동할 칸 수입니다.</param>

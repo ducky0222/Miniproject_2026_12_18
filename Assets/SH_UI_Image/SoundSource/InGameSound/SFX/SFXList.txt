@@ -1,0 +1,30 @@
+UI
+-----------------------------------------------------------------------------------------------
+Click : menu_select.ogg
+Walk1 : Fantozzi-SandL1.ogg
+Walk2 : Fantozzi-SandL2.ogg
+Rotation : OBJMisc_ScratchCard_SurfaceWipe_04_InMotionAudio_ScratchCard.wav
+Clear : positive.wav
+Prev : nagative_2.wav
+BlockDrop : smash.flac
+Reset&Restart : load.wav
+EmptySFX : chisper-ice-spell-freeze(elementmagicsound).mp3
+------------------------------------------------------------------------------------------------
+NPC
+------------------------------------------------------------------------------------------------
+NPCStart :BEEPMed_Thermometer_Beep11_InMotionAudio_MedicalThermometer.wav
+NPCMove : COMTelph_Antique Telephone Ear Piece Falling Down_344 Audio_Antiques - Telephone_03.wav
+NPCWaterfall : ice_in_water.wav
+NPCBurn : flame.ogg
+NPCDrop : Fall.mp3
+NPCFail : Interface Deny Low Fat Dark.wav
+------------------------------------------------------------------------------------------------
+ElementSFX
+------------------------------------------------------------------------------------------------
+BlockBreak : breakstone1.flac
+Wind : short wind sound.wav
+Fire : short_fire2.ogg
+Water : splash.ogg
+Freeze : gregorquendel_sounddesign-ice-cracking-field-recording-06-139709.mp3
+GrowTree : FIREWhsh_Whoosh Fire Deep Growl Monster Saturated Crisp 03_ESM_EMWI.wav
+GrowLeaf : PAPRHndl_Game Play Cards Dry Show Flip Toss Disgard Near 12_ESM_BG.wav

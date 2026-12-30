@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8912b96d16a1a6f4ec605af1564a5d29, type: 3}
   m_Name: 06.Mountain
   m_EditorClassIdentifier: Assembly-CSharp::StageData
+  _stageId: STAGE-06
   _stageName: "\uBC14\uC704\uC0B002"
   _npcStartDirection: 1
   _description: "\uBC14\uC704\uC640 \uAC00\uC2DC\uC758 \uC5F0\uC1C4\uC791\uC6A9\uC744

@@ -12,6 +12,9 @@ public sealed class StageData : ScriptableObject
     // 여섯 면을 한 배열에 저장할 때 필요한 전체 칸 수입니다.
     public const int CellCount = 6 * FaceSize * FaceSize;
 
+    // 이름이나 카탈로그 순서가 바뀌어도 같은 진행 기록을 찾는 키입니다.
+    [Tooltip("스테이지마다 고유한 ID를 지정하세요. 배포한 ID는 변경하거나 재사용하지 마세요.")]
+    [SerializeField] private string _stageId;
     // 스테이지를 구분하는 표시 이름입니다.
     [Tooltip("스테이지 목록에 사용할 이름을 입력하세요.")]
     [SerializeField] private string _stageName;
@@ -29,6 +32,8 @@ public sealed class StageData : ScriptableObject
 
     #region Public Properties
 
+    /// <summary>진행 기록에 사용하는 고정 ID입니다. 카탈로그 밖의 테스트 맵은 비어 있을 수 있습니다.</summary>
+    public string StageId => _stageId;
     /// <summary>스테이지를 표시할 때 사용하는 이름입니다.</summary>
     public string StageName => _stageName;
     /// <summary>화면 회전과 무관한 NPC의 초기 진행 방향입니다.</summary>

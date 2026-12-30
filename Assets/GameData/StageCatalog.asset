@@ -11,6 +11,15 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d63accc3667b23c5c65d167cf085f0bb, type: 3}
   m_Name: StageCatalog
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   _stages:
-  - {fileID: 11400000, guid: 1d44709a2bdb6215f9cd96f150d8796c, type: 2}
+  - {fileID: 11400000, guid: 2742d404070c0634c8291568c5a392b2, type: 2}
+  - {fileID: 11400000, guid: 2c2d58af9e4593e469a9d3a662f3c057, type: 2}
+  - {fileID: 11400000, guid: ea639fb92a909f94b8bb931a50674a4b, type: 2}
+  - {fileID: 11400000, guid: 3300da2e52c34204788e4cc59ded8c6d, type: 2}
+  - {fileID: 11400000, guid: e74b0da3baea1d843adccedb543ef937, type: 2}
+  - {fileID: 11400000, guid: 7b052c13b25f0df41af51de540934044, type: 2}
+  - {fileID: 11400000, guid: 613cc466d91dcd24682d6d0b0fddb49a, type: 2}
+  - {fileID: 11400000, guid: a31942619e1177c42b09a19674c57c1e, type: 2}
+  - {fileID: 11400000, guid: 861a1b7ce713cea46bad23d3e855592a, type: 2}
+  - {fileID: 11400000, guid: 42259309f5b110645b10758012cefc9b, type: 2}

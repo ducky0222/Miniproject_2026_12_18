@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8912b96d16a1a6f4ec605af1564a5d29, type: 3}
   m_Name: 09.Lavastage
   m_EditorClassIdentifier: Assembly-CSharp::StageData
+  _stageId: STAGE-09
   _stageName: "\uD654\uC0B0\uC9C0\uB30001"
   _npcStartDirection: 1
   _description: "\uACC2\uACC2\uC774 \uC911\uCCA9\uB41C \uBD88\uAD6C\uB369\uC774\uB97C

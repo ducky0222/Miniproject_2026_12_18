@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8912b96d16a1a6f4ec605af1564a5d29, type: 3}
   m_Name: 07.IceCave
   m_EditorClassIdentifier: Assembly-CSharp::StageData
+  _stageId: STAGE-07
   _stageName: "\uC5BC\uC74C\uB3D9\uAD7401"
   _npcStartDirection: 1
   _description: "06\uC2A4\uD14C\uC774\uC9C0 \uC608\uC0C1 \uB09C\uC774\uB3C4\uAC00

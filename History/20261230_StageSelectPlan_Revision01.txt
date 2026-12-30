@@ -1,0 +1,17 @@
+[작업 일시] 2026-12-30
+[요청] 팀원이 관리하는 Assets/Scripts 외부 스크립트와 환경설정 기능을 제외하고 스테이지 선택 화면 개발 계획을 다시 수립한다.
+
+[검토 결과]
+Assets/Scripts 내에서 SoundManager와 ResolutionManager를 직접 참조하는 코드는 확인되지 않았다. 기존 GameAction.Settings는 그대로 둔다.
+Assets/Editor/Stage/StageDataEditor.cs는 표시 필드를 직접 지정하므로 StageData에 필드를 추가해도 기본 편집 화면에 자동 노출되지 않는다.
+Assets/Scripts/Map/PlayableCubemap.Npc.cs는 Clear 전환 후 StageCleared를 발행한다. 성공 결과창은 진행 기록 저장 처리 뒤에 열도록 연결한다.
+
+[수정 계획]
+1. C# 변경은 Assets/Scripts 아래로 한정한다. 진행도 로직은 고정 ID와 순서 목록으로 먼저 검증한다. 실제 ID는 StageData에 직렬화하여 10개 에셋에 한 번 부여한다. 기존 편집기 변경 없이 Unity Inspector의 Debug 모드로 값을 입력하고 중복과 누락을 검증한다.
+2. 로컬 progress.json에 버전, 클리어 ID, 해금 ID만 저장한다. 파일이 없으면 01을 열고 손상 시 정상 사본 복구를 시도한다. 환경설정과 PlayerPrefs는 건드리지 않는다.
+3. 실제 입장 ID와 StageCleared를 연결한다. 테스트 플레이와 실제 기록을 분리한다. 01 클리어 이후 재실행, 재클리어, 실패, 10 클리어를 검증한다.
+4. Assets/Scenes/MainStream/SelectScene.unity에 해금된 스테이지 탐색, 번호, 이름, 클리어 표시, 시작과 뒤로가기를 구성한다. 환경설정 버튼과 팝업은 제외한다.
+5. 초기 배치에서 한 면과 6면 전개도를 그린다. 드래그로 면 전환, 휠 아래로 전체 보기, 위로 직전 면 복귀를 제안한다. 미리보기는 실제 플레이와 저장을 실행하지 않는다.
+6. 타이틀 버튼과 정식 인게임 씬, 빌드 목록 연결은 공유 파일 변경이므로 별도 통합 단계로 분리한다. 선택한 스테이지가 최초 로드부터 정확히 한 번 구성되는지 확인한다.
+
+[이번 작업] 계획 수정 및 정적 조회만 진행했다. 게임 코드와 에셋은 수정하지 않았고 Unity 실행 테스트는 진행하지 않았다.

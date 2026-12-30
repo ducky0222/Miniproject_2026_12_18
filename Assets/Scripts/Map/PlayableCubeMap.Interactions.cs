@@ -44,6 +44,9 @@ public sealed partial class PlayableCubemap
         if (_preview) _preview.CancelPreview(publish: false);
         EndRun();
         _player.CancelMapStep();
+        if (_trapFeedback) _trapFeedback.SuppressImmediate(_player.transform.position);
+        if (_waterReflection) _waterReflection.SuppressImmediate(clearEffects: true);
+        StopPushEffects();
         _interaction = _pending = null;
         _transition.ResetStage();
         _orientation = default;
@@ -81,6 +84,18 @@ public sealed partial class PlayableCubemap
                     _offset, direction);
             }
             item.transform.localPosition = LocalPosition(index) + direction * distance;
+            if (item.MoveEffect) item.MoveEffect.Sample(progress);
+        }
+    }
+
+    /// <summary>배치 변경으로 원본 참조가 교체되기 전에 밀던 물체의 먼지를 숨깁니다.</summary>
+    private void StopPushEffects()
+    {
+        if (_pending == null) return;
+        foreach (int index in _pending.Pushed)
+        {
+            var item = _objects[index];
+            if (item && item.MoveEffect) item.MoveEffect.Stop();
         }
     }
 
@@ -119,7 +134,8 @@ public sealed partial class PlayableCubemap
         }
         if (!animate || !_visualPlayer.Prepare(this, state.Events))
             SyncObjectsInstant(state, placing);
-        _player.transform.position = _faces[(int)face].TransformPoint(LocalPosition(displayTile));
+        // 최초 배치에서는 즉시 맞추고, 동기식 검증(animate=false)에서는 부유 오프셋을 생략합니다.
+        SyncPlayerTrapFeedback(snap: placing, allowFeedback: placing || animate);
         if (IsInteractionPlaying) _player.EndMapMotion();
         if (placing || _plan.ChangesFace) RefreshNpcFacing(playRestart: playNpcRestart);
     }
@@ -131,6 +147,7 @@ public sealed partial class PlayableCubemap
     {
         for (int i = 0; i < state.Cells.Length; i++)
             SyncTile(i, state.Cells[i], state.Mobile[i], placing);
+        if (!placing && _run == null) SyncPlayerTrapFeedback(snap: false);
     }
 
     /// <summary>중간 연출은 표시만 바꾸고 판정 보드는 최종 상태로 유지합니다.</summary>
@@ -152,8 +169,27 @@ public sealed partial class PlayableCubemap
             item.transform.localScale = definition.Prefab.transform.localScale;
             if (placing || piece != InteractionPiece.Npc) item.ResetAppearance();
             if (item.Visual) item.Visual.SetMobile(mobile);
+            if (piece == InteractionPiece.Puddle && !item.TryGetComponent<PuddleReflectionMask>(out _))
+                item.gameObject.AddComponent<PuddleReflectionMask>();
         }
         SyncGoal(i, _interaction.Goals[i], piece, placing);
+        if (!placing && _run == null && IsInteractionPlaying && _interaction != null &&
+            !_interaction.HasKnockback && _trapFeedback)
+        {
+            bool visible = _player.GetComponent<SpriteRenderer>().enabled && (!_preview || !_preview.IsPreviewing);
+            if (i == _interaction.Player)
+            {
+                var ground = _faces[(int)CubeBoard.FaceOf(i)].TransformPoint(LocalPosition(i));
+                _trapFeedback.SetStandingState(ground, piece, visible);
+                SyncWaterReflection(i, _orientation, visible, triggerEntry: true);
+            }
+            else if (_waterReflection && CubeBoard.FaceOf(i) == CubeBoard.FaceOf(_interaction.Player) &&
+                i == CubeBoard.Advance(_interaction.Player, _orientation.ToLocalDirection(CubeEdge.South), out _))
+            {
+                _waterReflection.SetState(_interaction.Cells[_interaction.Player] == InteractionPiece.Puddle,
+                    piece == InteractionPiece.Puddle, visible, triggerEntry: false);
+            }
+        }
         _transition.Register(i, _tiles[i], _objects[i] ? _objects[i].Renderer : null,
             _goals[i] ? _goals[i].Renderer : null);
     }

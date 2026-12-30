@@ -1,0 +1,15 @@
+[요청] 수정 계획의 1단계인 스테이지 식별 및 진행 규칙 구현
+[승인본] _History/20261230_StageProgressStep1.md 및 같은 날짜의 AGENTS와 프로젝트 지침 3개
+[백업] C:\UnityTeamProjects\Miniproject_2026_12_18_Backup 아래 원본 상대 경로에 20261230_1449 시각으로 12개를 복사하고 SHA-256 일치를 확인했다.
+
+[구현]
+Assets/Scripts/Stage/StageData.cs에 StageId를 추가했다. Assets/GameData/Stages의 빌드용 에셋 10개에 STAGE-01부터 STAGE-10까지 고정 ID 한 줄씩만 추가했다. ID 줄을 제외한 원본 내용은 백업과 일치한다.
+StageCatalog.cs에 Validate, Find, GetNext를 추가했다. 기존 StageCatalog.asset은 수정하지 않았다.
+StageProgressState.cs와 StageProgressService.cs를 생성했다. 첫 항목만 해금하고 최초 클리어 시 다음 항목만 개방한다. 잠긴 항목과 미등록 ID, 재클리어 요청은 진행도를 바꾸지 않는다.
+Editor/StageProgressTests.cs와 Unity가 생성한 관련 메타 파일을 추가했다. 외부 스크립트와 환경설정, 씬은 수정하지 않았다.
+
+[검증]
+Unity 6000.3.26f1에서 컴파일 완료. 콘솔 세션 161f14a709ef43edbb53d99f301ef98a, 커서 0부터 6까지 오류 및 경고 0건.
+Edit Mode에서 StageProgressTests 8건 통과, 실패 및 건너뜀 0건. 최초 상태, 잠금 및 미등록 요청, 재클리어와 마지막 스테이지, 순서 변경과 잘못된 목록을 검증했다.
+dotnet 런타임 및 에디터 보조 빌드 오류 0건. 런타임에서 작업 범위 밖 AudioManager.cs 관련 경고 6건이 확인됐다.
+진행 기록은 메모리에만 유지된다. JSON 영구 저장과 게임 이벤트 연결은 후속 단계이며 Play Mode와 플레이어 빌드는 실행하지 않았다.

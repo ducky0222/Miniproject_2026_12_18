@@ -11,8 +11,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b1a0165e96fffe4e850f4011c39a39ff, type: 3}
   m_Name: Item_Water
-  m_EditorClassIdentifier:
-  _displayName: 물
+  m_EditorClassIdentifier: 
+  _displayName: "\uBB3C"
   _objectType: 3
   _prefab: {fileID: 11400001, guid: ddb3cdbaf3f308945051f598c8d3a6ca, type: 3}
   _wallType: 0
@@ -20,3 +20,6 @@ MonoBehaviour:
   _itemType: 1
   _prewarmCount: 0
   _maxPoolSize: 30
+  _tooltipDescription: "\uBC00\uC5B4\uC11C \uBC18\uC751\uC2DC\uD0A4\uB294 \uC6D0\uC18C\uC785\uB2C8\uB2E4.\n\uC5BC\uC74C(\uC88C\uC6B0)\xB7\uB098\uBB34(\uC55E\uB4A4)
+    \uC0DD\uC131 \n\uAD6C\uBA4D\u2192\uBB3C\uC6C5\uB369\uC774 \n\uBD88\uAD6C\uB369\uC774\u2192\uD759"
+  _mobileTooltipDescription: 

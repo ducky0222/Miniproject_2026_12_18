@@ -42,6 +42,17 @@ public sealed partial class PlayableCubemap
         && _pending == null && !_player.IsTurning && _run == null
         && (!_viewTransitioning || IsInteractionPlaying) && !IsNpcRestarting && (!_preview || !_preview.IsRotating);
 
+    /// <summary>뒤로가기 버튼 외형을 활성 색으로 유지할지 나타냅니다. 이력이 있으면 이동·회전·일시정지·팝업 중에도 색을 유지합니다.</summary>
+    internal bool CanDisplayUndo
+    {
+        get
+        {
+            if (_history.Count == 0 || _run != null) return false;
+            if (!_manager) return true;
+            return _manager.CurrentState is GameState.Placement or GameState.PlacementPaused;
+        }
+    }
+
     #endregion
 
     #region Public Methods

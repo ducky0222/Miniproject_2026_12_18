@@ -31,11 +31,23 @@ public sealed class ObjectShadow : MonoBehaviour
     [Tooltip("고정 정렬을 켤 때 사용할 바닥 위 sortingOrder 값입니다.")]
     [SerializeField] private int _fixedSortingOrder = -1;
 
+    [Header("부유 연동")]
+    [Tooltip("부모가 바닥에서 1유닛 떠올랐을 때 그림자 크기를 줄이는 비율입니다.")]
+    [SerializeField, Range(0f, 2f)] private float _elevationScaleFactor = 0.8f;
+    [Tooltip("부모가 바닥에서 1유닛 떠올랐을 때 그림자 불투명도를 낮추는 비율입니다.")]
+    [SerializeField, Range(0f, 3f)] private float _elevationAlphaFactor = 1.6f;
+
     // 표시 상태와 투명도·정렬 순서를 따라갈 부모 렌더러입니다.
     private SpriteRenderer _parent;
     // 런타임에 한 번 생성해 풀 재사용 시 함께 유지하는 그림자 자식 렌더러입니다.
     private SpriteRenderer _shadow;
     private Transform _shadowTransform;
+    // 부유 연출로 부모가 바닥에서 떠 있는 높이(월드/로컬 단위)입니다.
+    private float _elevation;
+    // 구멍 위 등 바닥이 없는 칸에서 그림자를 강제로 숨길지 여부입니다.
+    private bool _forceHidden;
+    // 물웅덩이 등 지형별 추가 불투명도 배율입니다.
+    private float _alphaScale = 1f;
 
     #endregion
 
@@ -51,9 +63,12 @@ public sealed class ObjectShadow : MonoBehaviour
         Sync();
     }
 
-    /// <summary>부모가 비활성화될 때 그림자도 함께 숨깁니다.</summary>
+    /// <summary>부모가 비활성화될 때 그림자도 함께 숨기고 부유 보정을 초기화합니다.</summary>
     private void OnDisable()
     {
+        _elevation = 0f;
+        _forceHidden = false;
+        _alphaScale = 1f;
         if (_shadow) _shadow.enabled = false;
     }
 
@@ -75,6 +90,30 @@ public sealed class ObjectShadow : MonoBehaviour
     #endregion
 
     #region Internal Methods
+
+    /// <summary>그림자와 같은 지면 위치에 연출을 배치하기 위한 로컬 오프셋입니다.</summary>
+    internal Vector2 Offset => _offset;
+
+    /// <summary>그림자가 차지하는 로컬 가로 및 세로 길이입니다.</summary>
+    internal Vector2 Size => _size;
+
+    /// <summary>현재 반영 중인 부유 높이입니다.</summary>
+    internal float CurrentElevation => _elevation;
+
+    /// <summary>바닥이 없는 함정 등으로 인해 그림자가 강제 숨김 상태인지 여부입니다.</summary>
+    internal bool IsForceHidden => _forceHidden;
+
+    /// <summary>부모의 부유 높이에 맞춰 그림자를 바닥에 고정하고 크기·투명도·숨김을 반영합니다.</summary>
+    /// <param name="elevation">부모가 바닥에서 떠 있는 높이입니다. 0 이상만 허용합니다.</param>
+    /// <param name="forceHidden">구멍 위처럼 바닥이 없어 그림자를 숨겨야 하면 true입니다.</param>
+    /// <param name="alphaScale">물웅덩이 등 지형별 추가 투명도 배율(0~1)입니다.</param>
+    internal void SetElevation(float elevation, bool forceHidden = false, float alphaScale = 1f)
+    {
+        _elevation = Mathf.Max(0f, elevation);
+        _forceHidden = forceHidden;
+        _alphaScale = Mathf.Clamp01(alphaScale);
+        if (_shadow) Sync();
+    }
 
     /// <summary>프리팹이나 런타임 기본값으로 그림자 배치와 외형을 일괄 설정합니다.</summary>
     /// <param name="offset">부모 중심 기준 로컬 오프셋입니다.</param>
@@ -124,18 +163,26 @@ public sealed class ObjectShadow : MonoBehaviour
     private void Sync()
     {
         if (!_parent || !_shadow) return;
-        float alpha = _color.a * _parent.color.a;
+        if (_forceHidden)
+        {
+            _shadow.enabled = false;
+            return;
+        }
+
+        float liftScale = Mathf.Clamp(1f - _elevation * _elevationScaleFactor, 0.35f, 1f);
+        float liftAlpha = Mathf.Clamp(1f - _elevation * _elevationAlphaFactor, 0.15f, 1f) * _alphaScale;
+        float alpha = _color.a * _parent.color.a * liftAlpha;
         bool visible = _parent.enabled && alpha > 0.001f;
         _shadow.enabled = visible;
         if (!visible) return;
 
         var sprite = ResolveSprite();
         if (_shadow.sprite != sprite) _shadow.sprite = sprite;
-        _shadowTransform.localPosition = new Vector3(_offset.x, _offset.y, 0f);
+        _shadowTransform.localPosition = new Vector3(_offset.x, _offset.y - _elevation, 0f);
         _shadowTransform.localRotation = Quaternion.identity;
         var bounds = sprite.bounds.size;
-        float sx = _size.x / Mathf.Max(0.001f, bounds.x);
-        float sy = _size.y / Mathf.Max(0.001f, bounds.y);
+        float sx = _size.x * liftScale / Mathf.Max(0.001f, bounds.x);
+        float sy = _size.y * liftScale / Mathf.Max(0.001f, bounds.y);
         _shadowTransform.localScale = new Vector3(sx, sy, 1f);
 
         _shadow.color = new Color(_color.r, _color.g, _color.b, alpha);

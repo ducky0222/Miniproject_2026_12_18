@@ -11,8 +11,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b1a0165e96fffe4e850f4011c39a39ff, type: 3}
   m_Name: Item_Dirt
-  m_EditorClassIdentifier:
-  _displayName: 흙
+  m_EditorClassIdentifier: 
+  _displayName: "\uD759"
   _objectType: 3
   _prefab: {fileID: 11400001, guid: 9449f7636f8998ebf3cde4c1414b06b8, type: 3}
   _wallType: 0
@@ -20,3 +20,6 @@ MonoBehaviour:
   _itemType: 2
   _prewarmCount: 0
   _maxPoolSize: 30
+  _tooltipDescription: "\uBC00\uC5B4\uC11C \uBC18\uC751\uC2DC\uD0A4\uB294 \uC6D0\uC18C\uC785\uB2C8\uB2E4.\n\uB098\uBB34\u2192\uD480
+    \n\uAD6C\uBA4D\u2192\uC81C\uAC70 \n\uBC14\uC704\uAC00\uC2DC\u2192\uBC14\uC704"
+  _mobileTooltipDescription: 

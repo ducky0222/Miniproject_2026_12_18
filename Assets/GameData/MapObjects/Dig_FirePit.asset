@@ -11,8 +11,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b1a0165e96fffe4e850f4011c39a39ff, type: 3}
   m_Name: Dig_FirePit
-  m_EditorClassIdentifier:
-  _displayName: 불구덩이
+  m_EditorClassIdentifier: 
+  _displayName: "\uBD88\uAD6C\uB369\uC774"
   _objectType: 6
   _prefab: {fileID: 11400001, guid: 274af583d4a5c462e388398c109164c4, type: 3}
   _wallType: 0
@@ -20,3 +20,7 @@ MonoBehaviour:
   _itemType: 0
   _prewarmCount: 0
   _maxPoolSize: 30
+  _tooltipDescription: "NPC\uAC00 \uB2FF\uC73C\uBA74 \uC2E4\uD328\uD569\uB2C8\uB2E4.\n\uBB3C\u2192\uD759
+    \n\uD480\u2192\uBD88 \n\uC5BC\uC74C\xB7\uBC14\uC704\u2192\uC81C\uAC70\n\uB098\uBB34\u21924\uBC29\uD5A5
+    \uD655\uC0B0"
+  _mobileTooltipDescription: 

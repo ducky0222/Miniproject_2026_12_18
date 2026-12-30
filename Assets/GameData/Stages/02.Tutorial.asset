@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8912b96d16a1a6f4ec605af1564a5d29, type: 3}
   m_Name: 02.Tutorial
   m_EditorClassIdentifier: Assembly-CSharp::StageData
+  _stageId: STAGE-02
   _stageName: "\uD29C\uD1A0\uB9AC\uC5BC02"
   _description: "\uAD6C\uBA4D\uC744 \uC774\uC6A9\uD55C \uB9F5 \uC774\uB3D9, \uBC14\uB78C\uC744
     \uC774\uC6A9\uD55C \uC7A5\uC560\uBB3C \uC774\uB3D9, \uD568\uC815\uC758 \uD655\uC0B0\uC5D0

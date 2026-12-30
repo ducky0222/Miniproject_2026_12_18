@@ -56,6 +56,17 @@ public sealed partial class PlayableCubemap
     public bool CanStartNpc => CanAcceptStep && (!_manager || _manager.Can(GameAction.StartNpc, true)) &&
         _npcStart >= 0 && (uint)InitialHeading < 4;
 
+    /// <summary>NPC 시작 버튼 외형을 활성 색으로 유지할지 나타냅니다. 배치 중 이동·회전·일시정지·팝업에서도 색을 유지합니다.</summary>
+    internal bool CanDisplayStartNpc
+    {
+        get
+        {
+            if (_interaction == null || _run != null || _npcStart < 0 || (uint)InitialHeading >= 4) return false;
+            if (!_manager) return true;
+            return _manager.CurrentState is GameState.Placement or GameState.PlacementPaused;
+        }
+    }
+
     /// <summary>복귀할 실행 직전 배치가 있으면 true입니다.</summary>
     public bool CanRestoreRun => !_dialogOpen && _run != null && (!_manager ||
         (!_manager.IsNotifying && _manager.Can(GameAction.Restart)));
@@ -92,8 +103,13 @@ public sealed partial class PlayableCubemap
         _actor.Begin(item.Renderer);
         Focus(CubeBoard.FaceOf(_npcStart), default);
         _actor.ResetState(InitialHeading);
-        _observer.enabled = CubeBoard.FaceOf(_observerIndex) == CurrentFace;
-        _player.transform.position = _faces[(int)CurrentFace].TransformPoint(LocalPosition(_observerIndex));
+        bool showPlayer = CubeBoard.FaceOf(_observerIndex) == CurrentFace;
+        _observer.enabled = showPlayer;
+        var observerPos = _faces[(int)CurrentFace].TransformPoint(LocalPosition(_observerIndex));
+        if (!_trapFeedback) _player.transform.position = observerPos;
+        else if (showPlayer) _trapFeedback.SnapStandingState(observerPos, _interaction.Cells[_observerIndex], active: true);
+        else _trapFeedback.SuppressImmediate(observerPos);
+        SyncWaterReflection(_observerIndex, _orientation, showPlayer, triggerEntry: false);
         _actor.Display(transform.TransformPoint(LocalPosition(_npcStart)));
         RefreshGoalOverlaps();
         if (_manager) _manager.TryTransition(GameAction.StartNpc, true);
@@ -125,7 +141,7 @@ public sealed partial class PlayableCubemap
         ShowBoard(saved, InitialHeading, restoring: true);
         Focus(CubeBoard.FaceOf(saved.Player), orientation);
         RefreshNpcFacing(playRestart: playNpcRestart);
-        _player.transform.position = _faces[(int)CurrentFace].TransformPoint(LocalPosition(saved.Player));
+        SyncPlayerTrapFeedback(snap: true);
         CommitBoard();
     }
 
@@ -161,6 +177,8 @@ public sealed partial class PlayableCubemap
         _observer.color = _playerColor;
         _run = null;
         _actor = null;
+        if (_trapFeedback && _player) _trapFeedback.SuppressImmediate(_player.transform.position);
+        if (_waterReflection) _waterReflection.SuppressImmediate(clearEffects: true);
     }
 
     /// <summary>실행 시작과 복구 시 추적 대상의 면을 즉시 표시합니다.</summary>
@@ -314,6 +332,9 @@ public sealed partial class PlayableCubemap
         else if (_npcTime < half + rotate)
         {
             _observer.enabled = false;
+            if (_trapFeedback && _trapFeedback.IsFeedbackActive)
+                _trapFeedback.SuppressImmediate(_player.transform.position);
+            if (_waterReflection) _waterReflection.SuppressImmediate(clearEffects: true);
             _actor.Display(_transition.Rotate((_npcTime - half) / rotate));
             distance = _transition.WalkProgress;
         }
@@ -442,12 +463,38 @@ public sealed partial class PlayableCubemap
         DisplayObserver();
     }
 
-    /// <summary>NPC 추적 중에도 관찰자 위치를 유지하되 다른 면에서는 숨깁니다.</summary>
+    /// <summary>NPC 추적 중에도 플레이어 위치와 함정 부유를 유지하되 다른 면에서는 숨깁니다.</summary>
     private void DisplayObserver()
     {
-        _observer.enabled = CubeBoard.FaceOf(_observerIndex) == CurrentFace;
-        if (_observer.enabled)
-            _player.transform.position = _faces[(int)CurrentFace].TransformPoint(LocalPosition(_observerIndex));
+        bool show = CubeBoard.FaceOf(_observerIndex) == CurrentFace;
+        _observer.enabled = show;
+        if (!show)
+        {
+            if (_trapFeedback && _trapFeedback.IsFeedbackActive)
+                _trapFeedback.SuppressImmediate(_player.transform.position);
+            if (_waterReflection) _waterReflection.SuppressImmediate(clearEffects: true);
+            return;
+        }
+
+        var ground = _faces[(int)CurrentFace].TransformPoint(LocalPosition(_observerIndex));
+        if (!_trapFeedback)
+        {
+            _player.transform.position = ground;
+            return;
+        }
+        if (IsObserving)
+        {
+            _trapFeedback.SuppressImmediate(ground);
+            if (_waterReflection) _waterReflection.SuppressImmediate(clearEffects: true);
+            return;
+        }
+
+        var piece = _interaction.Cells[_observerIndex];
+        if (!_trapFeedback.IsFeedbackActive || _trapFeedback.CurrentTrap != piece)
+            _trapFeedback.SnapStandingState(ground, piece, active: true);
+        else
+            _trapFeedback.UpdateGroundPosition(ground);
+        SyncWaterReflection(_observerIndex, _orientation, visible: true, triggerEntry: false);
     }
 
     #endregion

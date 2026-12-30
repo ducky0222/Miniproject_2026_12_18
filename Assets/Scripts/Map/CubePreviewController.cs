@@ -264,11 +264,11 @@ public sealed class CubePreviewController : MonoBehaviour
         TickPreview(Time.deltaTime);
     }
 
-    /// <summary>게임과 UI 입력을 처리한 후 버튼 상태를 동기화합니다.</summary>
+    /// <summary>게임과 UI 입력을 처리한 후 버튼 외형을 동기화합니다. 짧은 동작 잠금 중에는 색상을 유지합니다.</summary>
     private void LateUpdate()
     {
-        if (_startButton) _startButton.interactable = _map.isActiveAndEnabled && _map.CanStartNpc;
-        bool available = CanRotate;
+        if (_startButton) _startButton.interactable = _map.isActiveAndEnabled && _map.CanDisplayStartNpc;
+        bool available = isActiveAndEnabled && _map && _map.isActiveAndEnabled && _map.CanDisplayRotateView;
         foreach (var button in _rotationButtons)
             if (button) button.interactable = available;
     }

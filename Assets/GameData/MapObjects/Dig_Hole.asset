@@ -11,8 +11,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b1a0165e96fffe4e850f4011c39a39ff, type: 3}
   m_Name: Dig_Hole
-  m_EditorClassIdentifier:
-  _displayName: 구멍
+  m_EditorClassIdentifier: 
+  _displayName: "\uAD6C\uBA4D"
   _objectType: 6
   _prefab: {fileID: 11400001, guid: 5f3172fa9655bd7ef933e447de502f90, type: 3}
   _wallType: 0
@@ -20,3 +20,7 @@ MonoBehaviour:
   _itemType: 0
   _prewarmCount: 0
   _maxPoolSize: 30
+  _tooltipDescription: "NPC\uAC00 \uBE60\uC9C0\uBA74 \uC2E4\uD328\uD569\uB2C8\uB2E4.\n\uBD88\u2192\uBD88\uAD6C\uB369\uC774
+    \n\uBB3C\u2192\uBB3C\uC6C5\uB369\uC774 \n\uD759\u2192\uC81C\uAC70\n\uC774\uB3D9
+    \uC7A5\uC560\uBB3C \u2192 \uBC18\uB300\uD3B8 \uAD6C\uBA4D\uC73C\uB85C \uC774\uB3D9"
+  _mobileTooltipDescription: 

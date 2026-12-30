@@ -11,8 +11,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b1a0165e96fffe4e850f4011c39a39ff, type: 3}
   m_Name: Wall_Tree
-  m_EditorClassIdentifier:
-  _displayName: 나무
+  m_EditorClassIdentifier: 
+  _displayName: "\uB098\uBB34"
   _objectType: 7
   _prefab: {fileID: 11400001, guid: 91c6ccc6589fcc5bdc034cd41e00b580, type: 3}
   _wallType: 1
@@ -20,3 +20,9 @@ MonoBehaviour:
   _itemType: 0
   _prewarmCount: 0
   _maxPoolSize: 30
+  _tooltipDescription: "NPC \uAE38\uC744 \uB9C9\uB294 \uC7A5\uC560\uBB3C\uC785\uB2C8\uB2E4.
+    (\uBC14\uB78C\u2192\uC774\uB3D9 \uAC00\uB2A5)\n\uBB3C\u2192\uC55E\uB4A4 \uB098\uBB34
+    \uC0DD\uC131 \n\uBD88\u2192\uBD88\uAD6C\uB369\uC774 \n\uD759\u2192\uD480"
+  _mobileTooltipDescription: "\uBC00\uC5B4\uC11C \uC774\uB3D9 \uBC0F \uC6D0\uC18C\xB7\uD568\uC815\uACFC
+    \uBC18\uC751\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n\uAD6C\uBA4D\u2192\uBC18\uB300\uD3B8
+    \uC774\uB3D9 \n\uBD88\uAD6C\uB369\uC774\u2192\uD655\uC0B0 \n\uBB3C\uC6C5\uB369\uC774\xB7\uBC14\uC704\uAC00\uC2DC\u2192\uD480"

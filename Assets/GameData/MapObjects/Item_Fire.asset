@@ -11,8 +11,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b1a0165e96fffe4e850f4011c39a39ff, type: 3}
   m_Name: Item_Fire
-  m_EditorClassIdentifier:
-  _displayName: 불
+  m_EditorClassIdentifier: 
+  _displayName: "\uBD88"
   _objectType: 3
   _prefab: {fileID: 11400001, guid: d87ac72b491955af118fad35d72117fd, type: 3}
   _wallType: 0
@@ -20,3 +20,6 @@ MonoBehaviour:
   _itemType: 0
   _prewarmCount: 0
   _maxPoolSize: 30
+  _tooltipDescription: "\uBC00\uC5B4\uC11C \uBC18\uC751\uC2DC\uD0A4\uB294 \uC6D0\uC18C\uC785\uB2C8\uB2E4.\n\uC5BC\uC74C\u2192\uBB3C\uC6C5\uB369\uC774
+    \n\uB098\uBB34\xB7\uAD6C\uBA4D\u2192\uBD88\uAD6C\uB369\uC774 \n\uBB3C\uC6C5\uB369\uC774\u2192\uBB3C"
+  _mobileTooltipDescription: 

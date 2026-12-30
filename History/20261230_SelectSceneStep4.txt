@@ -1,0 +1,38 @@
+[작업 일시]
+2026-12-30
+
+[요청 내용]
+MainStream 4단계 A안(SelectScene UI 제작): Assets/Fonts/NotoSansKR-SemiBold SDF.asset TMP 폰트 적용, OrbitTwinkle.mp4 영상 배경 적용, 초기 포커스(신규 STAGE-01 / 클리어 기록 있으면 미클리어 최신 해금), 첫/마지막 항목 좌우 버튼 비활성화, 5단계 맵 미리보기 연동 기반 구성.
+
+[승인본]
+_History/20261230_SelectSceneStep4.md
+
+[백업 경로 (SHA-256 검증 완료)]
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scenes\MainStream\SelectScene_backup_20261230_1615.unity.txt
+
+[신규 및 변경 파일]
+1. Assets/Scripts/Stage/StageSelectModel.cs (신규)
+   - 해금(Unlocked) 및 클리어(Cleared) 스테이지만 카탈로그 순서대로 노출.
+   - 초기 포커스: 아직 클리어하지 않은 최신 해금 스테이지 우선 선택(신규는 STAGE-01, 전체 클리어 시 STAGE-10).
+   - 첫/마지막 경계에서 CanMovePrevious/CanMoveNext=false, 순환 없음.
+2. Assets/Scripts/UI/StageSelectUIController.cs (신규)
+   - TMP_Text 기반 스테이지 번호(STAGE-XX), 스테이지명, 페이지 표시(현재 / 전체), CLEAR 배지(Cleared일 때만 활성), 좌우 이동 및 경계 비활성화, 시작 예약(TrySelectStage), 뒤로가기(LeaveStage), 오류 안내/재시도 패널 및 키보드 단축키(←/→/A/D/Enter/Space/Esc) 지원.
+   - 5단계 맵 미리보기 확장을 위한 SelectedStageChanged 이벤트 제공.
+   - 단독 실행 시 _fallbackCatalog로 StageProgressManager를 안전하게 초기화.
+3. Assets/Scenes/MainStream/SelectScene.unity (수정 및 저장)
+   - 1920x1080 Canvas(ScreenSpaceOverlay, UI 레이어, TMP AdditionalShaderChannelsFlag=25), EventSystem(InputSystemUIInputModule).
+   - PlayScene과 동일한 BackgroundVideoController(OrbitTwinkle.mp4 + BackgroundVideoRT + BackgroundVideoMat + Night.png 폴백).
+   - 모든 TMP 텍스트에 Assets/Fonts/NotoSansKR-SemiBold SDF.asset 및 공유 머티리얼 직렬화 적용.
+   - 중앙 PreviewFrame/PreviewViewport(5단계 맵 미리보기용) 확보 및 상단 헤더 텍스트 정렬 캡처 확인 완료.
+4. Assets/Scripts/Stage/Editor/StageSelectModelTests.cs (신규)
+   - 신규/중간 진행/전체 클리어 3건 EditMode 테스트.
+5. Assets/Scripts/UI/Editor/StageSelectUITests.cs (신규)
+   - SelectScene PlayMode 통합 테스트(모든 TMP 폰트 일치 검사, 해금 표시·클리어 배지·경계 비활성화·SelectedStageChanged·시작 예약·뒤로가기 검증).
+6. SceneMainStream.md, AGENTS.md 갱신.
+
+[검증 결과]
+- Unity 6000.3.26f1 컴파일 성공 (compilationFailed: false, consoleErrors: 0, sceneDirty: false).
+- StageSelectModelTests: 3/3 통과.
+- StageSelectUITests: 1/1 통과.
+- 기존 회귀 테스트(StageProgressTests 8, StageProgressSaveTests 10, StageProgressManagerTests 5, PlaySceneClearTests 3) 모두 통과.
+- Game View 캡처로 한글 TMP 렌더링, 헤더 배너 정렬, 영상 배경 폴백 및 레이아웃 균형 시각 확인 완료.

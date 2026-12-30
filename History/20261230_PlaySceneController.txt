@@ -1,0 +1,6 @@
+[요청] 3-3단계 정식 입장과 클리어 저장 연동
+[승인본] _History/20261230_PlaySceneController.md 및 20261230_AGENTS_04.md와 프로젝트 지침 3개
+[백업] C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Map\PlayableCubemap_backup_20261230_1533.cs.txt SHA-256 일치
+[변경] PlayableCubemap에서 정상 입장 확정 후에만 PlaySceneController를 런타임에 연결한다. 실제 원본과 성공 상태를 검증하고 저장 완료 또는 실패를 알린다. 실패 시 RetrySave를 제공한다. 씬과 외부 스크립트는 수정하지 않았다.
+[검증] PlaySceneClearTests에서 실제 PlayScene과 복제한 한 칸 이동 맵, 임시 저장 폴더를 사용했다. 프레임 대기 방식은 두 차례 시간 초과되어 초기 배치 재시작 후 TickNpc에 1초를 전달했다. 실제 도착 판정과 성공 이벤트 후 JSON을 다시 읽어 01 클리어, 02 해금, 03 잠금을 확인했다. 자연 재생 시간과 등장 연출은 미검증이다.
+신규 통합 테스트 1건과 기존 테스트 23건 통과. Unity 세션 7c2152a95ebf48979aead3f73d2ef1b7 커서 32~69 오류 0건. 기존 커서 텍스처 경고가 반복되었다. 결과창과 다음 스테이지 이동은 후속 범위다.

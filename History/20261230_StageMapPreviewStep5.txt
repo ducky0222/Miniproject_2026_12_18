@@ -1,0 +1,38 @@
+[작업 일시]
+2026-12-30
+
+[요청 내용]
+MainStream 5단계(SelectScene 5x5 단면 드래그 맵 미리보기): 6면 전개도는 기획서 범위 외·시인성 저하로 제외하고, 단면 마우스 드래그 면 전환, 현재 면 표기(A안: "현재 면 : F (앞면)" 등 F/B/L/R/U/D + 한글 병기), 프리팹 기본 스프라이트 축소 표시(인스펙터 조절 가능) 구현 및 검증.
+
+[승인본]
+_History/20261230_StageMapPreviewStep5.md
+
+[백업 경로 (SHA-256 검증 완료)]
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scenes\MainStream\SelectScene_backup_20261230_1659.unity.txt
+
+[신규 및 변경 파일]
+1. Assets/Scripts/Stage/CubeMapPreviewModel.cs (신규)
+   - 플레이어 시작 면 탐지 및 CubeOrientation(0) 초기화.
+   - CubeTopology.Cross + CubeOrientation.Align 재사용 4방향 인접 면 전환.
+   - 화면 회전(QuarterTurns) 반영 5x5 로컬 좌표 역변환 및 NPC 초기 방향 계산.
+   - F/B/L/R/U/D 기호 및 "현재 면 : F (앞면)" 형식 문자열 생성.
+2. Assets/Scripts/UI/StageMapPreviewController.cs (신규)
+   - StageSelectUIController.SelectedStageChanged 구독.
+   - MapObjectCatalog의 16종 프리팹 루트 SpriteRenderer 기본 스프라이트·색상만 캐싱(프리팹 Instantiate 없음, 게임 로직·저장 완전 격리).
+   - 25칸 UI 타일(floor_01) 및 축소 스프라이트 재사용 렌더링, NPC 출발 방향 작은 화살표 표시.
+   - Inspector 조절 가능 필드: _objectScale(기본 0.55), _tileGap(4), _gridPadding(10), _npcArrowScale(0.26), _npcArrowColor, _dragThreshold(60), _invertDragDirection. PlayMode 중 OnValidate 실시간 반영 지원.
+3. Assets/Scenes/MainStream/SelectScene.unity (수정 및 저장)
+   - PreviewViewport에 StageMapPreviewController 부착 및 MapObjectCatalog, floor_01, Triangle 화살표 연결.
+   - PreviewFrame 상단에 FaceLabelBadge/FaceLabelText(NotoSansKR-SemiBold SDF) 배치.
+4. Assets/Scripts/Stage/Editor/CubeMapPreviewModelTests.cs (신규)
+   - 4건 EditMode 테스트 통과.
+5. Assets/Scripts/UI/Editor/StageMapPreviewUITests.cs (신규)
+   - SelectScene PlayMode 통합 테스트 통과(25칸 격자·ObjectScale 축소·드래그 면 전환·4회 원복·스테이지 전환 초기화·저장 0건 검증).
+6. SceneMainStream.md, AGENTS.md 갱신.
+
+[검증 결과]
+- Unity 6000.3.26f1 컴파일 성공 (compilationFailed: false, consoleErrors: 0, consoleWarnings: 0, sceneDirty: false).
+- CubeMapPreviewModelTests 4/4 통과, StageMapPreviewUITests 1/1 통과.
+- StageSelectModelTests 3/3 통과, StageSelectUITests 1/1 통과.
+- 기존 진행도·저장·PlayScene 회귀 테스트(StageProgressTests 8, StageProgressSaveTests 10, StageProgressManagerTests 5, PlaySceneClearTests 3) 모두 통과.
+- PlayMode Game View 캡처로 OrbitTwinkle.mp4 영상 배경, 5x5 잔디 타일, 축소된 프리팹 기본 스프라이트(플레이어·NPC·출발 화살표·물 원소·불구덩이), "현재 면 : F (앞면)" 배지 시각 확인 완료.

@@ -1,0 +1,36 @@
+[작업 일시]
+2026-12-30
+
+[요청 내용]
+MainStream 6-3단계(PlayScene 기존 텍스트 NotoSansKR-SemiBold SDF TMP 일괄 통일): InGameUIController와 ObjectHoverTooltip이 기존 TestScene_JW Legacy Text 호환성을 유지하면서 TMP를 지원하도록 확장하고, PlayScene.unity에 남아 있는 모든 Legacy Text와 LiberationSans SDF TMP를 NotoSansKR-SemiBold SDF TextMeshProUGUI로 일괄 통일.
+
+[승인본]
+_History/20261230_PlaySceneFontStep63.md
+
+[백업 경로 (SHA-256 검증 완료)]
+- C:\UnityProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\UI\InGameUIController_backup_20261230_2026.cs.txt (SHA256: BDC200EE94D80B6E82680794B9BC0B10CB70FB186006E1FE13BE05032CE7603C)
+- C:\UnityProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\UI\ObjectHoverTooltip_backup_20261230_2026.cs.txt (SHA256: 0DE4C906B73E55D3BF6CF20EC530845E5A3B453A1315F394569CEF59E1D9934B)
+- C:\UnityProjects\Miniproject_2026_12_18_Backup\Assets\Scenes\MainStream\PlayScene_backup_20261230_2026.unity.txt (SHA256: A9293EDCBE5642125C542BE15A1639259A8CF7E34DD54D9AEFBBD3657C5D1B84)
+
+[신규 및 변경 파일]
+1. Assets/Scripts/UI/InGameUIController.cs
+   - 기존 Legacy Text 필드(_title, _status, _heading, _message)를 유지하면서 선택적 TMP_Text 필드(_titleTmp, _statusTmp, _headingTmp, _messageTmp) 추가.
+   - SetText(Text, TMP_Text, string) 공통 헬퍼로 연결된 컴포넌트를 안전하게 갱신해 TestScene_JW 호환성과 PlayScene TMP 구성을 동시에 지원.
+2. Assets/Scripts/UI/ObjectHoverTooltip.cs
+   - 선택적 [SerializeField] TMP_FontAsset _fontAsset 필드 추가.
+   - _fontAsset 연결 시 Title/Body를 TextMeshProUGUI(공유 머티리얼 포함)로 생성하고 GetPreferredValues 기반으로 폭을 계산하며, 미지정 시 기존 Legacy Text 경로 유지.
+   - 검증용 internal 프로퍼티 TitleTmpText, BodyTmpText 추가.
+3. Assets/Scenes/MainStream/PlayScene.unity
+   - 남아 있던 Legacy Text 10개(StageText, GameStateText, Undo/Pause/Hint/Start 버튼 DummyLabel 4개, ActionDialog Heading/Message/Confirm/Cancel 4개)를 기존 크기·색상·정렬·AutoSizing 설정을 유지한 TextMeshProUGUI(NotoSansKR-SemiBold SDF + 공유 머티리얼)로 교체.
+   - 남아 있던 LiberationSans SDF TMP 3개(MapCube/OptionText, PauseButton/OptionText, StartButton/OptionText)를 NotoSansKR-SemiBold SDF + 공유 머티리얼로 통일.
+   - InGameUIController의 _titleTmp/_statusTmp/_headingTmp/_messageTmp 및 ObjectHoverTooltip의 _fontAsset 연결, 제거된 Legacy 참조 정리.
+   - YAML 직렬화 검증: Legacy Text 0건, LiberationSans SDF 0건, TMP_UGUI 29건 전체 NotoSansKR-SemiBold SDF 적용.
+4. Assets/Scripts/UI/Editor/PlaySceneFontTests.cs (신규)
+   - PlayScene.unity 전체 텍스트 폰트/머티리얼 일치 및 Legacy Text 0건 검증.
+   - TestScene_JW.unity의 Legacy Text 호환 유지 검증.
+   - PlayScene 런타임에서 InGameUIController TMP 갱신, ActionDialog 힌트, ObjectHoverTooltip NotoSansKR TMP 카드 표시 검증.
+
+[검증 결과]
+- Unity 6000.3.26f1 컴파일 성공 (compilationFailed: false, consoleErrors: 0, consoleWarnings: 0, sceneDirty: false).
+- MainStream 테스트 42/42 통과 (기존 39건 + 신규 PlaySceneFontTests 3건).
+- 참고(기존 무관 실패): 전체 146건 중 Assets/Tests/Editor/MapObjectVisualTests.PrefabHasVisualAndMatchingController("Wall_Tree", False) 1건은 이번 UI/폰트 변경과 무관한 기존 프리팹 테스트 실패로 확인.

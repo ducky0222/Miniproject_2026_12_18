@@ -11,8 +11,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b1a0165e96fffe4e850f4011c39a39ff, type: 3}
   m_Name: Item_Wind
-  m_EditorClassIdentifier:
-  _displayName: 바람
+  m_EditorClassIdentifier: 
+  _displayName: "\uBC14\uB78C"
   _objectType: 3
   _prefab: {fileID: 11400001, guid: 49339239982e674544e011b378b166e4, type: 3}
   _wallType: 0
@@ -20,3 +20,7 @@ MonoBehaviour:
   _itemType: 4
   _prewarmCount: 0
   _maxPoolSize: 30
+  _tooltipDescription: "\uBC00\uC5B4\uC11C \uBC18\uC751\uC2DC\uD0A4\uB294 \uC6D0\uC18C\uC785\uB2C8\uB2E4.\n\uACE0\uC815\uB41C
+    \uC5BC\uC74C\xB7\uB098\uBB34\xB7\uBC14\uC704\uB97C \uC774\uB3D9 \uAC00\uB2A5
+    \uC0C1\uD0DC\uB85C \uBC14\uAFC9\uB2C8\uB2E4."
+  _mobileTooltipDescription: 

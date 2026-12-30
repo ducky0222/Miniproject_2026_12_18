@@ -28,6 +28,8 @@ public sealed class MapObject : MonoBehaviour, IPoolable
     public MapObjectVisual Visual { get; private set; }
     /// <summary>밀기 대상에서만 사용하는 이동 이펙트입니다. 그 외에는 null입니다.</summary>
     internal MapObjectMoveEffect MoveEffect { get; private set; }
+    /// <summary>물웅덩이에서만 사용하는 수면 반사 마스크입니다. 그 외에는 null입니다.</summary>
+    internal PuddleReflectionMask PuddleMask { get; private set; }
 
     #endregion
 
@@ -60,6 +62,7 @@ public sealed class MapObject : MonoBehaviour, IPoolable
             _originalOrder = _renderer.sortingOrder;
             Visual = GetComponent<MapObjectVisual>();
             MoveEffect = GetComponent<MapObjectMoveEffect>();
+            PuddleMask = GetComponent<PuddleReflectionMask>();
         }
         if (MoveEffect) MoveEffect.Stop();
         if (Visual) Visual.ResetVisual();
@@ -71,6 +74,8 @@ public sealed class MapObject : MonoBehaviour, IPoolable
     {
         if (MoveEffect) MoveEffect.Stop();
         if (Visual) Visual.ResetVisual();
+        if (!PuddleMask && TryGetComponent(out PuddleReflectionMask mask)) PuddleMask = mask;
+        if (PuddleMask) PuddleMask.DisableMask();
         Definition = null;
     }
 

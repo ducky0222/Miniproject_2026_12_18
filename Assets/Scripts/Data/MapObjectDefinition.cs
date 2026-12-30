@@ -36,6 +36,12 @@ public sealed class MapObjectDefinition : ScriptableObject
     [Tooltip("동시 대여 수와 무관한 최대 보관 수입니다. 1 이상으로 설정하세요.")]
     [SerializeField, Min(1)] private int _maxPoolSize = 30;
 
+    [Header("호버 힌트")]
+    [Tooltip("배치 단계에서 마우스를 올렸을 때 표시할 기본 설명입니다. 본문의 오브젝트 명칭은 분류 색상으로 자동 강조됩니다.")]
+    [SerializeField, TextArea(2, 4)] private string _tooltipDescription;
+    [Tooltip("바람 원소로 이동 가능 상태가 된 장애물에 표시할 설명입니다. 비워 두면 기본 설명을 사용합니다.")]
+    [SerializeField, TextArea(2, 4)] private string _mobileTooltipDescription;
+
     // 대여 때마다 델리게이트를 새로 만들지 않도록 Bind를 보관합니다.
     private Action<MapObject> _configure;
 
@@ -45,6 +51,10 @@ public sealed class MapObjectDefinition : ScriptableObject
 
     /// <summary>편집 도구에 표시할 이름입니다.</summary>
     public string DisplayName => _displayName;
+    /// <summary>마우스 호버 힌트에 표시할 기본 설명입니다.</summary>
+    public string TooltipDescription => _tooltipDescription;
+    /// <summary>이동 가능 상태의 장애물에 표시할 설명입니다. 비어 있으면 기본 설명을 사용합니다.</summary>
+    public string MobileTooltipDescription => _mobileTooltipDescription;
     /// <summary>세부 종류를 해석할 기준 분류입니다.</summary>
     public MapObjectType ObjectType => _objectType;
     /// <summary>배치할 인스턴스의 원본입니다.</summary>

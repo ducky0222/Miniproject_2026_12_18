@@ -1,0 +1,32 @@
+[작업 일시] 2026-12-30
+[작업 제목] 플레이어 함정 연출 3단계: 구멍·불구덩이·바위가시 마법 부유 링 + 맞춤 파티클 및 통합 검증
+
+[요청 내용]
+- 3단계 분할 계획의 마지막 단계로 구멍(Hole), 불구덩이(FirePit), 바위가시(Spikes) 3종 함정에 마법 부유 링과 함정별 맞춤 파티클, 불구덩이 하단 열기 글로우를 구현하고 4종 함정 전체 통합 검증 수행.
+
+[소스 백업 (SHA-256 일치 검증 완료)]
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Objects\PlayerTrapFeedback_backup_20261230_1049.cs.txt
+
+[주요 변경 파일]
+- Assets/Scripts/Objects/PlayerTrapFeedback.cs
+  1. 코드 생성 프로시저럴 텍스처 3종 1회 공유 생성(추가 아트 리소스 0):
+     - 마법 부유 링(128x128): 외곽 링 + 블룸 + 회전이 드러나는 8분할 내부 룬 점선 + 중앙 코어 글로우.
+     - 방사형 열기 글로우(64x64): 불구덩이 전용 플레이어 하단 반사광(본체 SpriteRenderer.color 미변경으로 _playerColor 충돌 0).
+     - 소프트 4방향 별빛 입자(64x64): 마력·불티·반짝임 파티클 공통 텍스처.
+  2. 원근 타원 회전 마법 링(TrapAuraHolder + TrapAuraRing):
+     - Y축 압축 부모 안에서 Z축 회전해 바닥에 평평하게 누워 회전하는 3D 원근 마법진 연출.
+     - 구멍(보라), 불구덩이(금빛·주황), 바위가시(연보라·청백) 색상 자동 전환·부드러운 페이드 및 큐브 회전 축소 배율(_liftScale) 연동.
+     - 물웅덩이(Puddle)에서는 2단계 수면 반사·파문에 집중하도록 마법 링 자동 비활성.
+  3. 무할당 공유 월드 공간 ParticleSystem(TrapParticles, EmitParams):
+     - 구멍: 느리게 떠오르는 연보라 마력 입자.
+     - 불구덩이: 활발히 피어오르는 주황·노랑 불티 입자 + 하단 열기 글로우.
+     - 바위가시: 발밑에서 은은하게 맴도는 연보라·백색 반짝임 입자.
+  4. 일시정지/재개(SetPaused), NPC 실행 중 플레이어 면 표시, Undo, 면 회전, 넉백, 보드 초기화 전역 동기화.
+
+[검증 결과]
+- Unity 6000.3.26f1 컴파일 성공 (Compilation Failed: False, 오류 0 / 경고 0, sceneDirty: false).
+- PlayMode 기존 회귀 검증 4종 전체 통과 (VerifyExamples, VerifyGameplay, VerifyInteractionVisuals, VerifyGameState).
+- 3단계 통합 기능 실측 통과:
+  - holeOk=True, fireOk=True, spikesOk=True, puddleNoAura=True, pauseOk=True, resumeOk=True, undoSpikesOk=True, npcSpikesOk=True.
+- Game View 스크린샷 3종(구멍·불구덩이·바위가시) 시각 검증 완료:
+  - 3종 함정 모두 원근 회전 마법 링·맞춤 파티클·부유 높이가 선명하게 구분되며, 불구덩이 하단 열기 글로우와 구멍 그림자 숨김이 자연스럽게 조화됨을 확인.

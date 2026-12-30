@@ -135,6 +135,9 @@ GameObject:
   - component: {fileID: 150008}
   - component: {fileID: 150010}
   - component: {fileID: 150009}
+  - component: {fileID: 150013}
+  - component: {fileID: 150012}
+  - component: {fileID: 150011}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -365,6 +368,110 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &150011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 150001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e502be1cd570ea44b4ab3fc0b5a19e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerWaterReflection
+  _reflectionMaterial: {fileID: 2100000, guid: b0378a63ebf8b0442921f59e1e1d2947, type: 2}
+  _reflectionColor: {r: 0.72, g: 0.92, b: 1, a: 0.56}
+  _reflectionSortingOrder: 1
+  _waveAmplitude: 0.014
+  _waveFrequency: 22
+  _waveSpeed: 3.2
+  _fadeStart: 0.14
+  _fadeEnd: 0.92
+  _bottomAlpha: 0.16
+  _footOffset: 0.39
+  _onPuddleScaleY: 0.42
+  _onPuddleAnchorY: 0.17
+  _shoreScaleY: 0.84
+  _shoreAnchorY: 0.41
+  _liftMirrorFactor: 0.22
+  _layoutSmoothTime: 0.05
+  _rippleColor: {r: 0.9, g: 0.99, b: 1, a: 0.8}
+  _entryRippleDuration: 0.65
+  _entryRippleStartSize: 0.2
+  _entryRippleEndSize: 0.82
+  _ambientRippleInterval: 1.15
+  _ambientRippleDuration: 0.95
+  _ambientRippleEndSize: 0.62
+  _ambientRippleAlpha: 0.38
+  _rippleAspectY: 0.52
+  _rippleOffsetY: -0.34
+  _dropletColor: {r: 0.76, g: 0.96, b: 1, a: 0.88}
+  _entryDropletCount: 6
+  _dropletOffsetY: -0.3
+--- !u!114 &150012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 150001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8132a7437285724995ffaf4b63f6777, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerTrapFeedback
+  _holeHoverHeight: 0.15
+  _firePitHoverHeight: 0.14
+  _puddleHoverHeight: 0.14
+  _spikesHoverHeight: 0.19
+  _bobAmplitude: 0.032
+  _bobFrequency: 0.85
+  _liftSmoothTime: 0.08
+  _hideShadowOnHole: 1
+  _puddleShadowAlphaScale: 0.22
+  _auraSize: 0.72
+  _auraAspectY: 0.44
+  _auraOffsetY: -0.35
+  _auraSpinSpeed: 52
+  _holeAuraColor: {r: 0.72, g: 0.44, b: 1, a: 0.88}
+  _firePitAuraColor: {r: 1, g: 0.74, b: 0.3, a: 0.84}
+  _puddleAuraColor: {r: 0.58, g: 0.96, b: 1, a: 0.9}
+  _spikesAuraColor: {r: 0.98, g: 0.99, b: 1, a: 0.92}
+  _fireUnderGlowColor: {r: 1, g: 0.56, b: 0.16, a: 0.36}
+  _holeEmitRate: 7.5
+  _firePitEmitRate: 11.5
+  _puddleEmitRate: 6.5
+  _spikesEmitRate: 8.5
+  _holeParticleColorA: {r: 0.74, g: 0.46, b: 1, a: 0.92}
+  _holeParticleColorB: {r: 0.86, g: 0.72, b: 1, a: 0.92}
+  _fireParticleColorA: {r: 1, g: 0.48, b: 0.12, a: 0.95}
+  _fireParticleColorB: {r: 1, g: 0.88, b: 0.32, a: 0.95}
+  _puddleParticleColorA: {r: 0.46, g: 0.9, b: 1, a: 0.9}
+  _puddleParticleColorB: {r: 0.9, g: 0.99, b: 1, a: 0.92}
+  _spikesParticleColorA: {r: 0.94, g: 0.97, b: 1, a: 0.95}
+  _spikesParticleColorB: {r: 1, g: 1, b: 1, a: 0.98}
+--- !u!114 &150013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 150001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d34694b4be678894290e4d25ee1d726d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectShadow
+  _offset: {x: 0, y: -0.38}
+  _size: {x: 0.54, y: 0.22}
+  _color: {r: 0, g: 0, b: 0, a: 0.34}
+  _sprite: {fileID: 0}
+  _useFixedOrder: 0
+  _sortingOrderOffset: -1
+  _fixedSortingOrder: -1
+  _elevationScaleFactor: 0.8
+  _elevationAlphaFactor: 1.6
 --- !u!1 &160010
 GameObject:
   m_ObjectHideFlags: 0
@@ -1353,7 +1460,7 @@ MonoBehaviour:
   _manager: {fileID: 2100382284}
   _enableTestMode: 1
   _startWithStage: 1
-  _stage: {fileID: 11400000, guid: ea639fb92a909f94b8bb931a50674a4b, type: 2}
+  _stage: {fileID: 11400000, guid: 1d44709a2bdb6215f9cd96f150d8796c, type: 2}
   _player: {fileID: 150006}
   _objectPool: {fileID: 171002}
   _tileSprite: {fileID: 3770795098822395512, guid: 3fe0a80cbb8217e4ea3dc192cf58803d, type: 3}

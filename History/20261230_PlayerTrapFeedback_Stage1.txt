@@ -1,0 +1,41 @@
+[작업 일시] 2026-12-30
+[작업 제목] 플레이어 함정 연출 1단계: 공통 부유(호버링) + ObjectShadow 고도 연동 + PlayableCubemap 상태 연동
+
+[요청 내용]
+- 3단계 분할 계획 중 1단계(공통 부유·그림자 고도 연동·맵 상태 연동)를 먼저 구현·검증하고, 사용자 테스트 절차를 안내.
+
+[승인 문서 보존]
+- _History/20261230_PlayerTrapFeedbackPlan.md
+
+[소스 백업 (SHA-256 일치 검증 완료)]
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Objects\ObjectShadow_backup_20261230_0941.cs.txt
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Map\PlayableCubemap_backup_20261230_0941.cs.txt
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Map\PlayableCubeMap.Interactions_backup_20261230_0941.cs.txt
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Map\PlayableCubemap.State_backup_20261230_0941.cs.txt
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Map\PlayableCubemap.Npc_backup_20261230_0941.cs.txt
+
+[주요 변경 파일]
+1. Assets/Scripts/Objects/PlayerTrapFeedback.cs (신설)
+   - 함정 4종(Hole 0.15, FirePit 0.14, Puddle 0.14, Spikes 0.19)별 기본 부유 높이와 사인파 둥실거림, 부드러운 감쇠 보간 구현.
+   - 논리 바닥 좌표와 부유 오프셋을 분리해 이동·면 회전·넉백·Undo 시 Y 좌표 드리프트 방지.
+   - 면 경계 접근 시 0으로 착지 -> 회전 구간 0 유지 -> 도착 면 진입 시 재부유 보간 구현.
+   - 일시정지/재개(SetPaused), 구멍 그림자 숨김 및 물웅덩이 그림자 연화 연동.
+2. Assets/Scripts/Objects/ObjectShadow.cs
+   - SetElevation(elevation, forceHidden, alphaScale) 추가: 부모 부유 고도만큼 localPosition.y를 내려 바닥에 고정하고 고도에 비례해 그림자 축소·연화, 구멍 위 강제 숨김 지원.
+3. Assets/Scripts/Map/PlayableCubemap.cs / PlayableCubeMap.Interactions.cs / PlayableCubemap.State.cs / PlayableCubemap.Npc.cs
+   - Awake에서 플레이어에 PlayerTrapFeedback 자동 연결(씬·프리팹 미수정).
+   - TryBeginStep 출발 기준을 논리 바닥 좌표로 고정하고 AnimateStep/FinishStep/ApplyInteraction/SyncTile/CompleteInteraction/AnimateKnockback/FinishKnockback/PreparePreview/DisplayPreview/StartNpc/EndRun/RestorePlacement/FreezeActors/ReleasePause 전역 연동.
+   - 동기식 검증(FinishStep(animate: false))에서는 부유 오프셋을 억제해 기존 좌표 정밀 검사 호환 유지.
+
+[검증 결과]
+- Unity 6000.3.26f1 컴파일 및 도메인 재로드 성공 (Compilation Failed: False, 코드 오류/경고 0).
+- EditMode 테스트: 103/104 통과 (기존 무관 테스트 1건: MapObjectVisualTests.PrefabHasVisualAndMatchingController("Wall_Tree", False)).
+- PlayMode 런타임 회귀 검증 4종 전체 통과:
+  - PlayableCubemap.VerifyExamples() 통과
+  - PlayableCubemap.VerifyGameplay() 통과
+  - PlayableCubemap.VerifyInteractionVisuals() 통과
+  - PlayableCubemap.VerifyGameState() 통과
+- 1단계 기능 PlayMode 실측 검증 통과:
+  - Hole=0.15(그림자 숨김 True), Puddle=0.14(바닥 오차 0), Pit=0.14(바닥 오차 0), Spikes=0.19(바닥 오차 0)
+  - 5회 왕복 후 일반 바닥 복귀 시 Y 좌표 드리프트 = 0
+  - 일시정지/재개, Undo 복귀, NPC 실행 중 부유 억제 및 복구 후 부유 복원 모두 통과.

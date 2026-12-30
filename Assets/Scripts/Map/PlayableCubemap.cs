@@ -16,6 +16,10 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     [SerializeField] private bool _startWithStage;
     // 관찰 기능이 없는 기존 씬에서는 비어 있습니다.
     private CubePreviewController _preview;
+    // 플레이어가 함정 위에 있을 때 부유 높이와 그림자 연동을 담당합니다.
+    private PlayerTrapFeedback _trapFeedback;
+    // 물웅덩이 위와 북쪽 물가에서 플레이어 수면 반사·파문·물방울을 담당합니다.
+    private PlayerWaterReflection _waterReflection;
 
     [Header("스테이지 설정")]
     // 재시작 시 복원할 원본 배치입니다.
@@ -107,6 +111,10 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             var shadow = _player.gameObject.AddComponent<ObjectShadow>();
             shadow.Configure(new Vector2(0f, -0.38f), new Vector2(0.54f, 0.22f), new Color(0f, 0f, 0f, 0.34f));
         }
+        if (!_player.TryGetComponent(out _trapFeedback))
+            _trapFeedback = _player.gameObject.AddComponent<PlayerTrapFeedback>();
+        if (!_player.TryGetComponent(out _waterReflection))
+            _waterReflection = _player.gameObject.AddComponent<PlayerWaterReflection>();
         for (var i = 0; i < _faces.Length; i++)
         {
             var root = new GameObject(((FaceType)i).ToString());
@@ -275,6 +283,14 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     {
         CompleteInteraction();
         BeginViewTransition();
+        if (_trapFeedback && _player)
+        {
+            var ground = _run == null && _interaction != null
+                ? _faces[(int)CurrentFace].TransformPoint(LocalPosition(_interaction.Player))
+                : _player.transform.position;
+            _trapFeedback.SuppressImmediate(ground);
+        }
+        if (_waterReflection) _waterReflection.SuppressImmediate(clearEffects: true);
         if (_observer) _observer.enabled = false;
         else if (_player) _player.GetComponent<SpriteRenderer>().enabled = false;
         if (_actor) _actor.GetComponent<SpriteRenderer>().enabled = false;
@@ -294,8 +310,14 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             var root = _faces[(int)CurrentFace];
             root.localRotation = Quaternion.AngleAxis(-90f * (face == CurrentFace
                 ? orientation.QuarterTurns : _orientation.QuarterTurns), Vector3.forward);
-            _player.transform.position = root.TransformPoint(LocalPosition(_interaction.Player));
-            _player.GetComponent<SpriteRenderer>().enabled = face == CurrentFace;
+            var ground = root.TransformPoint(LocalPosition(_interaction.Player));
+            bool showPlayer = face == CurrentFace;
+            _player.GetComponent<SpriteRenderer>().enabled = showPlayer;
+            if (_trapFeedback)
+                _trapFeedback.SnapStandingState(ground, _interaction.Cells[_interaction.Player], showPlayer);
+            else
+                _player.transform.position = ground;
+            SyncWaterReflection(_interaction.Player, orientation, showPlayer, triggerEntry: false);
             RefreshNpcFacing(face, orientation);
             return;
         }
@@ -306,7 +328,20 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         if (_observer)
         {
             _observer.enabled = showObserver;
-            if (showObserver) _player.transform.position = faceRoot.TransformPoint(LocalPosition(_observerIndex));
+            if (showObserver)
+            {
+                var observerPos = faceRoot.TransformPoint(LocalPosition(_observerIndex));
+                if (!_trapFeedback) _player.transform.position = observerPos;
+                else if (IsObserving) _trapFeedback.SuppressImmediate(observerPos);
+                else _trapFeedback.SnapStandingState(observerPos, _interaction.Cells[_observerIndex], active: true);
+                SyncWaterReflection(_observerIndex, orientation, !IsObserving, triggerEntry: false);
+            }
+            else
+            {
+                if (_trapFeedback && _trapFeedback.IsFeedbackActive)
+                    _trapFeedback.SuppressImmediate(_player.transform.position);
+                if (_waterReflection) _waterReflection.SuppressImmediate(clearEffects: true);
+            }
         }
 
         if (IsObserving && _pausedNpc)
@@ -363,15 +398,19 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         _knockbackDuration = _pending.HasKnockback ? _player.KnockbackDuration : 0f;
         _knockbackRotationTime = _knockbackDuration > 0f && _pending.Knockback.ChangesFace ? _transition.Duration : 0f;
         duration = 2f * _halfStep + _rotationTime;
-        _start = _player.transform.position;
+        // 부유 오프셋이 누적되지 않도록 출발 기준은 항상 논리 바닥 좌표에서 계산합니다.
+        _start = _faces[(int)CurrentFace].TransformPoint(LocalPosition(_interaction.Player));
         _entered = false;
+        if (_trapFeedback)
+            _trapFeedback.BeginStep(_start, _interaction.Cells[_interaction.Player], _pending.Cells[_plan.Target]);
         if (_plan.ChangesFace)
         {
             _nextOrientation = CubeOrientation.Align(screen, _plan.Arrival);
             PrepareNpcFacing(CubeBoard.FaceOf(_plan.Target), _nextOrientation);
-            _transition.Prepare(_plan, _faces, _nextOrientation, _offset, _player.transform, isNpc: false);
+            _transition.Prepare(_plan, _faces, _nextOrientation, _offset, _player.transform, isNpc: false, startGround: _start);
             BeginViewTransition();
         }
+        SyncStepWaterReflection(0f, 1f);
         return true;
     }
 
@@ -391,7 +430,10 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         if (!_plan.ChangesFace)
         {
             var progress = Mathf.Clamp01(curve.Evaluate(elapsed / (2f * _halfStep)));
-            _player.transform.position = _start + _offset * progress;
+            var ground = _start + _offset * progress;
+            if (_trapFeedback) _trapFeedback.SampleStep(ground, progress);
+            else _player.transform.position = ground;
+            SyncStepWaterReflection(progress, 1f);
             AnimatePush(progress);
             return;
         }
@@ -400,13 +442,20 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         var afterRotation = elapsed - _halfStep - _rotationTime;
         if (elapsed < _halfStep)
         {
-            distance = _transition.ApproachDistance * Mathf.Clamp01(curve.Evaluate(elapsed / _halfStep));
-            _player.transform.position = _start + _offset * distance;
+            var approach = Mathf.Clamp01(curve.Evaluate(elapsed / _halfStep));
+            distance = _transition.ApproachDistance * approach;
+            var ground = _start + _offset * distance;
+            if (_trapFeedback) _trapFeedback.SampleStep(ground, distance);
+            else _player.transform.position = ground;
+            SyncStepWaterReflection(distance, 1f);
         }
         else if (afterRotation < 0f)
         {
-            _player.transform.position = _transition.Rotate((elapsed - _halfStep) / _rotationTime);
+            var rotated = _transition.Rotate((elapsed - _halfStep) / _rotationTime);
             distance = _transition.WalkProgress;
+            if (_trapFeedback) _trapFeedback.SampleStep(rotated, distance, _transition.CurrentScale);
+            else _player.transform.position = rotated;
+            SyncStepWaterReflection(distance, _transition.CurrentScale);
             AnimatePush(distance);
         }
         else
@@ -414,7 +463,10 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             EnterFace();
             var entry = Mathf.Clamp01(curve.Evaluate(afterRotation / _halfStep));
             distance = 1f - _transition.ApproachDistance * (1f - entry);
-            _player.transform.position = TargetPosition() - _offset * (1f - distance);
+            var ground = TargetPosition() - _offset * (1f - distance);
+            if (_trapFeedback) _trapFeedback.SampleStep(ground, distance);
+            else _player.transform.position = ground;
+            SyncStepWaterReflection(distance, 1f);
             AnimatePush(distance);
         }
         _player.SampleEdgeStep(EdgeGait(distance, elapsed / (2f * _halfStep + _rotationTime)));
@@ -444,7 +496,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         ApplyInteraction(next, animate: animate);
         if (!IsInteractionPlaying)
         {
-            FinishKnockback();
+            FinishKnockback(animate);
             CommitBoard();
         }
         else StartInteraction();
@@ -466,7 +518,9 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             var facingScreen = (CubeEdge)(((int)kbScreen + 2) & 3);
             _knockbackStart = _faces[(int)CurrentFace].TransformPoint(LocalPosition(knockback.Start));
             _knockbackOffset = StepVector(kbScreen);
-            _player.transform.position = _knockbackStart;
+            if (_trapFeedback) _trapFeedback.SuppressImmediate(_knockbackStart);
+            else _player.transform.position = _knockbackStart;
+            if (_waterReflection) _waterReflection.SuppressImmediate(clearEffects: true);
             _player.BeginKnockback(facingScreen);
             if (knockback.ChangesFace)
             {
@@ -528,7 +582,8 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     }
 
     /// <summary>정상 종료와 스킵 모두 같은 도착 면, 방향, 위치로 복구합니다.</summary>
-    private void FinishKnockback()
+    /// <param name="allowTrapFeedback">도착 칸이 함정일 때 부유 연출을 켤지 여부입니다.</param>
+    private void FinishKnockback(bool allowTrapFeedback = true)
     {
         if (!_interaction.HasKnockback) return;
         if (_interaction.Knockback.ChangesFace)
@@ -541,9 +596,112 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             }
             RefreshNpcFacing();
         }
-        _player.transform.position = _faces[(int)CurrentFace].TransformPoint(LocalPosition(_interaction.Player));
+        var ground = _faces[(int)CurrentFace].TransformPoint(LocalPosition(_interaction.Player));
+        if (_trapFeedback)
+        {
+            if (allowTrapFeedback) SyncPlayerTrapFeedback(snap: false);
+            else _trapFeedback.SuppressImmediate(ground);
+        }
+        else _player.transform.position = ground;
         _player.EndMapMotion();
         RefreshGoalOverlaps();
+    }
+
+    /// <summary>현재 확정된 플레이어 위치와 칸 점유물에 맞춰 함정 부유 연출을 동기화합니다.</summary>
+    /// <param name="snap">true이면 보간 없이 목표 부유 높이로 즉시 맞춥니다.</param>
+    /// <param name="allowFeedback">false이면 동기식 검증이나 관찰 전환을 위해 부유를 즉시 해제합니다.</param>
+    private void SyncPlayerTrapFeedback(bool snap, bool allowFeedback = true)
+    {
+        if (!_player) return;
+        if (_interaction == null || _run != null)
+        {
+            if (_trapFeedback) _trapFeedback.SuppressImmediate(_player.transform.position);
+            if (_waterReflection) _waterReflection.SuppressImmediate(clearEffects: true);
+            return;
+        }
+        int tile = _interaction.HasKnockback && IsInteractionPlaying
+            ? _interaction.Knockback.Start : _interaction.Player;
+        var ground = _faces[(int)CubeBoard.FaceOf(tile)].TransformPoint(LocalPosition(tile));
+        if (!_trapFeedback)
+        {
+            _player.transform.position = ground;
+            return;
+        }
+        if (!allowFeedback)
+        {
+            _trapFeedback.SuppressImmediate(ground);
+            if (_waterReflection) _waterReflection.SuppressImmediate(clearEffects: true);
+            return;
+        }
+        bool visible = _player.GetComponent<SpriteRenderer>().enabled &&
+            (!_preview || !_preview.IsPreviewing);
+        var piece = _interaction.Cells[tile];
+        if (snap) _trapFeedback.SnapStandingState(ground, piece, visible);
+        else _trapFeedback.SetStandingState(ground, piece, visible);
+        SyncWaterReflection(tile, _orientation, visible, triggerEntry: !snap);
+    }
+
+    /// <summary>지정한 칸과 화면 아래 인접 칸의 물웅덩이 여부에 맞춰 수면 반사와 파문을 동기화합니다.</summary>
+    /// <param name="tile">플레이어가 위치한 칸 번호입니다.</param>
+    /// <param name="orientation">현재 화면의 회전 기준입니다.</param>
+    /// <param name="visible">플레이어가 화면에 표시되어 반사를 켤 수 있으면 true입니다.</param>
+    /// <param name="triggerEntry">물웅덩이 진입 파문과 물방울을 재생할지 여부입니다.</param>
+    private void SyncWaterReflection(int tile, CubeOrientation orientation, bool visible, bool triggerEntry)
+    {
+        if (!_waterReflection) return;
+        if (!visible || _interaction == null)
+        {
+            _waterReflection.SuppressImmediate(clearEffects: !visible);
+            return;
+        }
+        bool onPuddle = _interaction.Cells[tile] == InteractionPiece.Puddle;
+        bool southPuddle = IsSouthPuddle(tile, orientation);
+        _waterReflection.SetState(onPuddle, southPuddle, active: true, triggerEntry: triggerEntry);
+    }
+
+    /// <summary>한 칸 이동 및 면 회전 전 구간에서 물웅덩이 반사의 연속성과 페이드를 갱신합니다.</summary>
+    /// <param name="progress">0에서 1 사이의 현재 한 칸 이동 진행률입니다.</param>
+    /// <param name="scale">면 회전 축소 배율입니다. 평지 이동에서는 1입니다.</param>
+    private void SyncStepWaterReflection(float progress, float scale)
+    {
+        if (!_waterReflection || _interaction == null || _pending == null) return;
+        bool fromOn = _interaction.Cells[_interaction.Player] == InteractionPiece.Puddle;
+        bool fromSouth = IsSouthPuddle(_interaction.Player, _stepOrientation, _interaction);
+        var targetOrientation = _plan.ChangesFace ? _nextOrientation : _stepOrientation;
+        bool toOn = _pending.Cells[_plan.Target] == InteractionPiece.Puddle;
+        bool toSouth = IsSouthPuddle(_plan.Target, targetOrientation, _pending);
+
+        bool fromHas = fromOn || fromSouth;
+        bool toHas = toOn || toSouth;
+        if (!fromHas && !toHas)
+        {
+            _waterReflection.SetStepState(false, false, 0f, scale);
+            return;
+        }
+
+        float alpha = 1f;
+        if (_plan.ChangesFace)
+        {
+            if (fromHas && toHas) alpha = 1f;
+            else if (fromHas) alpha = 1f - Mathf.InverseLerp(0.25f, 0.65f, progress);
+            else alpha = Mathf.InverseLerp(0.35f, 0.75f, progress);
+        }
+        bool shoreContext = progress < 0.5f ? fromSouth : toSouth;
+        _waterReflection.SetStepState(true, shoreContext, alpha, scale);
+    }
+
+    /// <summary>현재 화면 방향 기준으로 플레이어 바로 아래 같은 면의 칸이 물웅덩이인지 확인합니다.</summary>
+    /// <param name="tile">검사 기준 칸 번호입니다.</param>
+    /// <param name="orientation">현재 화면 방향입니다.</param>
+    /// <param name="board">검사할 보드입니다. 생략하면 현재 확정 보드를 사용합니다.</param>
+    /// <returns>같은 면의 화면 아래 인접 칸이 물웅덩이이면 true입니다.</returns>
+    private bool IsSouthPuddle(int tile, CubeOrientation orientation, InteractionBoard board = null)
+    {
+        board ??= _interaction;
+        if (board == null) return false;
+        int south = CubeBoard.Advance(tile, orientation.ToLocalDirection(CubeEdge.South), out _);
+        return CubeBoard.FaceOf(south) == CubeBoard.FaceOf(tile) &&
+            board.Cells[south] == InteractionPiece.Puddle;
     }
 
     /// <summary>현재 표시 회전을 반영한 플레이어의 도착 지점을 구합니다.</summary>

@@ -114,4 +114,31 @@ public class AudioManager : MonoBehaviour
 
         sfxSource.PlayOneShot(clip, volumeScale);
     }
+
+    // ───── 볼륨 ─────
+    public float GetVolume(SoundChannel channel) => volumes[(int)channel];
+
+    // 인스펙터 On Value Changed (Dynamic float) 직접 연결용
+    public void SetMasterVolume(float value) => SetVolume(SoundChannel.Master, value);
+    public void SetBGMVolume(float value) => SetVolume(SoundChannel.BGM, value);
+    public void SetSFXVolume(float value) => SetVolume(SoundChannel.SFX, value);
+
+    public void SetVolume(SoundChannel channel, float value)
+    {
+        float clamped = Mathf.Clamp01(value);
+
+        volumes[(int)channel] = clamped;
+        ApplyToMixer(channel, clamped);
+        PlayerPrefs.SetFloat(GetPrefKey(channel), clamped);
+
+        OnVolumeChanged?.Invoke(channel, clamped);
+    }
+
+    public void Save() => PlayerPrefs.Save();
+
+    private void LoadAllVolumes()
+    {
+        for (int i = 0; i < volumes.Length; i++)
+        float db = normalizedValue <= 0.0001f ? -80f : Mathf.Log10(normalizedValue) * 20f;
+    }
 }

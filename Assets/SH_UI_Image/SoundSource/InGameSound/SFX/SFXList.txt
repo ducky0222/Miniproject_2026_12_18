@@ -1,30 +1,31 @@
 UI
 -----------------------------------------------------------------------------------------------
-Click : menu_select.ogg
-Walk1 : Fantozzi-SandL1.ogg
-Walk2 : Fantozzi-SandL2.ogg
-Rotation : OBJMisc_ScratchCard_SurfaceWipe_04_InMotionAudio_ScratchCard.wav
-Clear : positive.wav
-Prev : nagative_2.wav
-BlockDrop : smash.flac
-Reset&Restart : load.wav
-EmptySFX : chisper-ice-spell-freeze(elementmagicsound).mp3
+Click : menu_select.ogg 0
+Walk1 : Fantozzi-SandL1.ogg 1
+Walk2 : Fantozzi-SandL2.ogg 2
+Rotation : OBJMisc_ScratchCard_SurfaceWipe_04_InMotionAudio_ScratchCard.wav 3
+Clear : positive.wav 4
+Prev : nagative_2.wav 5
+BlockDrop : smash.flac 6
+Reset&Restart : load.wav 7
+EmptySFX : chisper-ice-spell-freeze(elementmagicsound).mp3 8
 ------------------------------------------------------------------------------------------------
-NPC
+NPC 9
 ------------------------------------------------------------------------------------------------
-NPCStart :BEEPMed_Thermometer_Beep11_InMotionAudio_MedicalThermometer.wav
-NPCMove : COMTelph_Antique Telephone Ear Piece Falling Down_344 Audio_Antiques - Telephone_03.wav
-NPCWaterfall : ice_in_water.wav
-NPCBurn : flame.ogg
-NPCDrop : Fall.mp3
-NPCFail : Interface Deny Low Fat Dark.wav
+NPCStart :BEEPMed_Thermometer_Beep11_InMotionAudio_MedicalThermometer.wav 10
+NPCMove : COMTelph_Antique Telephone Ear Piece Falling Down_344 Audio_Antiques - Telephone_03.wav 11
+NPCWaterfall : ice_in_water.wav 12
+NPCBurn : flame.ogg 13
+NPCDrop : Fall.mp3 14
+NPCFail : Interface Deny Low Fat Dark.wav 15
 ------------------------------------------------------------------------------------------------
-ElementSFX
+ElementSFX 16
 ------------------------------------------------------------------------------------------------
-BlockBreak : breakstone1.flac
-Wind : short wind sound.wav
-Fire : short_fire2.ogg
-Water : splash.ogg
-Freeze : gregorquendel_sounddesign-ice-cracking-field-recording-06-139709.mp3
-GrowTree : FIREWhsh_Whoosh Fire Deep Growl Monster Saturated Crisp 03_ESM_EMWI.wav
-GrowLeaf : PAPRHndl_Game Play Cards Dry Show Flip Toss Disgard Near 12_ESM_BG.wav
+BlockBreak : breakstone1.flac 17
+Wind : short wind sound.wav 18
+Fire : short_fire2.ogg 19
+Water : splash.ogg 20
+Freeze : gregorquendel_sounddesign-ice-cracking-field-recording-06-139709.mp3 21
+GrowTree : FIREWhsh_Whoosh Fire Deep Growl Monster Saturated Crisp 03_ESM_EMWI.wav 22
+GrowLeaf : PAPRHndl_Game Play Cards Dry Show Flip Toss Disgard Near 12_ESM_BG.wav 23
+SpawnRock : stone_rock_or_wood_moved.mp3 24

@@ -11530,7 +11530,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: -818.30774, y: 338.53845}
   m_SizeDelta: {x: 150, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1076410382
@@ -11597,6 +11597,12 @@ MonoBehaviour:
       m_Image: {fileID: 0}
       m_Color: {r: 1, g: 1, b: 1, a: 1}
     - m_Text: 4
+      m_Image: {fileID: 0}
+      m_Color: {r: 1, g: 1, b: 1, a: 1}
+    - m_Text: 5
+      m_Image: {fileID: 0}
+      m_Color: {r: 1, g: 1, b: 1, a: 1}
+    - m_Text: 6
       m_Image: {fileID: 0}
       m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_OnValueChanged:
@@ -14928,7 +14934,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 260}
+  m_SizeDelta: {x: 0, y: 450}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1288564013
 MonoBehaviour:
@@ -17869,6 +17875,10 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 2b96c2d1d24ec6146bbd99388570e758, type: 3}
     startTime: 0
     endTime: 0
+  - usage: Menu6
+    clip: {fileID: 8300000, guid: 8fd8f2e0932287f47b6dba9fef1c8e12, type: 3}
+    startTime: 0
+    endTime: 0
   sfxClips:
   - usage: Click 0
     clip: {fileID: 8300000, guid: 4c00037a6e1fee544aab157246f1bf10, type: 3}
@@ -17918,6 +17928,8 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: a29beb95d47777e4885dcfca9e15eb96, type: 3}
   - usage: GrowLeaf 23
     clip: {fileID: 8300000, guid: c326bc6c761f5f84cac5035988967529, type: 3}
+  - usage: SpawnRock 24
+    clip: {fileID: 8300000, guid: 785ad30347ed4e0449e8cbe22f9181a5, type: 3}
 --- !u!82 &1510162471
 AudioSource:
   m_ObjectHideFlags: 0
@@ -19880,8 +19892,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
-  m_fontSizeBase: 24
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18

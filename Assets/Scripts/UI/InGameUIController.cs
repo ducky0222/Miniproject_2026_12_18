@@ -28,6 +28,10 @@ public sealed class InGameUIController : MonoBehaviour
     [SerializeField] private Text _title;
     [Tooltip("현재 진행 단계를 표시합니다.")]
     [SerializeField] private Text _status;
+    [Tooltip("스테이지 번호 또는 테스트 예제 이름을 표시할 TMP 텍스트입니다. 연결되면 Legacy Text 대신 우선 갱신합니다.")]
+    [SerializeField] private TMP_Text _titleTmp;
+    [Tooltip("현재 진행 단계를 표시할 TMP 텍스트입니다. 연결되면 Legacy Text 대신 우선 갱신합니다.")]
+    [SerializeField] private TMP_Text _statusTmp;
     // 배치와 실행 중 사용 가능한 조작입니다.
     [Tooltip("직전 한 걸음을 취소합니다.")]
     [SerializeField] private Button _undo;
@@ -48,6 +52,10 @@ public sealed class InGameUIController : MonoBehaviour
     [SerializeField] private Text _heading;
     [Tooltip("팝업의 안내 문구입니다.")]
     [SerializeField] private Text _message;
+    [Tooltip("팝업의 제목을 표시할 TMP 텍스트입니다. 연결되면 Legacy Text 대신 우선 갱신합니다.")]
+    [SerializeField] private TMP_Text _headingTmp;
+    [Tooltip("팝업의 안내 문구를 표시할 TMP 텍스트입니다. 연결되면 Legacy Text 대신 우선 갱신합니다.")]
+    [SerializeField] private TMP_Text _messageTmp;
     [Tooltip("확인 또는 닫기 버튼입니다.")]
     [SerializeField] private Button _confirm;
     [Tooltip("초기화 취소 버튼입니다.")]
@@ -152,8 +160,8 @@ public sealed class InGameUIController : MonoBehaviour
     {
         if (!_dialog || _dialog.activeSelf || onConfirm == null) return;
         _customConfirmAction = onConfirm;
-        if (_heading) _heading.text = heading;
-        if (_message) _message.text = message;
+        SetText(_heading, _headingTmp, heading);
+        SetText(_message, _messageTmp, message);
         OpenDialog(reset: true);
     }
 
@@ -189,7 +197,7 @@ public sealed class InGameUIController : MonoBehaviour
     /// <summary>같은 배치 단계에서 스테이지나 예제만 바뀌는 경우에도 갱신합니다.</summary>
     private void RefreshBoard()
     {
-        _title.text = _map.BoardTitle;
+        SetText(_title, _titleTmp, _map.BoardTitle);
         RefreshState(_manager.CurrentState);
     }
 
@@ -197,7 +205,7 @@ public sealed class InGameUIController : MonoBehaviour
     /// <param name="state">현재 진행 단계입니다.</param>
     private void RefreshState(GameState state)
     {
-        _status.text = state switch
+        SetText(_status, _statusTmp, state switch
         {
             GameState.Placement => "맵 배치 단계",
             GameState.PlacementPaused => "일시정지",
@@ -206,7 +214,7 @@ public sealed class InGameUIController : MonoBehaviour
             GameState.Failure => "실패 · 복구 중",
             GameState.Cleared => "스테이지 성공",
             _ => "준비 중"
-        };
+        });
         bool pausedPlacement = state == GameState.PlacementPaused;
         bool resume = _manager.Can(GameAction.Resume);
         if (_pause)
@@ -233,8 +241,8 @@ public sealed class InGameUIController : MonoBehaviour
         if (!_reset || !_reset.interactable || _dialog.activeSelf ||
             (!_manager.Can(GameAction.ResetStage) && !_manager.Can(GameAction.Retry))) return;
         _customConfirmAction = null;
-        _heading.text = _manager.CurrentState == GameState.Cleared ? "다시하기" : "스테이지 초기화";
-        _message.text = "처음 배치로 돌아갈까요?\n현재 배치와 뒤로가기 기록이 사라집니다.";
+        SetText(_heading, _headingTmp, _manager.CurrentState == GameState.Cleared ? "다시하기" : "스테이지 초기화");
+        SetText(_message, _messageTmp, "처음 배치로 돌아갈까요?\n현재 배치와 뒤로가기 기록이 사라집니다.");
         OpenDialog(true);
     }
 
@@ -243,14 +251,15 @@ public sealed class InGameUIController : MonoBehaviour
     {
         if (!_hint || !_hint.interactable || _dialog.activeSelf || !_manager.Can(GameAction.Hint, true)) return;
         _customConfirmAction = null;
-        _heading.text = "힌트";
-        _message.text = "NPC는 앞, 오른쪽, 왼쪽 순서로 길을 찾습니다.\n막아야 하는 길을 먼저 살펴보세요.";
+        SetText(_heading, _headingTmp, "힌트");
+        string message = "NPC는 앞, 오른쪽, 왼쪽 순서로 길을 찾습니다.\n막아야 하는 길을 먼저 살펴보세요.";
         foreach (var hint in _hints)
             if (hint != null && hint.Stage && hint.Stage == _map.CurrentStage && !string.IsNullOrWhiteSpace(hint.Message))
             {
-                _message.text = hint.Message;
+                message = hint.Message;
                 break;
             }
+        SetText(_message, _messageTmp, message);
         OpenDialog(false);
     }
 
@@ -286,6 +295,16 @@ public sealed class InGameUIController : MonoBehaviour
         if (_map) _map.EndDialog();
         _confirming = false;
         _customConfirmAction = null;
+    }
+
+    /// <summary>Legacy Text와 TMP_Text 중 연결된 컴포넌트에 문구를 반영합니다.</summary>
+    /// <param name="legacy">기존 Legacy Text 참조입니다.</param>
+    /// <param name="tmp">신규 TMP_Text 참조입니다.</param>
+    /// <param name="value">표시할 문자열입니다.</param>
+    private static void SetText(Text legacy, TMP_Text tmp, string value)
+    {
+        if (tmp) tmp.text = value;
+        if (legacy) legacy.text = value;
     }
 
     /// <summary>버튼 자식의 Legacy Text 또는 TMP_Text 문구를 갱신합니다.</summary>

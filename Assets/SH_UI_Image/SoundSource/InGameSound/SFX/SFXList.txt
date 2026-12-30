@@ -18,14 +18,15 @@ NPCWaterfall : ice_in_water.wav 12
 NPCBurn : flame.ogg 13
 NPCDrop : Fall.mp3 14
 NPCFail : Interface Deny Low Fat Dark.wav 15
+NPCSpawn : MACHMed_Thermometer_ButtonPress_Beep03_InMotionAudio_MedicalThermometer.wav 16
 ------------------------------------------------------------------------------------------------
-ElementSFX 16
+ElementSFX 17
 ------------------------------------------------------------------------------------------------
-BlockBreak : breakstone1.flac 17
-Wind : short wind sound.wav 18
-Fire : short_fire2.ogg 19
-Water : splash.ogg 20
-Freeze : gregorquendel_sounddesign-ice-cracking-field-recording-06-139709.mp3 21
-GrowTree : FIREWhsh_Whoosh Fire Deep Growl Monster Saturated Crisp 03_ESM_EMWI.wav 22
-GrowLeaf : PAPRHndl_Game Play Cards Dry Show Flip Toss Disgard Near 12_ESM_BG.wav 23
-SpawnRock : stone_rock_or_wood_moved.mp3 24
+BlockBreak : breakstone1.flac 18
+Wind : short wind sound.wav 19
+Fire : short_fire2.ogg 20
+Water : splash.ogg 21
+Freeze : gregorquendel_sounddesign-ice-cracking-field-recording-06-139709.mp3 22
+GrowTree : FIREWhsh_Whoosh Fire Deep Growl Monster Saturated Crisp 03_ESM_EMWI.wav 23
+GrowLeaf : PAPRHndl_Game Play Cards Dry Show Flip Toss Disgard Near 12_ESM_BG.wav 24
+SpawnRock : stone_rock_or_wood_moved.mp3 25

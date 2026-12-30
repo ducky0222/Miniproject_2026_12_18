@@ -17912,23 +17912,25 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 526420f630ed5c94da1c9b3fdaed4d62, type: 3}
   - usage: NPCFail 15
     clip: {fileID: 8300000, guid: 3346f849c91701c43be4040cab132a85, type: 3}
-  - usage: ====== ElementSFX ======= 16
+  - usage: NPCFail 16
+    clip: {fileID: 8300000, guid: efe06563bd5427848839ade69110f9c9, type: 3}
+  - usage: ====== ElementSFX ======= 17
     clip: {fileID: 0}
-  - usage: BlockBreak 17
+  - usage: BlockBreak 18
     clip: {fileID: 8300000, guid: 3d61af39a3c1896459cfa5e31d1a96f5, type: 3}
-  - usage: Wind 18
+  - usage: Wind 19
     clip: {fileID: 8300000, guid: 262ac2c0ffc6d0b4cad172cef50a6a5f, type: 3}
-  - usage: Fire 19
+  - usage: Fire 20
     clip: {fileID: 8300000, guid: c83053109f09049418d65da334ce6aae, type: 3}
-  - usage: Water 20
+  - usage: Water 21
     clip: {fileID: 8300000, guid: a38cd14a34373f74a88d682b4a80f592, type: 3}
-  - usage: Freeze 21
+  - usage: Freeze 22
     clip: {fileID: 8300000, guid: 905329bf08f7bc74cb4ba03e25170b8b, type: 3}
-  - usage: GrowTree 22
+  - usage: GrowTree 23
     clip: {fileID: 8300000, guid: a29beb95d47777e4885dcfca9e15eb96, type: 3}
-  - usage: GrowLeaf 23
+  - usage: GrowLeaf 24
     clip: {fileID: 8300000, guid: c326bc6c761f5f84cac5035988967529, type: 3}
-  - usage: SpawnRock 24
+  - usage: SpawnRock 25
     clip: {fileID: 8300000, guid: 785ad30347ed4e0449e8cbe22f9181a5, type: 3}
 --- !u!82 &1510162471
 AudioSource:

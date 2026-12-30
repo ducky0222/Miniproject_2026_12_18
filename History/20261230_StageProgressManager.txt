@@ -1,0 +1,6 @@
+[요청] 3-1단계 StageProgressManager 구현
+[승인본] _History/20261230_StageProgressManager.md 및 20261230_AGENTS_02.md와 같은 날짜의 프로젝트 지침 3개
+[작업] Assets/Scripts/Managers/StageProgressManager.cs와 Editor/StageProgressManagerTests.cs 및 Unity 메타 파일을 생성했다. 기존 소스는 수정하지 않아 백업 대상이 없다.
+SingletonDontDestroy를 상속하여 최초 등록 시 진행 기록을 불러온다. 선택 요청과 실제 맵 생성 확정을 분리하고 저장 실패 시 재시도 전까지 다음 입장을 제한한다.
+[검증] Unity 컴파일 성공. 세션 7c2152a95ebf48979aead3f73d2ef1b7 커서 12~18 오류와 경고 0건. Edit Mode에서 신규 4건과 기존 18건 통과, 실패와 건너뜀 0건. 보조 빌드 오류 0건과 기존 외부 코드 경고 6건.
+씬 배치, 실제 씬 전환과 클리어 이벤트 연결은 후속 단계이다. Play Mode는 실행하지 않았다.

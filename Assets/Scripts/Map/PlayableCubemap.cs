@@ -8,7 +8,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
 
     // 초기화할 때만 읽고 실행 중에는 선택한 예제 모드로 입력을 구분합니다.
     [Header("테스트 설정")]
-    [Tooltip("플레이 전에 켜면 테스트 UI와 숫자키 1·2·3을 사용합니다. 끄면 지정된 스테이지로 시작합니다.")]
+    [Tooltip("켜면 선택 요청을 사용하지 않고 테스트 UI와 숫자키 1·2·3을 사용합니다.")]
     [SerializeField] private bool _enableTestMode;
 
     // 예제 전환 키를 유지하면서 인게임 UI를 바로 시험할 때 사용합니다.
@@ -22,8 +22,11 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     private PlayerWaterReflection _waterReflection;
 
     [Header("스테이지 설정")]
+    // 기존 테스트 씬은 진행 매니저가 있어도 선택 요청을 가져가지 않습니다.
+    [Tooltip("정식 PlayScene에서만 켭니다. 테스트 모드가 꺼져 있을 때 선택한 맵을 불러옵니다.")]
+    [SerializeField] private bool _useStageSelection;
     // 재시작 시 복원할 원본 배치입니다.
-    [Tooltip("처음 배치할 StageData를 지정하세요.")]
+    [Tooltip("테스트 또는 에디터 직접 실행용 원본입니다. 정상 입장 시 선택한 원본으로 갱신됩니다.")]
     [SerializeField] private StageData _stage;
     // 걸음 진행과 위치를 맵에 맞춰 동기화합니다.
     [Tooltip("플레이어의 Movement2D를 연결하세요.")]
@@ -94,15 +97,47 @@ public sealed partial class PlayableCubemap : MonoBehaviour
 
     #region MonoBehaviour Methods
 
-    /// <summary>스테이지 초기 배치를 복사하고 시작 면만 활성화합니다.</summary>
+    /// <summary>맵을 그릴 준비를 마친 뒤 실행 경로에 맞는 최초 배치만 구성합니다.</summary>
     private void Awake()
     {
-        if (!_player || !_objectPool || !_objectPool.Catalog || !_tileSprite || !_tileMaterial)
+        if (!ValidateReferences()) return;
+        InitializeComponents();
+        InitializeFaces();
+        InitializeTiles();
+        InitializeStage();
+    }
+
+    /// <summary>NPC 진행은 입력 장치와 테스트 모드에 관계없이 갱신합니다.</summary>
+    private void Update()
+    {
+        if (_dialogOpen && (_freezeDialog || _manager.CurrentState != GameState.NpcRunning)) return;
+        if (!_dialogOpen && _testMode != TestMode.None) ReadTestInput();
+        if (IsInteractionPlaying) _visualPlayer.Tick(this, Time.deltaTime);
+        if (_run == null || Time.deltaTime <= 0f) return;
+        if (_manager && _manager.CurrentState == GameState.Observing) Observe(Time.deltaTime);
+        else TickNpc(Time.deltaTime);
+    }
+
+    #endregion
+
+    #region Initialization
+
+    /// <summary>초기 배치에 필요한 씬 연결을 검사합니다.</summary>
+    /// <returns>맵을 구성할 수 있으면 true입니다.</returns>
+    private bool ValidateReferences()
+    {
+        if (!_player || !_player.TryGetComponent<SpriteRenderer>(out _) ||
+            !_objectPool || !_objectPool.Catalog || !_tileSprite || !_tileMaterial)
         {
             Debug.LogError("PlayableCubemap의 Scene 참조를 확인하세요.", this);
-            return;
+            return false;
         }
+        return true;
+    }
 
+    /// <summary>면 전환과 플레이어 연출에 필요한 컴포넌트를 준비합니다.</summary>
+    private void InitializeComponents()
+    {
         _transition = GetComponent<CubeTransition>();
         _preview = GetComponent<CubePreviewController>();
         _player.GetComponent<SpriteRenderer>().sortingOrder = 2;
@@ -115,6 +150,11 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             _trapFeedback = _player.gameObject.AddComponent<PlayerTrapFeedback>();
         if (!_player.TryGetComponent(out _waterReflection))
             _waterReflection = _player.gameObject.AddComponent<PlayerWaterReflection>();
+    }
+
+    /// <summary>첫 배치에서 사용할 여섯 면의 부모를 생성합니다.</summary>
+    private void InitializeFaces()
+    {
         for (var i = 0; i < _faces.Length; i++)
         {
             var root = new GameObject(((FaceType)i).ToString());
@@ -122,26 +162,61 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             root.SetActive(false);
             _faces[i] = root.transform;
         }
-
-        for (var i = 0; i < _tiles.Length; i++) CreateFloor(i);
-        if (_enableTestMode && !_startWithStage) ShowExample(0);
-        else if (_enableTestMode)
-        {
-            _testMode = TestMode.CustomStage;
-            if (!LoadStage(_stage, playNpcRestart: true)) ShowExample(0);
-        }
-        else LoadStage(_stage, playNpcRestart: true);
     }
 
-    /// <summary>NPC 진행은 입력 장치와 테스트 모드에 관계없이 갱신합니다.</summary>
-    private void Update()
+    /// <summary>스테이지가 바뀌어도 재사용하는 바닥을 한 번만 생성합니다.</summary>
+    private void InitializeTiles()
     {
-        if (_dialogOpen && (_freezeDialog || _manager.CurrentState != GameState.NpcRunning)) return;
-        if (!_dialogOpen && _testMode != TestMode.None) ReadTestInput();
-        if (IsInteractionPlaying) _visualPlayer.Tick(this, Time.deltaTime);
-        if (_run == null || Time.deltaTime <= 0f) return;
-        if (_manager && _manager.CurrentState == GameState.Observing) Observe(Time.deltaTime);
-        else TickNpc(Time.deltaTime);
+        for (var i = 0; i < _tiles.Length; i++) CreateFloor(i);
+    }
+
+    /// <summary>테스트와 정식 입장을 구분해 기본 맵을 먼저 생성하는 일을 방지합니다.</summary>
+    private void InitializeStage()
+    {
+        if (_enableTestMode)
+        {
+            if (!_startWithStage)
+            {
+                ShowExample(0);
+                return;
+            }
+            _testMode = TestMode.CustomStage;
+            if (!LoadStage(_stage, playNpcRestart: true)) ShowExample(0);
+            return;
+        }
+
+        var progress = StageProgressManager.Instance;
+        if (!_useStageSelection || (Application.isEditor && !progress))
+        {
+            LoadStage(_stage, playNpcRestart: true);
+            return;
+        }
+
+        // 정식 입장이 거절되면 Inspector 원본으로 우회하거나 재시작할 수 없게 합니다.
+        _stage = null;
+        if (!progress || !progress.TryConsumeSelectedStage(out var selected))
+        {
+            Debug.LogError("유효한 스테이지 선택 요청이 없어 입장을 중단했습니다.", this);
+            return;
+        }
+
+        bool confirmed = false;
+        try
+        {
+            confirmed = LoadStage(selected, playNpcRestart: true) && progress.TryConfirmEntry(CurrentStage);
+            if (confirmed)
+            {
+                // 직접 실행과 테스트 맵에는 진행 기록을 쓸 권한을 부여하지 않습니다.
+                if (!TryGetComponent<PlaySceneController>(out var controller))
+                    controller = gameObject.AddComponent<PlaySceneController>();
+                controller.Bind(this, progress);
+            }
+            else Debug.LogError("선택한 스테이지의 초기 배치를 확정하지 못했습니다.", this);
+        }
+        finally
+        {
+            if (!confirmed) progress.LeaveStage();
+        }
     }
 
     #endregion
@@ -239,7 +314,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     {
         get
         {
-            if (_interaction == null || _dialogOpen || _viewTransitioning || IsNpcRestarting) return false;
+            if (_interaction == null || _dialogOpen || _pauseMenuOpen || _viewTransitioning || IsNpcRestarting) return false;
             if (_manager && (_manager.IsNotifying || !_manager.Can(GameAction.Rotate))) return false;
             if (_run == null) return _pending == null && !_player.IsTurning;
             return IsObserving || IsNpcRunning;
@@ -259,7 +334,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     }
 
     /// <summary>진행 중인 수동 화면 전환 타이머와 Space 복귀 입력을 처리할 수 있는 단계인지 나타냅니다.</summary>
-    internal bool CanTickPreview => _interaction != null && !_dialogOpen &&
+    internal bool CanTickPreview => _interaction != null && !_dialogOpen && !_pauseMenuOpen &&
         (!_manager || (!_manager.IsNotifying && _manager.Can(GameAction.Rotate))) &&
         (_run == null || IsObserving || IsNpcRunning);
 

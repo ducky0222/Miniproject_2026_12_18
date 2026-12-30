@@ -23,6 +23,8 @@ public sealed partial class PlayableCubemap
     private Vector3 _pausedNpcLocal;
     // 관찰 중 다른 면에서는 NPC만 숨기고 이동 데이터와 애니메이션은 유지합니다.
     private SpriteRenderer _pausedNpc;
+    // 전체 화면 일시정지 팝업이 열려 있는 동안 뒤쪽 관찰 이동과 수동 회전을 차단합니다.
+    private bool _pauseMenuOpen;
 
     #endregion
 
@@ -40,7 +42,7 @@ public sealed partial class PlayableCubemap
     };
 
     /// <summary>실패 연출과 상태 이벤트 전달 중에는 테스트 입력도 보드를 바꿀 수 없습니다.</summary>
-    private bool CanLoadBoard => !_dialogOpen && (!_manager || (!_manager.IsNotifying && _manager.Can(BoardLoadAction)));
+    internal bool CanLoadBoard => !_dialogOpen && (!_manager || (!_manager.IsNotifying && _manager.Can(BoardLoadAction)));
 
     #endregion
 
@@ -119,6 +121,10 @@ public sealed partial class PlayableCubemap
         if (_manager && _manager.Can(GameAction.Resume)) RequestResume();
         else RequestPause();
     }
+
+    /// <summary>일시정지 팝업 열림 여부를 반영해 뒤쪽 관찰 이동과 화면 회전 입력을 제어합니다.</summary>
+    /// <param name="open">일시정지 팝업이 화면에 열려 있으면 true입니다.</param>
+    internal void SetPauseMenuOpen(bool open) => _pauseMenuOpen = open;
 
     #endregion
 

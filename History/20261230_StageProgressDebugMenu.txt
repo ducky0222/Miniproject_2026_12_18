@@ -1,0 +1,18 @@
+[작업 일시]
+2026-12-30
+
+[요청 내용]
+Unity 상단 메뉴에서 스테이지 해금·전체 클리어·초기화·상태 출력·저장 폴더 열기를 원클릭으로 실행할 수 있는 Editor 전용 테스트 도구 추가.
+
+[신규 파일]
+- Assets/Scripts/Managers/Editor/StageProgressDebugMenu.cs (Editor 전용, 빌드 미포함)
+  - Tools/Stage Progress/모든 스테이지 해금 (01~09 클리어, 10 해금)
+  - Tools/Stage Progress/모든 스테이지 클리어 (01~10 전체 클리어)
+  - Tools/Stage Progress/진행도 초기화 (STAGE-01만 해금)
+  - Tools/Stage Progress/현재 저장 상태 출력
+  - Tools/Stage Progress/저장 폴더 열기
+  - PlayMode 중 메모리 진행도와의 충돌을 막기 위해 저장 파일 변경 메뉴 3종은 EditMode에서만 활성화되도록 Validate 메서드 적용.
+
+[검증 결과]
+- Unity 6000.3.26f1 컴파일 성공 (compilationFailed: false, consoleErrors: 0, consoleWarnings: 0, sceneDirty: false).
+- StageProgressDebugMenu.PrintCurrentProgress() 호출 정상 동작 확인.

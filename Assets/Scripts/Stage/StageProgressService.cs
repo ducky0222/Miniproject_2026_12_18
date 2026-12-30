@@ -37,6 +37,51 @@ public sealed class StageProgressService
     /// <returns>해금했거나 클리어한 스테이지이면 true입니다.</returns>
     public bool CanEnter(string stageId) => GetState(stageId) != StageProgressState.Locked;
 
+    /// <summary>원본 에셋 참조 없이 진행 기록을 카탈로그 순서로 복사합니다.</summary>
+    /// <returns>다른 기록과 목록을 공유하지 않는 저장용 데이터입니다.</returns>
+    internal StageProgressData Capture()
+    {
+        var data = new StageProgressData
+        {
+            version = StageProgressData.CurrentVersion,
+            unlockedStageIds = new(),
+            clearedStageIds = new()
+        };
+        foreach (var stage in _catalog.Stages)
+        {
+            if (CanEnter(stage.StageId)) data.unlockedStageIds.Add(stage.StageId);
+            if (GetState(stage.StageId) == StageProgressState.Cleared) data.clearedStageIds.Add(stage.StageId);
+        }
+        return data;
+    }
+
+    /// <summary>전체 기록을 검증한 뒤 한 번에 반영해 실패 시 기존 진행도를 보존합니다.</summary>
+    /// <param name="data">현재 버전의 저장 기록입니다.</param>
+    /// <returns>중복이나 누락 없이 유효한 기록을 적용하면 true입니다.</returns>
+    internal bool TryRestore(StageProgressData data)
+    {
+        if (data == null || data.version != StageProgressData.CurrentVersion ||
+            data.unlockedStageIds == null || data.clearedStageIds == null) return false;
+
+        var unlocked = new HashSet<string>(data.unlockedStageIds);
+        var cleared = new HashSet<string>(data.clearedStageIds);
+        if (unlocked.Count != data.unlockedStageIds.Count || cleared.Count != data.clearedStageIds.Count ||
+            !cleared.IsSubsetOf(unlocked) || !unlocked.Contains(_catalog.Stages[0].StageId)) return false;
+        // 순차 해금에서는 첫 미클리어 항목까지만 열려 있어야 합니다.
+        int openCount = Math.Min(cleared.Count + 1, _catalog.Stages.Count);
+        if (unlocked.Count != openCount) return false;
+        for (int i = 0; i < openCount; i++)
+        {
+            string id = _catalog.Stages[i].StageId;
+            if (!unlocked.Contains(id) || cleared.Contains(id) != (i < cleared.Count)) return false;
+        }
+
+        _states.Clear();
+        foreach (string id in unlocked)
+            _states[id] = cleared.Contains(id) ? StageProgressState.Cleared : StageProgressState.Unlocked;
+        return true;
+    }
+
     /// <summary>처음 성공한 스테이지를 기록하고 바로 다음 항목까지만 해금합니다.</summary>
     /// <param name="stageId">성공 판정을 받은 스테이지의 고정 ID입니다.</param>
     /// <returns>기록이 변경된 경우에만 true입니다. 재클리어와 잠긴 항목은 변경하지 않습니다.</returns>

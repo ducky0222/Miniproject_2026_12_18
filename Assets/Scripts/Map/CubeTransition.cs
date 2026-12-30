@@ -96,6 +96,9 @@ public sealed class CubeTransition : MonoBehaviour
     /// <summary>회전 중 캐릭터와 밀린 물체가 공유하는 한 칸 이동 진행률입니다.</summary>
     public float WalkProgress { get; private set; }
 
+    /// <summary>회전 중 현재 적용 중인 큐브 축소 배율입니다. 회전 구간 밖에서는 1입니다.</summary>
+    public float CurrentScale { get; private set; } = 1f;
+
     #endregion
 
     #region Public Methods
@@ -104,6 +107,7 @@ public sealed class CubeTransition : MonoBehaviour
     public void ResetStage()
     {
         RestoreWalker();
+        CurrentScale = 1f;
         _incoming = null;
         _incomingAlpha = 1f;
         _outgoing = null;
@@ -153,13 +157,14 @@ public sealed class CubeTransition : MonoBehaviour
     /// <param name="direction">화면 기준 이동 방향입니다.</param>
     /// <param name="walker">출발 타일에 있는 캐릭터입니다.</param>
     /// <param name="isNpc">NPC의 발 위치 보정값을 사용할지 지정합니다.</param>
+    /// <param name="startGround">부유 오프셋을 제외한 논리 바닥 출발 좌표입니다. 생략하면 walker의 현재 위치를 사용합니다.</param>
     public void Prepare(CubeMovePlan plan, Transform[] faces, CubeOrientation orientation,
-        Vector3 direction, Transform walker, bool isNpc)
+        Vector3 direction, Transform walker, bool isNpc, Vector3? startGround = null)
     {
         _walker = walker;
         _originalScale = walker.localScale;
         _footOffset = walker.TransformVector(Vector3.down * (isNpc ? _npcFootOffset : _playerFootOffset));
-        _edge = transform.InverseTransformPoint(walker.position) + direction * 0.5f;
+        _edge = transform.InverseTransformPoint(startGround ?? walker.position) + direction * 0.5f;
         PrepareFaces(CubeBoard.FaceOf(plan.Start), CubeBoard.FaceOf(plan.Target), faces, orientation, direction);
     }
 
@@ -206,6 +211,7 @@ public sealed class CubeTransition : MonoBehaviour
         var t = Mathf.Clamp01(_rotationCurve.Evaluate(progress));
         var angle = t * 90f;
         var scale = Mathf.Lerp(1f, _transitionScale, Mathf.Sin(t * Mathf.PI));
+        CurrentScale = scale;
         var turn = Quaternion.AngleAxis(angle, _axis);
         var next = Quaternion.AngleAxis(angle - 90f, _axis);
         Pose(_outgoing, _source, turn, _from, scale, Mathf.Cos(angle * Mathf.Deg2Rad));
@@ -238,6 +244,7 @@ public sealed class CubeTransition : MonoBehaviour
     public void Complete()
     {
         RestoreWalker();
+        CurrentScale = 1f;
         _outgoing.gameObject.SetActive(false);
         FlattenFaces();
         _incoming.gameObject.SetActive(true);
@@ -246,6 +253,7 @@ public sealed class CubeTransition : MonoBehaviour
     /// <summary>면 회전 도중 관찰할 때 이동자와 회전축을 보존한 채 두 면의 자세와 명암만 정리합니다.</summary>
     internal void FlattenFaces()
     {
+        CurrentScale = 1f;
         Pose(_outgoing, _source, Quaternion.identity, Quaternion.identity, 1f, 1f);
         Pose(_incoming, _destination, Quaternion.identity, _to, 1f, 1f);
     }

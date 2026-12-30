@@ -76,7 +76,12 @@ public sealed partial class PlayableCubemap
             // SYS-02/06: 관찰 모드에 처음 진입할 때부터 반투명 외형을 적용합니다.
             _observer.color = _playerColor * new Color(1f, 1f, 1f, _observerAlpha);
             ShowObserverFace(CubeBoard.FaceOf(_observerIndex), _observerOrientation);
-            DisplayObserver();
+            _observer.enabled = true;
+            if (_trapFeedback)
+                _trapFeedback.SuppressImmediate(_faces[(int)CurrentFace].TransformPoint(LocalPosition(_observerIndex)));
+            else
+                DisplayObserver();
+            if (_waterReflection) _waterReflection.SuppressImmediate(clearEffects: true);
         }
         _manager.TryTransition(GameAction.Pause);
         if (_run != null) CommitView(CurrentFace, _orientation);
@@ -122,6 +127,8 @@ public sealed partial class PlayableCubemap
     /// <summary>현재 걸음의 보간과 애니메이션 재생 속도를 일시정지에 맞춥니다.</summary>
     private void FreezeActors()
     {
+        if (_trapFeedback) _trapFeedback.SetPaused(true);
+        if (_waterReflection) _waterReflection.SetPaused(true);
         Freeze(_player.GetComponent<Animator>());
         foreach (var item in _objects)
             if (item && item.TryGetComponent<Animator>(out var animator)) Freeze(animator);
@@ -139,6 +146,8 @@ public sealed partial class PlayableCubemap
     /// <summary>재개하거나 보드의 오브젝트를 풀로 돌려보내기 전에 표시 상태를 복원합니다.</summary>
     private void ReleasePause()
     {
+        if (_trapFeedback) _trapFeedback.SetPaused(false);
+        if (_waterReflection) _waterReflection.SetPaused(false);
         foreach (var pair in _pausedSpeeds)
             if (pair.Key) pair.Key.speed = pair.Value;
         _pausedSpeeds.Clear();

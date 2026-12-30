@@ -1,0 +1,22 @@
+[작업 일시] 2026-12-30
+[작업 제목] 플레이어 함정 연출 2단계 보완: 물웅덩이 간 면 회전 중 수면 반사 연속 유지
+
+[요청 내용]
+- 물웅덩이에서 인접 면 물웅덩이로 회전 이동할 때 수면 반사가 회전 동안 갑자기 사라졌다가 도착 시 다시 나타나는 현상 조정.
+
+[소스 백업 (SHA-256 일치 검증 완료)]
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Objects\PlayerWaterReflection_backup_20261230_1040.cs.txt
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Map\PlayableCubemap_backup_20261230_1040.cs.txt
+
+[주요 변경 내용]
+1. Assets/Scripts/Objects/PlayerWaterReflection.cs
+   - 회전 중 일괄 숨김(_suppressedByRotation)을 제거하고 SetStepState(anyPuddleNear, hasFullShoreContext, alphaMultiplier, scaleMultiplier)로 확장.
+   - 회전 중 큐브 축소 배율(_stepScale)을 반사 위치 오프셋과 스케일에 반영하고, 단측 물웅덩이 회전 시 _stepAlpha로 부드럽게 페이드 처리.
+2. Assets/Scripts/Map/PlayableCubemap.cs
+   - SyncStepWaterReflection(progress, scale) 추가: 양쪽 모두 물웅덩이(또는 남쪽 물가)인 면 회전에서는 alpha=1로 전 구간 연속 유지, 한쪽만 물웅덩이이면 0.25~0.65 / 0.35~0.75 구간에서 부드럽게 페이드 아웃/인 처리.
+
+[검증 결과]
+- Unity 6000.3.26f1 컴파일 성공 (오류 0, 경고 0, sceneDirty: false).
+- PlayMode 기존 회귀 검증 4종 전체 통과 (VerifyExamples, VerifyGameplay, VerifyInteractionVisuals, VerifyGameState).
+- 물웅덩이 -> 물웅덩이 면 회전 실측 및 45도 중간 프레임 스크린샷 확인:
+  - visApp=True, visMid=True, visArr=True (회전 중 두 물웅덩이 SpriteMask 위에서 0.85x 축소 비율에 맞춰 반사가 끊김 없이 유지되고 잔디·배경 간섭 없음 확인).

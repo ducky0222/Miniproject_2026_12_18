@@ -35,6 +35,9 @@ public sealed class MapObjectVisual : MonoBehaviour
     /// <summary>현재 컨트롤러가 스프라이트를 갱신하는지 나타냅니다.</summary>
     public bool IsAnimating => _animator && _animator.isActiveAndEnabled && _animator.runtimeAnimatorController;
 
+    /// <summary>소멸·퇴장 연출이 재생 중이거나 마지막 퇴장 프레임에 머물러 있으면 true입니다.</summary>
+    internal bool IsExiting { get; private set; }
+
     #endregion
 
     #region Public Methods
@@ -44,6 +47,7 @@ public sealed class MapObjectVisual : MonoBehaviour
     {
         Cache();
         Cancel();
+        IsExiting = false;
         if (_animator)
         {
             _animator.speed = 1f;
@@ -58,6 +62,7 @@ public sealed class MapObjectVisual : MonoBehaviour
     {
         Cache();
         Cancel();
+        IsExiting = false;
         if (!PlayState(Idle) && !PlayState(DefaultPose)) ShowSprite();
     }
 
@@ -170,6 +175,7 @@ public sealed class MapObjectVisual : MonoBehaviour
     {
         Cache();
         Cancel();
+        IsExiting = !spawn;
         bool code = type == HoleFall;
         bool playable = isActiveAndEnabled && seconds > 0f;
         if (playable && !code && !PlayState(type))

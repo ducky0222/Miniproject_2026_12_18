@@ -1,0 +1,23 @@
+[작업 일시]
+2026-12-30
+
+[요청 내용]
+SelectScene UI에서 SH_UI_Image 하위 리소스를 전면 제거하고, 기획서 6. UI/UX 기획 그림 6-03(스테이지 선택 화면 구성 예시)의 버튼·텍스트 배치대로 재구성. 어두운 배경에 맞춰 흰색 텍스트 적용, 좌우 화살표는 PlayScene의 RotationButton 삼각형 스프라이트 재사용.
+
+[백업 경로 (SHA-256 검증 완료)]
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scenes\MainStream\SelectScene_backup_20261230_1640.unity.txt
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\UI\Editor\StageSelectUITests_backup_20261230_1641.cs.txt
+
+[변경 파일 및 내용]
+1. Assets/Scenes/MainStream/SelectScene.unity
+   - SH_UI_Image 리소스 참조 전면 제거 (GUID 검사 0건 확인).
+   - 그림 6-03 배치에 맞춰 재구성: 좌상단 "뒤로" 라운드 버튼, 우상단 "환경 설정" 라운드 버튼(UI 자리만 배치, 기능 미연결), 상단 중앙 "스테이지 선택" / "STAGE-01" (+ 우측 CLEAR 배지) / 스테이지명 / 페이지 표시(흰색 NotoSansKR-SemiBold SDF TMP), 중앙 526x526 미리보기 영역(5단계용), 좌우 PlayScene RotationButton 삼각형 화살표(guid: 75f5f34dc1b5347e0b8351032682f224, ±90도 회전), 하단 "마우스 드래그로 맵의 다른 면 확인" 안내 문구, 하단 넓은 "스테이지 시작" 라운드 버튼.
+   - OrbitTwinkle.mp4 영상 배경(BackgroundVideoController) 유지.
+2. Assets/Scripts/UI/Editor/StageSelectUITests.cs
+   - 씬 로드 직후 Start() 실행 프레임 보장을 위해 테스트 구간에 Application.runInBackground 임시 활성화 및 1프레임 대기 추가.
+
+[검증 결과]
+- Unity 6000.3.26f1 컴파일 성공 (compilationFailed: false, consoleErrors: 0, consoleWarnings: 0, sceneDirty: false).
+- SelectScene.unity 내 SH_UI_Image GUID 참조: 0건 확인.
+- StageSelectModelTests 3/3 통과, StageSelectUITests 1/1 통과 (모든 TMP 폰트 일치·표시·경계 비활성화·시작 예약 확인).
+- Game View 캡처로 그림 6-03과 동일한 배치 및 어두운 배경 위 흰색 가독성 시각 확인 완료.

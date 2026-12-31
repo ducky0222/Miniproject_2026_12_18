@@ -1,0 +1,5 @@
+[요청] Hole_Create에 준비한 Hole_Spawn과 Hole_Fade를 확인하고 사용 가능하면 적용한다.
+[백업] C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\ 아래에 1001 원본 3개를 복사하고 SHA-256을 대조했다. 미저장 표시가 있는 내장 클립도 JSON으로 별도 보존했다.
+[변경] Hole.controller에 두 클립을 연결하고 기존 Hole_DefaultPose의 단일 키를 Trap_Soft_48로 교체했다. 두 클립은 비반복으로 설정하고 Fade를 Spawn의 역순 48장으로 정리했다. 기존 12 FPS를 유지했다.
+[검증] TestScene_JW에서 초기 구멍 두 개와 오른쪽 면 미리보기 후 복귀한 두 개 모두 Trap_Soft_48을 표시했다. 풀 대여 후 생성 01, 대기 48, 소멸 48부터 01, 같은 객체 재대여 48을 확인했다. 재생 종료 후 콘솔 오류와 경고는 없었다.
+[별도 사항] MapObjectVisualTests 12건 중 Dig_Hole을 포함한 11건이 통과했다. Wall_Tree의 비반복 검사 실패는 별도 범위로 남겼다. 씬, 프리팹, 게임 코드는 수정하지 않았다.

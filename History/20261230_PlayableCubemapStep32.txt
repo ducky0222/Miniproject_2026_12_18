@@ -1,0 +1,6 @@
+[요청] 3-2단계 최초 맵 로드 리팩토링
+[승인본] _History/20261230_PlayableCubemapStep32.md, 20261230_AGENTS_03.md 및 같은 날짜의 프로젝트 지침 3개
+[백업] C:\UnityTeamProjects\Miniproject_2026_12_18_Backup 하위 원본 상대 경로에 PlayableCubemap.cs와 PlayScene.unity를 20261230_1512로 백업하고 SHA-256 일치를 확인했다.
+[작업] PlayableCubemap.Awake에서 참조 검사와 컴포넌트, 면, 타일, 초기 맵 준비를 분리했다. MainStream/PlayScene의 테스트 모드를 끄고 선택 입장을 켰다. 매니저가 없는 에디터 직접 실행은 Inspector 원본을 사용한다. 선택 요청을 한 번 소비하고 맵 생성 후 입장을 확정한다. 기존 테스트 씬은 수정하지 않았다.
+[검증] Unity 외부 변경 안내에서 PlayScene을 다시 불러온 뒤 컴파일과 테스트를 재실행했다. Assets/Scripts/Map/Editor/StageEntryTests.cs에서 실제 플레이 모드로 직접 실행 01, 매니저 유지, 선택 입장 02와 재시작을 확인했다. 신규 1건과 기존 진행도 테스트 22건 통과. 콘솔 세션 7c2152a95ebf48979aead3f73d2ef1b7 커서 18~31 오류 0건, 커서 텍스처 경고 2건. 보조 빌드 성공.
+실제 선택 UI와 성공 시 영구 저장 이벤트 연결은 후속 단계이다.

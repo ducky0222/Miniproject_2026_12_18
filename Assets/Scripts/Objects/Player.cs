@@ -88,17 +88,27 @@ public sealed class Player : MonoBehaviour
     /// <summary>시선은 유지하고 걷기나 밀기 동작을 종료합니다.</summary>
     public void Idle() => SetAnimation(PlayerAction.Idle, CurrentDirection);
 
+    /// <summary>막힌 대상에 힘을 주는 짧은 밀기 시도 동작을 시작합니다.</summary>
+    /// <param name="screen">밀기를 시도하는 화면 기준 방향입니다.</param>
+    internal void BeginBlockedPush(CubeEdge screen) => SetAnimation(PlayerAction.Push, ToDirection(screen));
+
     /// <summary>충돌한 장애물을 마주보는 시선으로 넉백 애니메이션을 1회 재생합니다.</summary>
     /// <param name="facingScreen">플레이어가 바라볼 화면 기준 방향입니다.</param>
     /// <returns>실제 넉백 재생 시간(초)입니다.</returns>
-    internal float BeginKnockback(CubeEdge facingScreen)
+    internal float BeginKnockback(CubeEdge facingScreen) => BeginKnockback(facingScreen, KnockbackDuration);
+
+    /// <summary>지정한 재생 시간에 맞춰 넉백 애니메이션 속도를 조절해 1회 재생합니다.</summary>
+    /// <param name="facingScreen">플레이어가 바라볼 화면 기준 방향입니다.</param>
+    /// <param name="duration">목표 재생 시간(초)입니다.</param>
+    /// <returns>실제 적용한 넉백 재생 시간(초)입니다.</returns>
+    internal float BeginKnockback(CubeEdge facingScreen, float duration)
     {
         var target = ToDirection(facingScreen);
-        float duration = KnockbackDuration;
+        float clamped = Mathf.Max(0.02f, duration);
         float length = _knockbackLengths[(int)target];
-        if (length > 0f) _animator.SetFloat(KnockbackSpeedHash, length / duration);
+        if (length > 0f) _animator.SetFloat(KnockbackSpeedHash, length / clamped);
         SetAnimation(PlayerAction.Knockback, target);
-        return duration;
+        return clamped;
     }
 
     /// <summary>한 걸음에 한 주기를 재생하며 모서리에서 반대쪽 발을 디딥니다.</summary>

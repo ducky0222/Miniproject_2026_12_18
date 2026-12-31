@@ -1,0 +1,7 @@
+[요청] 수정안 2단계 진행도 JSON 저장 및 복구 구현
+[승인본] _History/20261230_StageProgressStep2.md, 20261230_AGENTS_01.md 및 같은 날짜의 프로젝트 지침 3개
+[백업] C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Stage\StageProgressService_backup_20261230_1456.cs.txt 원본과 SHA-256 일치
+[작업] StageProgressService에 기록 추출과 검증 후 복원을 추가했다. Assets/Scripts/Save에 StageProgressData, ISaveRepository, JsonSaveRepository와 Editor/StageProgressSaveTests를 생성했다.
+최초 실행 시 기본 파일을 만들고 임시 파일 교체와 이전 사본 복구를 지원한다. 현재 카탈로그의 순차 해금 규칙을 검증하므로 이후 순서 변경 시 기존 기록 변환을 검토해야 한다.
+[검증] Unity 콘솔 세션 7c2152a95ebf48979aead3f73d2ef1b7 커서 0~12 오류와 경고 0건. Edit Mode 저장 10건과 진행 규칙 8건 모두 통과했다. 보조 빌드 오류 0건, 외부 코드 관련 경고 6건.
+임시 폴더에서 검증했다. 실제 게임 연결, 환경설정, Play Mode와 모바일 빌드는 이번 범위에서 제외했다.

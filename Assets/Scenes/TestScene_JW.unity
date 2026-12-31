@@ -593,10 +593,11 @@ MonoBehaviour:
   _manager: {fileID: 2100382284}
   _enableTestMode: 1
   _startWithStage: 1
-  _stage: {fileID: 11400000, guid: 2742d404070c0634c8291568c5a392b2, type: 2}
+  _useStageSelection: 0
+  _stage: {fileID: 11400000, guid: 1d44709a2bdb6215f9cd96f150d8796c, type: 2}
   _player: {fileID: 150006}
   _objectPool: {fileID: 171002}
-  _tileSprite: {fileID: 3770795098822395512, guid: 3fe0a80cbb8217e4ea3dc192cf58803d, type: 3}
+  _tileSprite: {fileID: 21300000, guid: 5699f98a5e7e2024bb158224bd736edc, type: 3}
   _tileMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
   _goalOverlapAlpha: 0.35
 --- !u!114 &170003
@@ -1574,6 +1575,8 @@ MonoBehaviour:
   _map: {fileID: 170002}
   _title: {fileID: 523192434}
   _status: {fileID: 1000972632}
+  _titleTmp: {fileID: 0}
+  _statusTmp: {fileID: 0}
   _undo: {fileID: 515092118}
   _restart: {fileID: 947676095}
   _reset: {fileID: 1483401755}
@@ -1621,6 +1624,8 @@ MonoBehaviour:
   _dialog: {fileID: 1030796452}
   _heading: {fileID: 1492052489}
   _message: {fileID: 906676117}
+  _headingTmp: {fileID: 0}
+  _messageTmp: {fileID: 0}
   _confirm: {fileID: 1719734630}
   _cancel: {fileID: 80103687}
 --- !u!114 &175369497
@@ -1642,6 +1647,7 @@ MonoBehaviour:
   _cursorOffset: {x: 24, y: -24}
   _screenMargin: 18
   _maxWidth: 460
+  _fontAsset: {fileID: 0}
   _panelColor: {r: 0.118, g: 0.184, b: 0.165, a: 0.95}
   _borderColor: {r: 0.92, g: 0.96, b: 0.94, a: 0.28}
   _bodyTextColor: {r: 0.84, g: 0.89, b: 0.86, a: 1}

@@ -441,7 +441,7 @@ public sealed partial class PlayableCubemap
     /// <param name="delta">입력 반복 간격에서 차감할 초입니다.</param>
     private void Observe(float delta)
     {
-        if (_preview && _preview.IsPreviewing) return;
+        if (_pauseMenuOpen || (_preview && _preview.IsPreviewing)) return;
         _observerDelay -= delta;
         if (_observerDelay <= 0 && CubeBoard.FaceOf(_observerIndex) == CurrentFace && _observerInput)
         {

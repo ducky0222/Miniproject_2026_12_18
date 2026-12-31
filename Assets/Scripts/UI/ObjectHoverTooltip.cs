@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -43,6 +44,8 @@ public sealed class ObjectHoverTooltip : MonoBehaviour
     [SerializeField, Min(180f)] private float _maxWidth = 460f;
 
     [Header("카드 스타일")]
+    [Tooltip("툴팁 제목과 본문에 사용할 TMP 폰트 에셋입니다. 지정하면 TextMeshProUGUI로 생성하고 비워 두면 Legacy Text를 사용합니다.")]
+    [SerializeField] private TMP_FontAsset _fontAsset;
     [Tooltip("툴팁 배경 색상입니다. 하얀색 NPC와 모든 분류 색상이 부드럽고 선명하게 읽히는 딥톤을 권장합니다.")]
     [SerializeField] private Color _panelColor = new(0.118f, 0.184f, 0.165f, 0.95f);
     [Tooltip("툴팁 외곽 테두리 색상입니다.")]
@@ -76,6 +79,8 @@ public sealed class ObjectHoverTooltip : MonoBehaviour
     private Image _accentImage;
     private Text _titleText;
     private Text _bodyText;
+    private TextMeshProUGUI _titleTmpText;
+    private TextMeshProUGUI _bodyTmpText;
     private LayoutElement _bodyLayout;
 
     // 현재 추적 중인 호버 칸과 체류 시간, 표시 상태입니다.
@@ -97,10 +102,16 @@ public sealed class ObjectHoverTooltip : MonoBehaviour
     internal bool IsTooltipVisible => _isShowing && _cardRect && _cardRect.gameObject.activeSelf;
 
     /// <summary>현재 툴팁에 표시 중인 제목 문자열입니다.</summary>
-    internal string CurrentTitle => _titleText ? _titleText.text : string.Empty;
+    internal string CurrentTitle => _titleTmpText ? _titleTmpText.text : (_titleText ? _titleText.text : string.Empty);
 
     /// <summary>현재 툴팁에 표시 중인 Rich Text 설명 문자열입니다.</summary>
-    internal string CurrentBody => _bodyText ? _bodyText.text : string.Empty;
+    internal string CurrentBody => _bodyTmpText ? _bodyTmpText.text : (_bodyText ? _bodyText.text : string.Empty);
+
+    /// <summary>TMP 모드로 생성된 제목 텍스트 컴포넌트입니다. Legacy 모드에서는 null입니다.</summary>
+    internal TMP_Text TitleTmpText => _titleTmpText;
+
+    /// <summary>TMP 모드로 생성된 본문 텍스트 컴포넌트입니다. Legacy 모드에서는 null입니다.</summary>
+    internal TMP_Text BodyTmpText => _bodyTmpText;
 
     #endregion
 
@@ -295,7 +306,7 @@ public sealed class ObjectHoverTooltip : MonoBehaviour
     {
         if (_cardRect || !_canvasRect) return;
 
-        var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        var font = _fontAsset ? null : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
         var cardObj = new GameObject("ObjectHoverTooltipCard", typeof(RectTransform));
         cardObj.layer = gameObject.layer;
@@ -351,15 +362,31 @@ public sealed class ObjectHoverTooltip : MonoBehaviour
         // 오브젝트 이름 (중앙 정렬, 분류 색상)
         var titleObj = new GameObject("Title", typeof(RectTransform));
         titleObj.transform.SetParent(_cardRect, false);
-        _titleText = titleObj.AddComponent<Text>();
-        _titleText.font = font;
-        _titleText.fontSize = _titleFontSize;
-        _titleText.fontStyle = FontStyle.Bold;
-        _titleText.alignment = TextAnchor.MiddleCenter;
-        _titleText.horizontalOverflow = HorizontalWrapMode.Overflow;
-        _titleText.verticalOverflow = VerticalWrapMode.Overflow;
-        _titleText.supportRichText = true;
-        _titleText.raycastTarget = false;
+        if (_fontAsset)
+        {
+            _titleTmpText = titleObj.AddComponent<TextMeshProUGUI>();
+            _titleTmpText.font = _fontAsset;
+            if (_fontAsset.material) _titleTmpText.fontSharedMaterial = _fontAsset.material;
+            _titleTmpText.fontSize = _titleFontSize;
+            _titleTmpText.fontStyle = FontStyles.Bold;
+            _titleTmpText.alignment = TextAlignmentOptions.Center;
+            _titleTmpText.textWrappingMode = TextWrappingModes.NoWrap;
+            _titleTmpText.overflowMode = TextOverflowModes.Overflow;
+            _titleTmpText.richText = true;
+            _titleTmpText.raycastTarget = false;
+        }
+        else
+        {
+            _titleText = titleObj.AddComponent<Text>();
+            _titleText.font = font;
+            _titleText.fontSize = _titleFontSize;
+            _titleText.fontStyle = FontStyle.Bold;
+            _titleText.alignment = TextAnchor.MiddleCenter;
+            _titleText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            _titleText.verticalOverflow = VerticalWrapMode.Overflow;
+            _titleText.supportRichText = true;
+            _titleText.raycastTarget = false;
+        }
 
         // 이름과 설명 사이 은은한 구분선
         var dividerObj = new GameObject("Divider", typeof(RectTransform));
@@ -374,16 +401,33 @@ public sealed class ObjectHoverTooltip : MonoBehaviour
         // 설명 본문 (중앙 정렬, 키워드 Rich Text 강조)
         var bodyObj = new GameObject("Body", typeof(RectTransform));
         bodyObj.transform.SetParent(_cardRect, false);
-        _bodyText = bodyObj.AddComponent<Text>();
-        _bodyText.font = font;
-        _bodyText.fontSize = _bodyFontSize;
-        _bodyText.lineSpacing = 1.28f;
-        _bodyText.alignment = TextAnchor.UpperCenter;
-        _bodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
-        _bodyText.verticalOverflow = VerticalWrapMode.Overflow;
-        _bodyText.color = _bodyTextColor;
-        _bodyText.supportRichText = true;
-        _bodyText.raycastTarget = false;
+        if (_fontAsset)
+        {
+            _bodyTmpText = bodyObj.AddComponent<TextMeshProUGUI>();
+            _bodyTmpText.font = _fontAsset;
+            if (_fontAsset.material) _bodyTmpText.fontSharedMaterial = _fontAsset.material;
+            _bodyTmpText.fontSize = _bodyFontSize;
+            _bodyTmpText.lineSpacing = 12f;
+            _bodyTmpText.alignment = TextAlignmentOptions.Top;
+            _bodyTmpText.textWrappingMode = TextWrappingModes.Normal;
+            _bodyTmpText.overflowMode = TextOverflowModes.Overflow;
+            _bodyTmpText.color = _bodyTextColor;
+            _bodyTmpText.richText = true;
+            _bodyTmpText.raycastTarget = false;
+        }
+        else
+        {
+            _bodyText = bodyObj.AddComponent<Text>();
+            _bodyText.font = font;
+            _bodyText.fontSize = _bodyFontSize;
+            _bodyText.lineSpacing = 1.28f;
+            _bodyText.alignment = TextAnchor.UpperCenter;
+            _bodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _bodyText.verticalOverflow = VerticalWrapMode.Overflow;
+            _bodyText.color = _bodyTextColor;
+            _bodyText.supportRichText = true;
+            _bodyText.raycastTarget = false;
+        }
         _bodyLayout = bodyObj.AddComponent<LayoutElement>();
     }
 
@@ -408,21 +452,40 @@ public sealed class ObjectHoverTooltip : MonoBehaviour
         _panelOutline.effectColor = _borderColor;
         _accentImage.color = new Color(categoryColor.r, categoryColor.g, categoryColor.b, 0.85f);
 
-        _titleText.fontSize = _titleFontSize;
-        _titleText.color = categoryColor;
-        _titleText.text = displayName;
-
-        _bodyText.fontSize = _bodyFontSize;
-        _bodyText.color = _bodyTextColor;
-        _bodyText.text = FormatRichDescription(rawBody);
-
-        // 짧은 문장은 컴팩트하게, 긴 문장은 최대 폭 안에서 깔끔하게 줄바꿈되도록 비래핑 폭을 먼저 측정합니다.
+        string formattedBody = FormatRichDescription(rawBody);
         float maxBodyWidth = Mathf.Max(220f, _maxWidth - 44f);
-        _bodyLayout.preferredWidth = -1f;
-        _bodyText.horizontalOverflow = HorizontalWrapMode.Overflow;
-        float naturalWidth = _bodyText.preferredWidth;
-        _bodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
-        _bodyLayout.preferredWidth = Mathf.Min(Mathf.Max(naturalWidth + 6f, 220f), maxBodyWidth);
+        if (_titleTmpText && _bodyTmpText)
+        {
+            _titleTmpText.fontSize = _titleFontSize;
+            _titleTmpText.color = categoryColor;
+            _titleTmpText.text = displayName;
+
+            _bodyTmpText.fontSize = _bodyFontSize;
+            _bodyTmpText.color = _bodyTextColor;
+            _bodyTmpText.text = formattedBody;
+
+            // 짧은 문장은 컴팩트하게, 긴 문장은 최대 폭 안에서 깔끔하게 줄바꿈되도록 비래핑 폭을 먼저 측정합니다.
+            _bodyLayout.preferredWidth = -1f;
+            float naturalWidth = _bodyTmpText.GetPreferredValues(formattedBody).x;
+            _bodyLayout.preferredWidth = Mathf.Min(Mathf.Max(naturalWidth + 6f, 220f), maxBodyWidth);
+        }
+        else
+        {
+            _titleText.fontSize = _titleFontSize;
+            _titleText.color = categoryColor;
+            _titleText.text = displayName;
+
+            _bodyText.fontSize = _bodyFontSize;
+            _bodyText.color = _bodyTextColor;
+            _bodyText.text = formattedBody;
+
+            // 짧은 문장은 컴팩트하게, 긴 문장은 최대 폭 안에서 깔끔하게 줄바꿈되도록 비래핑 폭을 먼저 측정합니다.
+            _bodyLayout.preferredWidth = -1f;
+            _bodyText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            float naturalWidth = _bodyText.preferredWidth;
+            _bodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _bodyLayout.preferredWidth = Mathf.Min(Mathf.Max(naturalWidth + 6f, 220f), maxBodyWidth);
+        }
     }
 
     /// <summary>툴팁 카드를 커서 옆에 배치하고 화면 경계 밖으로 잘리지 않도록 자동 반전·클램핑합니다.</summary>

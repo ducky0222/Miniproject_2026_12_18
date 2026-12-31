@@ -103,7 +103,8 @@ public class Npc : MonoBehaviour
     {
         _animator = GetComponent<Animator>();
         _sprite = GetComponent<SpriteRenderer>();
-        _baseColor = _sprite.color;
+        var initialColor = _sprite.color;
+        _baseColor = new Color(initialColor.r, initialColor.g, initialColor.b, 1f);
         var controller = _animator.runtimeAnimatorController;
         if (!controller) return;
         foreach (var clip in controller.animationClips)
@@ -127,8 +128,6 @@ public class Npc : MonoBehaviour
     private void OnEnable()
     {
         ApplyAnimation();
-        if (_animator && _animator.isActiveAndEnabled && _animator.runtimeAnimatorController)
-            _animator.Update(0f);
     }
 
     /// <summary>풀 반환 시 모서리 보행과 자식 이펙트를 정리합니다.</summary>
@@ -258,7 +257,8 @@ public class Npc : MonoBehaviour
     internal void Begin(SpriteRenderer sprite)
     {
         _sprite = sprite;
-        _baseColor = sprite.color;
+        var color = sprite.color;
+        _baseColor = new Color(color.r, color.g, color.b, 1f);
         _sprite.sortingOrder = 3;
     }
 
@@ -376,6 +376,8 @@ public class Npc : MonoBehaviour
         _animator.SetInteger(PreviousHash, (int)PreviousDirection);
         _animator.SetInteger(DirectionHash, (int)CurrentDirection);
         _animator.SetInteger(ActionHash, (int)CurrentAction);
+        // 파라미터 변경 직후 상태를 즉시 평가해 회전·걷기 전환 시 1프레임 지연을 없앱니다.
+        _animator.Update(0f);
     }
 
     /// <summary>본체보다 한 단계 앞에서 지정한 시간 동안 이펙트를 한 번 재생합니다.</summary>

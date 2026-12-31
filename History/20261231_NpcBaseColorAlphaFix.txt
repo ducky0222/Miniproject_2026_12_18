@@ -1,0 +1,21 @@
+[작업 일시] 2026-12-31 15:41 ~ 15:43
+[작업 요청]
+- PlayScene 테스트 중 초기 비활성 면(Right 등)에 배치된 NPC가 면 회전 완료 후 사라지는(투명해지는) 버그 원인 분석 및 수정.
+
+[사전 백업]
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\ (20261231_1541, 2개 파일 SHA-256 검증 완료)
+  - Assets/Scripts/Map/CubeTransition.cs
+  - Assets/Scripts/Objects/Npc.cs
+- 승인 계획서 보존: _History/20261231_NpcBaseColorAlphaFix.md
+
+[주요 구현 내용]
+1. CubeTransition.cs (RotateFaces)
+   - _incoming.gameObject.SetActive(true)를 Pose(_incoming, ...)보다 먼저 호출해, 초기 비활성 면의 오브젝트들이 Pose()의 첫 프레임 알파 0 처리 전에 정상 원본 색상(alpha = 1)으로 Awake()를 실행하도록 순서를 교정.
+2. Npc.cs (Awake, Begin)
+   - _baseColor를 기록할 때 알파를 1f로 고정해 임시 페이드 색상이 원본 색상을 오염시키지 않도록 이중 방어.
+
+[검증 결과]
+- PlayScene PlayMode 재현 검증: 01.Tutorial에서 RotateRight() 회전 완료 후 Npc(Clone)의 color=RGBA(1.000, 1.000, 1.000, 1.000) 확인 및 Game View 캡처로 Right 면에 NPC가 선명하게 표시됨을 직접 확인.
+- NpcAnimationChecks.Verify(): 4방향 대기·걷기·면 이동·회전·사망·등장·승리 전체 통과.
+- Unity 컴파일 성공, 콘솔 오류 0건 / 경고 0건.
+- 참고: PlayScenePopupTests는 이번 수정과 무관하게 PlayScene의 PausePopup _titleText 참조(92행)에서 NullReferenceException 발생.

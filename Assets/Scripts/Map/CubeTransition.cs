@@ -215,8 +215,9 @@ public sealed class CubeTransition : MonoBehaviour
         var turn = Quaternion.AngleAxis(angle, _axis);
         var next = Quaternion.AngleAxis(angle - 90f, _axis);
         Pose(_outgoing, _source, turn, _from, scale, Mathf.Cos(angle * Mathf.Deg2Rad));
+        // 비활성 면의 오브젝트가 Pose()의 초기 투명화 전에 원본 색상으로 Awake되도록 먼저 활성화합니다.
+        if (!_incoming.gameObject.activeSelf) _incoming.gameObject.SetActive(true);
         Pose(_incoming, _destination, next, _to, scale, Mathf.Sin(angle * Mathf.Deg2Rad));
-        _incoming.gameObject.SetActive(true);
 
         return (t, turn, next, scale);
     }

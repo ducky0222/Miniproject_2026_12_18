@@ -1,0 +1,3 @@
+요청에 따라 공용 Spike_Fade.anim의 16개 이미지 키를 앞당기고 빈 스프라이트 키 두 개를 추가했다. 전체 길이와 얼음, Reaction Duration은 유지했다.
+TestScene_JW에서만 Edit Mode로 클립 길이와 숨김 시작 시점 0.431초를 확인했다. Play Mode에서 임시 Animator에 Spikes.controller를 연결해 0.42초 Rock_01, 0.432초, 0.5초, 0.624초에 스프라이트 없음을 확인하고 임시 객체를 제거했다. 실제 밀기 조작은 재현하지 않았다.
+백업 C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\animation\Object\Trap\Spike_Fade\Spike_Fade_backup_20261231_1501.anim.txt

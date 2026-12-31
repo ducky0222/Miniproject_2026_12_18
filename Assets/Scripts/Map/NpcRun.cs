@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 /// <summary>실행 중 이동과 종료 사유를 구분합니다. 실행 객체가 없으면 배치 단계입니다.</summary>
 internal enum NpcState { Moving, Trapped, Stuck, Repeated, Cleared }
@@ -6,6 +6,12 @@ internal enum NpcState { Moving, Trapped, Stuck, Repeated, Cleared }
 /// <summary>배치 보드를 읽기 전용으로 사용하고 NPC 경로만 별도로 갱신합니다.</summary>
 internal sealed class NpcRun
 {
+    #region Public Properties
+
+    public int MinOverloadTick { get; set; } = 4;
+
+    #endregion
+
     #region Constants and Fields
 
     // 칸 번호에 면 정보가 포함되므로 화면 회전과 무관하게 집계됩니다.
@@ -24,6 +30,8 @@ internal sealed class NpcRun
     internal NpcState State;
     // 한 경로라도 네 번째 반복에 도달하면 이번 실행이 끝날 때까지 경고를 유지합니다.
     internal bool IsOverloaded { get; private set; }
+    // 동일 칸·방향 경로를 두 번째 이상 밟으면 한 바퀴를 돈 것으로 간주합니다.
+    internal bool HasCompletedLoop { get; private set; }
 
     #endregion
 
@@ -69,8 +77,9 @@ internal sealed class NpcRun
             var key = (Position, Direction, Exit);
             _visits.TryGetValue(key, out var count);
             _visits[key] = count + 1;
-            if (count + 1 >= 4) IsOverloaded = true;
-            if (count + 1 >= 5) State = NpcState.Repeated;
+            if (count + 1 >= 2) HasCompletedLoop = true;
+            if (count + 1 >= MinOverloadTick) IsOverloaded = true;
+            if (count + 1 >= MinOverloadTick + 1) State = NpcState.Repeated;
             Step = new CubeMovePlan(Position, target, arrival);
             return;
         }

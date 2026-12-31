@@ -66,6 +66,9 @@ public sealed class CubePreviewController : MonoBehaviour
 
     /// <summary>관찰 시작부터 복귀가 끝날 때까지 수동 화면 확인 상태인지 나타냅니다.</summary>
     public bool IsPreviewing => _state != State.Idle;
+
+    /// <summary>회전 도중 예약한 복귀를 포함해 플레이어 시점으로 돌아가는 중인지 알립니다.</summary>
+    internal bool IsReturning => _restoreRequested || _state == State.Restoring;
     /// <summary>화면 회전 애니메이션이 진행 중이면 true입니다.</summary>
     internal bool IsRotating => _state is State.Rotating or State.Restoring;
     /// <summary>Space 키 입력 시 복귀할 플레이어 기준 화면입니다.</summary>

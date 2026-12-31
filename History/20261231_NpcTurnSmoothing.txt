@@ -1,0 +1,24 @@
+[작업 일시] 2026-12-31 14:41 ~ 14:43
+[작업 요청]
+- NPC가 직진하지 못하고 90도 방향을 틀 때 발생하는 버벅거림(멈칫거림) 원인 분석 및 A안(회전-이동 오버랩 + 즉시 Animator 동기화 + 초과 시간 이월) 구현.
+- 테스트는 현재 열려 있는 TestScene_JW에서만 확인.
+
+[사전 백업]
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\ (20261231_1442, 2개 파일 SHA-256 검증 완료)
+  - Assets/Scripts/Map/PlayableCubemap.Npc.cs
+  - Assets/Scripts/Objects/Npc.cs
+- 승인 계획서 보존: _History/20261231_NpcTurnSmoothing.md
+
+[주요 구현 내용]
+1. PlayableCubemap.Npc.cs
+   - _turnMoveStartRatio(0~1, 기본 0.5f) 인스펙터 필드 추가: 90도 회전 시간 중 앞부분 비율만 제자리에서 회전(_npcTurnHoldRemaining)하고, 회전 후반부에는 회전 애니메이션(_npcTurnRemaining)과 다음 칸 이동을 겹쳐(Overlap) 시작하도록 분리.
+   - 회전 애니메이션 완료 시 즉시 _actor.Walk()로 전환.
+   - 칸 도착 시 발생하는 미세 초과 시간(overflow = _npcTime - (walk + rotate))을 다음 스텝 또는 회전 대기로 이월(ApplyStepOverflow)해 프레임 단위 끊김 제거.
+2. Npc.cs
+   - ApplyAnimation()에서 Animator 파라미터(PreviousDirection, Direction, Action) 갱신 직후 _animator.Update(0f)를 즉시 호출해 회전/걷기 전환 시 1프레임 전이 지연 제거(OnEnable 중복 호출 정리).
+
+[검증 결과]
+- TestScene_JW PlayMode 검증 통과 (다른 씬 미변경):
+  - NpcAnimationChecks.Verify(): NPC 대기·걷기·면 이동 각 4개, 회전 8개, Fade·Burst·Ghost·Restart·Spawn·Victory·Win 4방향 검증 완료
+  - PlayableCubemap.VerifyNpc(): NPC 예제 15개와 첫 스테이지 풀이 검증 완료
+- 컴파일 성공, 콘솔 오류 0건 / 경고 0건.

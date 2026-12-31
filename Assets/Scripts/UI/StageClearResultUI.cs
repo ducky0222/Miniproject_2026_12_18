@@ -1,7 +1,6 @@
 using System;
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>정식 입장한 스테이지의 저장 완료 및 실패 이벤트에 맞춰 클리어 결과 팝업을 표시합니다.</summary>
@@ -208,12 +207,7 @@ public sealed class StageClearResultUI : MonoBehaviour
             SceneLoader(_selectSceneName);
             return;
         }
-        if (!Application.CanStreamedLevelBeLoaded(_selectSceneName))
-        {
-            Debug.LogWarning($"'{_selectSceneName}' 씬이 Build Settings에 등록되지 않았습니다.", this);
-            return;
-        }
-        SceneManager.LoadScene(_selectSceneName);
+        SceneTransitionManager.TryLoad(_selectSceneName);
     }
 
     /// <summary>결과 팝업을 숨깁니다.</summary>

@@ -1,8 +1,7 @@
-using System;
+﻿using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>PlayScene에서 맵 배치 중·NPC 이동 중 일시정지 팝업의 표시, 버튼 권한과 확인 동작을 제어합니다.</summary>
@@ -22,12 +21,6 @@ public sealed class PlayPausePopupUI : MonoBehaviour
     [Header("팝업 UI 요소")]
     [Tooltip("어두운 전체 화면 배경을 포함한 일시정지 팝업 루트 오브젝트입니다.")]
     [SerializeField] private GameObject _popupRoot;
-    [Tooltip("일시정지 단계 제목(맵 배치 중 일시정지 / NPC 이동 중 일시정지)을 표시할 TMP 텍스트입니다.")]
-    [SerializeField] private TMP_Text _titleText;
-    [Tooltip("하단 강조 안내 문구를 표시할 TMP 텍스트입니다.")]
-    [SerializeField] private TMP_Text _primaryHintText;
-    [Tooltip("하단 보조 안내 문구를 표시할 TMP 텍스트입니다.")]
-    [SerializeField] private TMP_Text _secondaryHintText;
 
     [Header("2x3 메뉴 버튼")]
     [Tooltip("중단된 맵 배치 또는 NPC 이동을 재개하는 버튼입니다.")]
@@ -152,11 +145,6 @@ public sealed class PlayPausePopupUI : MonoBehaviour
         if (!open) return;
 
         bool isNpcPause = state == GameState.Observing;
-        if (_titleText) _titleText.text = isNpcPause ? "NPC 이동 중 일시정지" : "맵 배치 중 일시정지";
-        if (_primaryHintText)
-            _primaryHintText.text = isNpcPause ? "재시작 시 NPC 실행 직전 배치로 복구" : "재시작 버튼 비활성화";
-        if (_secondaryHintText)
-            _secondaryHintText.text = isNpcPause ? "계속하기를 누르면 NPC 이동 재개" : "계속하기를 누르면 중단된 맵 배치 재개";
 
         bool canRestart = isNpcPause && _manager && _manager.Can(GameAction.Restart);
         if (_restartButton) _restartButton.interactable = canRestart;
@@ -239,12 +227,7 @@ public sealed class PlayPausePopupUI : MonoBehaviour
             SceneLoader(_selectSceneName);
             return;
         }
-        if (!Application.CanStreamedLevelBeLoaded(_selectSceneName))
-        {
-            Debug.LogWarning($"'{_selectSceneName}' 씬이 Build Settings에 등록되지 않았습니다.", this);
-            return;
-        }
-        SceneManager.LoadScene(_selectSceneName);
+        SceneTransitionManager.TryLoad(_selectSceneName);
     }
 
     /// <summary>애플리케이션을 종료합니다. 에디터에서는 플레이 모드를 중지합니다.</summary>

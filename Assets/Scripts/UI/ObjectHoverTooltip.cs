@@ -28,7 +28,7 @@ public sealed class ObjectHoverTooltip : MonoBehaviour
     [Header("연결 참조")]
     [Tooltip("호버 대상을 조회할 PlayableCubemap입니다. 비워 두면 씬에서 자동 탐색합니다.")]
     [SerializeField] private PlayableCubemap _map;
-    [Tooltip("마우스 좌표를 월드 좌표로 변환할 카메라입니다. 비워 두면 Camera.main을 사용합니다.")]
+    [Tooltip("비워 두면 Utility의 메인 카메라를 우선 사용합니다.")]
     [SerializeField] private Camera _camera;
 
     [Header("호버 동작")]
@@ -100,6 +100,12 @@ public sealed class ObjectHoverTooltip : MonoBehaviour
 
     /// <summary>현재 호버 힌트 카드가 화면에 표시 중이면 true입니다.</summary>
     internal bool IsTooltipVisible => _isShowing && _cardRect && _cardRect.gameObject.activeSelf;
+
+    /// <summary>현재 마우스가 가리키고 있는 보드 칸 인덱스이며 대상이 없으면 -1입니다.</summary>
+    internal int HoveredCell => _hoveredCell;
+
+    /// <summary>호버 힌트 카드가 실제로 화면에 표시될 때 대상 칸과 오브젝트 종류를 알립니다.</summary>
+    internal event System.Action<int, MapObjectType> TooltipShown;
 
     /// <summary>현재 툴팁에 표시 중인 제목 문자열입니다.</summary>
     internal string CurrentTitle => _titleTmpText ? _titleTmpText.text : (_titleText ? _titleText.text : string.Empty);
@@ -178,7 +184,8 @@ public sealed class ObjectHoverTooltip : MonoBehaviour
             return;
         }
 
-        var cam = _camera ? _camera : Camera.main;
+        var cam = _camera ? _camera : Utilities.Utility.MainCamera;
+        if (!cam || (!_camera && !cam.isActiveAndEnabled)) cam = Camera.main;
         if (!cam)
         {
             HideImmediate();
@@ -218,6 +225,7 @@ public sealed class ObjectHoverTooltip : MonoBehaviour
             _isShowing = true;
             _cardRect.gameObject.SetActive(true);
             LayoutRebuilder.ForceRebuildLayoutImmediate(_cardRect);
+            TooltipShown?.Invoke(_hoveredCell, info.Definition ? info.Definition.ObjectType : MapObjectType.None);
         }
 
         _canvasGroup.alpha = Mathf.MoveTowards(_canvasGroup.alpha, 1f,

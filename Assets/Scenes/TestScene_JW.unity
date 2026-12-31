@@ -272,6 +272,11 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  _blockedPushDuration: 0.1
+  _blockedRecoilDuration: 0.14
+  _blockedBumpDistance: 0.14
+  _blockedRecoilOvershoot: 0.04
+  _blockedTargetShakeDistance: 0.04
   _map: {fileID: 170002}
 --- !u!61 &150007
 BoxCollider2D:
@@ -589,12 +594,13 @@ MonoBehaviour:
       m_RotationOrder: 4
     _knockbackStartRatio: 0.2
   _npcSeconds: 0.35
+  _turnMoveStartRatio: 0.05
   _observerAlpha: 0.35
   _manager: {fileID: 2100382284}
   _enableTestMode: 1
   _startWithStage: 1
   _useStageSelection: 0
-  _stage: {fileID: 11400000, guid: 1d44709a2bdb6215f9cd96f150d8796c, type: 2}
+  _stage: {fileID: 11400000, guid: 2742d404070c0634c8291568c5a392b2, type: 2}
   _player: {fileID: 150006}
   _objectPool: {fileID: 171002}
   _tileSprite: {fileID: 21300000, guid: 5699f98a5e7e2024bb158224bd736edc, type: 3}
@@ -3144,12 +3150,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -100
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -4226392715816407447, guid: 7e38776da4f35a449bfd4d09eec9dfba, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 7e38776da4f35a449bfd4d09eec9dfba, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 19.2, y: 10.8}
+  m_Size: {x: 12, y: 6.75}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1

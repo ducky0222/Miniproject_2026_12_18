@@ -86,11 +86,28 @@ namespace Utilities
 
         #region MonoBehaviour Methods
 
-        /// <summary>좌표 변환에 사용할 메인 카메라를 첫 프레임 전에 저장합니다.</summary>
+        // 다른 씬의 유틸리티가 등록한 카메라를 해제하지 않도록 소유자를 기억합니다.
+        private static Utility _owner;
+
+        /// <summary>씬 초기화 중 좌표 변환용 카메라를 등록합니다.</summary>
+        private void Awake()
+        {
+            _owner = this;
+            MainCamera = Camera.main;
+        }
+
+        /// <summary>초기화 순서상 늦게 활성화된 카메라를 한 번 더 확인합니다.</summary>
         private void Start()
         {
-            // MainCamera 태그가 붙어있는 게임 오브젝트 반환
-            MainCamera = Camera.main;
+            if (_owner == this && !MainCamera) MainCamera = Camera.main;
+        }
+
+        /// <summary>씬이 종료되면 이 인스턴스가 등록한 참조만 정리합니다.</summary>
+        private void OnDestroy()
+        {
+            if (_owner != this) return;
+            _owner = null;
+            MainCamera = null;
         }
 
         #endregion

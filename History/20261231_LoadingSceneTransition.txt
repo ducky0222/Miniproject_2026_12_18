@@ -1,0 +1,45 @@
+[작업 일시] 2026-12-31 12:50 ~ 12:58
+[작업 요청]
+- TitleScene <-> SelectScene <-> PlayScene 간 씬 전환 시 Assets/Scenes/MainStream/LoadingScene.unity를 경유하여 비동기 로드하고 Unity 기본 Slider로 진행률을 표시.
+- 도착 씬 진입 시 A안(DontDestroyOnLoad 최상위 오버레이 기반 원형 비네트 Reveal + 어둠 페이드인) 연출 적용.
+- SceneTransitionManager는 Assets/Scripts/Utilities/SingletonDontDestroy를 상속하여 구현.
+- 기초 로딩 시간 인스펙터 조절 가능.
+- LoadingScene BG 스프라이트에 Assets/Resources/Background/의 Day, Sunset, Night 3종을 랜덤 적용.
+- LoadingScene에 기본 Slider는 아래쪽 중앙 배치, 중앙 위쪽에 'LOADING' 텍스트(NotoSansKR-SemiBold SDF) 배치.
+
+[사전 백업]
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\ (20261231_1250, 6개 파일 SHA-256 검증 완료)
+  - Assets/Scenes/MainStream/LoadingScene.unity
+  - ProjectSettings/EditorBuildSettings.asset
+  - Assets/Scripts/UI/TitleSceneController.cs
+  - Assets/Scripts/UI/StageSelectUIController.cs
+  - Assets/Scripts/UI/PlayPausePopupUI.cs
+  - Assets/Scripts/UI/StageClearResultUI.cs
+- 승인 계획서 보존: _History/20261231_LoadingSceneTransition.md
+
+[주요 구현 내용]
+1. Assets/Scripts/Managers/SceneTransitionManager.cs (신규)
+   - Utilities.SingletonDontDestroy<SceneTransitionManager> 상속.
+   - TryLoad(string targetSceneName)로 Build Settings 검증, 로딩 중 중복 전환 차단, LoadingScene 경유 일원화.
+   - 최상위 Overlay Canvas(sortingOrder = 9999) + 256x256 프로시저럴 원형 비네트 텍스처로 로딩 완료 직전 Fade-Out 및 도착 씬 활성화 직후 중앙부터 밝아지며 가장자리 비네트가 걷히는 Fade-In 연출 구현(Time.unscaledDeltaTime).
+   - 도착 씬 활성화 시점에 전환 잠금을 해제해 페이드인 도중에도 즉각적인 다음 전환 요청이 가능하도록 처리.
+2. Assets/Scripts/UI/LoadingSceneController.cs (신규)
+   - Day/Sunset/Night 3종 랜덤 배경 적용(직전 배경 연속 중복 방지 옵션 _avoidRepeatBackground).
+   - SceneManager.LoadSceneAsync(allowSceneActivation = false) 기반 0~0.9 -> 0~1 정규화 및 기본 Slider(interactable = false) 보간.
+   - 인스펙터 조절 필드: _minLoadingSeconds(0.45s), _sliderSmoothSpeed(4f), _fadeOutDuration(0.15s), _fadeInDuration(0.45s), _fallbackSceneName("TitleScene").
+3. Assets/Scenes/MainStream/LoadingScene.unity & ProjectSettings/EditorBuildSettings.asset
+   - Build Settings에 LoadingScene.unity 등록(총 4개 씬).
+   - Loading Slider를 하단 중앙(0, -340 / 800x32, interactable = false)으로 배치.
+   - 중앙 상단(0, +140)에 LoadingText("LOADING", NotoSansKR-SemiBold SDF, 흰색 볼드) 및 LoadingTextShadow 배치.
+   - LoadingSceneController 오브젝트 생성 및 BG/Slider/LoadingText/3종 배경 스프라이트 연결.
+4. 기존 씬 전환부 4곳 일원화 (테스트 SceneLoader 훅 유지)
+   - TitleSceneController.cs, StageSelectUIController.cs, PlayPausePopupUI.cs, StageClearResultUI.cs에서 SceneTransitionManager.TryLoad 호출로 통일.
+
+[검증 결과]
+- LoadingScene Game View 캡처 시각 확인 완료(Day 배경, 중앙 상단 LOADING 가독성, 하단 중앙 기본 Slider 배치).
+- Unity Test Runner (Editor/PlayMode 통합) 9/9 통과, 콘솔 오류 0건, 경고 0건:
+  - LoadingTransitionTests: 2/2 Passed
+  - TitleSceneIntegrationTests: 2/2 Passed
+  - StageSelectUITests: 1/1 Passed
+  - PlayScenePopupTests: 1/1 Passed
+  - PlaySceneClearTests: 3/3 Passed

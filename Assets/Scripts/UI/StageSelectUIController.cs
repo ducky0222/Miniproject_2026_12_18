@@ -2,7 +2,6 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>스테이지 선택 화면의 해금 목록 표시, 좌우 탐색, 시작과 뒤로가기 동작을 관리합니다.</summary>
@@ -328,20 +327,14 @@ public sealed class StageSelectUIController : MonoBehaviour
         if (_errorPanel) _errorPanel.SetActive(false);
     }
 
-    /// <summary>주입된 테스트 훅 또는 SceneManager를 통해 대상 씬으로 이동합니다.</summary>
+    /// <summary>주입된 테스트 훅 또는 SceneTransitionManager를 통해 대상 씬으로 이동합니다.</summary>
     /// <param name="sceneName">불러올 대상 씬 이름입니다.</param>
     /// <returns>씬 로드 요청을 실행했으면 true이고 로드할 수 없으면 false입니다.</returns>
     private bool LoadScene(string sceneName)
     {
         if (string.IsNullOrWhiteSpace(sceneName)) return false;
         if (SceneLoader != null) return SceneLoader(sceneName);
-        if (!Application.CanStreamedLevelBeLoaded(sceneName))
-        {
-            Debug.LogWarning($"'{sceneName}' 씬이 Build Settings에 등록되지 않았습니다.", this);
-            return false;
-        }
-        SceneManager.LoadScene(sceneName);
-        return true;
+        return SceneTransitionManager.TryLoad(sceneName);
     }
 
     #endregion

@@ -1,0 +1,5 @@
+요청은 PlayScene의 01.Tutorial에서만 시작점 주변에 키보드 조작법을 안내하는 것이다.
+TutorialMoveGuide와 TutorialKeycap, PlayableCubemap.Guide, 키캡 프리팹 및 이미지 6개를 추가했다. PlayScene에는 가이드 컴포넌트와 참조만 추가했다. 원본 대비 25줄 추가, 삭제 없음.
+백업 C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scenes\MainStream\PlayScene_backup_20261231_1525.unity.txt
+Unity Play Mode에서 가상 키보드로 WASD 및 방향키 8개를 각각 입력했다. 이동 확정 후와 되돌리기 후 표시 0개, 재시작 후 4개를 확인했다. 잘못된 입력과 임시 차단 칸은 이동이 거절됐다. 일시정지와 면 미리보기 중에는 숨고 복귀 시 표시됐다. 02.Tutorial 로드 시 0개, 01.Tutorial 재로드 시 4개를 확인했다.
+Unity 콘솔 오류 없음. 보조 빌드는 오류 0개, 경고 6개. 다른 씬은 실행하지 않았다. 화면은 20261231_PlayScene_TutorialKeys.png에 기록했다.

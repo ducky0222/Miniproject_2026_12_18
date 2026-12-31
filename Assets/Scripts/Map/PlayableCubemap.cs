@@ -518,6 +518,9 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         return true;
     }
 
+    /// <summary>막힌 오브젝트를 밀려다 실패하는 연출이 시작될 때 앞칸 인덱스를 알립니다.</summary>
+    internal event System.Action<int> BlockedPushStarted;
+
     /// <summary>막힌 밀기 시도 시 같은 면 앞칸의 대상 오브젝트를 기록합니다.</summary>
     /// <param name="screen">플레이어가 밀기를 시도한 화면 기준 방향입니다.</param>
     internal void PrepareBlockedBump(CubeEdge screen)
@@ -527,7 +530,10 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         var localDirection = _orientation.ToLocalDirection(screen);
         int target = CubeBoard.Advance(_interaction.Player, localDirection, out _);
         if (CubeBoard.FaceOf(target) == CurrentFace && _objects[target])
+        {
             _blockedTargetIndex = target;
+            BlockedPushStarted?.Invoke(target);
+        }
     }
 
     /// <summary>막힌 밀기→튕김 연출 중 플레이어와 앞칸 대상의 시각적 위치 오프셋을 적용합니다.</summary>

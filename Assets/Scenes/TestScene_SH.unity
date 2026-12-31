@@ -17932,6 +17932,10 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: c326bc6c761f5f84cac5035988967529, type: 3}
   - usage: SpawnRock 25
     clip: {fileID: 8300000, guid: 785ad30347ed4e0449e8cbe22f9181a5, type: 3}
+  - usage: ====== PlusResource ======= 26
+    clip: {fileID: 0}
+  - usage: HoverMove 27
+    clip: {fileID: 8300000, guid: d128472b969640a4c9cb7f28618cb8af, type: 3}
 --- !u!82 &1510162471
 AudioSource:
   m_ObjectHideFlags: 0

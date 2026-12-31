@@ -11605,6 +11605,9 @@ MonoBehaviour:
     - m_Text: 6
       m_Image: {fileID: 0}
       m_Color: {r: 1, g: 1, b: 1, a: 1}
+    - m_Text: 7
+      m_Image: {fileID: 0}
+      m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls:
@@ -17879,6 +17882,10 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 8fd8f2e0932287f47b6dba9fef1c8e12, type: 3}
     startTime: 0
     endTime: 0
+  - usage: Tutorial7
+    clip: {fileID: 8300000, guid: 52d77781faf874c478270847e1171c55, type: 3}
+    startTime: 0
+    endTime: 0
   sfxClips:
   - usage: Click 0
     clip: {fileID: 8300000, guid: 4c00037a6e1fee544aab157246f1bf10, type: 3}
@@ -17932,6 +17939,10 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: c326bc6c761f5f84cac5035988967529, type: 3}
   - usage: SpawnRock 25
     clip: {fileID: 8300000, guid: 785ad30347ed4e0449e8cbe22f9181a5, type: 3}
+  - usage: ====== PlusResource ======= 26
+    clip: {fileID: 0}
+  - usage: HoverMove 27
+    clip: {fileID: 8300000, guid: d128472b969640a4c9cb7f28618cb8af, type: 3}
 --- !u!82 &1510162471
 AudioSource:
   m_ObjectHideFlags: 0

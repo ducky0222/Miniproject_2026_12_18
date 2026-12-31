@@ -1,7 +1,22 @@
 Title : Pixabay > [TheMountain]Forest(Piano) 0
 Forest : Pixabay > [DarrenHirst]Magic_Forest 1
-Mountain : Pixabay > [U_z6n5cui47r] Adventure 2
+Mountain : Pixabay > [Maksymmalko] Playful_Playful_Music 2
 IceCave1 : Pixabay > [Geoffharvey]Snow_is_Coming 3
 IceCave2 : Pixabay > [Moodmode]The_Suspicion 4
 LavaField : Pixabay > [Leberch]Quirky(Orchestra) 5
 Menu : ichi.io > Ludum Dare 38 01 6
+Tutorial ichi.io > Interior Birdecorator OST - Explore 7
+ => ( this
+===============================
+Abstraction - Music Loop Bundle
+===============================
+
+This asset bundle is licensed as Public Domain (CC-0 - https://creativecommons.org/publicdomain/zero/1.0/)
+
+To the extent possible under law, Abstraction Music (https://abstractionmusic.com/) and Tallbeard Studios (https://www.abstractionmusic.com/tallbeard.htm) has waived all copyright and related or neighboring rights to the music contained in this asset pack. This work is published from the United States.
+
+All assets are available to use in any commercial or non-commercial project, and may be modified in any way the user chooses.
+
+Although permitted within the license terms, Abstraction and Tallbeard Studios do not endorse the use of these assets in any projects relating to NFTs, AI/Machine Learning, or direct resale of unmodified assets.
+
+----- )

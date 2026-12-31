@@ -79,6 +79,8 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     // 넉백 시작 및 넉백 중 도착 면 진입을 한 번씩만 처리합니다.
     private bool _knockbackStarted;
     private bool _knockbackEntered;
+    // 막힌 밀기 연출 중 같은 면 앞칸에서 미세하게 흔들리는 대상 칸 인덱스이며 없으면 -1입니다.
+    private int _blockedTargetIndex = -1;
     // 넉백으로 면 경계를 넘은 뒤 적용할 화면 방향입니다.
     private CubeOrientation _knockbackNextOrientation;
 
@@ -356,6 +358,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     /// <param name="screen">눌린 버튼의 화면 방향입니다.</param>
     internal void PreparePreview(FaceType from, FaceType to, CubeOrientation orientation, CubeEdge screen)
     {
+        EndBlockedBump();
         CompleteInteraction();
         BeginViewTransition();
         if (_trapFeedback && _player)
@@ -515,6 +518,56 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         return true;
     }
 
+    /// <summary>막힌 밀기 시도 시 같은 면 앞칸의 대상 오브젝트를 기록합니다.</summary>
+    /// <param name="screen">플레이어가 밀기를 시도한 화면 기준 방향입니다.</param>
+    internal void PrepareBlockedBump(CubeEdge screen)
+    {
+        EndBlockedBump();
+        if (_interaction == null) return;
+        var localDirection = _orientation.ToLocalDirection(screen);
+        int target = CubeBoard.Advance(_interaction.Player, localDirection, out _);
+        if (CubeBoard.FaceOf(target) == CurrentFace && _objects[target])
+            _blockedTargetIndex = target;
+    }
+
+    /// <summary>막힌 밀기→튕김 연출 중 플레이어와 앞칸 대상의 시각적 위치 오프셋을 적용합니다.</summary>
+    /// <param name="screen">밀기를 시도한 화면 기준 방향입니다.</param>
+    /// <param name="playerOffset">화면 기준 방향으로 적용할 플레이어 변위(월드 유닛)입니다.</param>
+    /// <param name="targetShakeOffset">진행 방향으로 적용할 앞칸 대상 미세 흔들림 변위입니다.</param>
+    internal void SampleBlockedBump(CubeEdge screen, float playerOffset, float targetShakeOffset)
+    {
+        if (_interaction == null || !_player) return;
+        var baseGround = _faces[(int)CurrentFace].TransformPoint(LocalPosition(_interaction.Player));
+        var displaced = baseGround + StepVector(screen) * playerOffset;
+        if (_trapFeedback)
+        {
+            bool visible = _player.GetComponent<SpriteRenderer>().enabled &&
+                (!_preview || !_preview.IsPreviewing);
+            _trapFeedback.SetStandingState(displaced, _interaction.Cells[_interaction.Player], visible);
+        }
+        else
+        {
+            _player.transform.position = displaced;
+        }
+
+        if (_blockedTargetIndex >= 0 && _objects[_blockedTargetIndex])
+        {
+            var localStep = StepVector(_orientation.ToLocalDirection(screen));
+            _objects[_blockedTargetIndex].transform.localPosition =
+                LocalPosition(_blockedTargetIndex) + localStep * targetShakeOffset;
+        }
+    }
+
+    /// <summary>막힌 밀기→튕김 연출 종료 또는 취소 시 플레이어와 앞칸 대상을 원래 논리 좌표로 복원합니다.</summary>
+    internal void EndBlockedBump()
+    {
+        if (_blockedTargetIndex >= 0 && _objects[_blockedTargetIndex])
+            _objects[_blockedTargetIndex].transform.localPosition = LocalPosition(_blockedTargetIndex);
+        _blockedTargetIndex = -1;
+        if (_interaction != null && _player && _run == null)
+            SyncPlayerTrapFeedback(snap: false);
+    }
+
     /// <summary>화면 입력을 논리 방향으로 변환하고 한 칸 이동의 전체 시간을 계산합니다.</summary>
     /// <param name="input">화면 기준 이동 입력입니다.</param>
     /// <param name="speed">초당 이동할 칸 수입니다.</param>
@@ -542,11 +595,15 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         // 부유 오프셋이 누적되지 않도록 출발 기준은 항상 논리 바닥 좌표에서 계산합니다.
         _start = _faces[(int)CurrentFace].TransformPoint(LocalPosition(_interaction.Player));
         _entered = false;
+        if (_plan.ChangesFace) _nextOrientation = CubeOrientation.Align(screen, _plan.Arrival);
+        _visualPlayer.TrackFills(_pending, _plan.Target, _plan.ChangesFace ? _nextOrientation : _stepOrientation);
         if (_trapFeedback)
-            _trapFeedback.BeginStep(_start, _interaction.Cells[_interaction.Player], _pending.Cells[_plan.Target]);
+        {
+            _trapFeedback.BeginStep(_start, _interaction.Cells[_interaction.Player],
+                DisplayedPlayerPiece(_plan.Target, _pending.Cells[_plan.Target]));
+        }
         if (_plan.ChangesFace)
         {
-            _nextOrientation = CubeOrientation.Align(screen, _plan.Arrival);
             PrepareNpcFacing(CubeBoard.FaceOf(_plan.Target), _nextOrientation);
             _transition.Prepare(_plan, _faces, _nextOrientation, _offset, _player.transform, isNpc: false, startGround: _start);
             BeginViewTransition();
@@ -724,7 +781,8 @@ public sealed partial class PlayableCubemap : MonoBehaviour
 
     /// <summary>정상 종료와 스킵 모두 같은 도착 면, 방향, 위치로 복구합니다.</summary>
     /// <param name="allowTrapFeedback">도착 칸이 함정일 때 부유 연출을 켤지 여부입니다.</param>
-    private void FinishKnockback(bool allowTrapFeedback = true)
+    /// <param name="snap">강제 완료 시 넉백 도착 높이를 즉시 적용할지 여부입니다.</param>
+    private void FinishKnockback(bool allowTrapFeedback = true, bool snap = false)
     {
         if (!_interaction.HasKnockback) return;
         if (_interaction.Knockback.ChangesFace)
@@ -740,7 +798,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         var ground = _faces[(int)CurrentFace].TransformPoint(LocalPosition(_interaction.Player));
         if (_trapFeedback)
         {
-            if (allowTrapFeedback) SyncPlayerTrapFeedback(snap: false);
+            if (allowTrapFeedback) SyncPlayerTrapFeedback(snap);
             else _trapFeedback.SuppressImmediate(ground);
         }
         else _player.transform.position = ground;
@@ -776,7 +834,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         }
         bool visible = _player.GetComponent<SpriteRenderer>().enabled &&
             (!_preview || !_preview.IsPreviewing);
-        var piece = _interaction.Cells[tile];
+        var piece = DisplayedPlayerPiece(tile, _interaction.Cells[tile]);
         if (snap) _trapFeedback.SnapStandingState(ground, piece, visible);
         else _trapFeedback.SetStandingState(ground, piece, visible);
         SyncWaterReflection(tile, _orientation, visible, triggerEntry: !snap);
@@ -795,8 +853,8 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             _waterReflection.SuppressImmediate(clearEffects: !visible);
             return;
         }
-        bool onPuddle = _interaction.Cells[tile] == InteractionPiece.Puddle;
-        bool southPuddle = IsSouthPuddle(tile, orientation);
+        bool onPuddle = DisplayedPlayerPiece(tile, _interaction.Cells[tile]) == InteractionPiece.Puddle;
+        bool southPuddle = IsSouthPuddle(tile, orientation, _interaction);
         _waterReflection.SetState(onPuddle, southPuddle, active: true, triggerEntry: triggerEntry);
     }
 
@@ -809,7 +867,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         bool fromOn = _interaction.Cells[_interaction.Player] == InteractionPiece.Puddle;
         bool fromSouth = IsSouthPuddle(_interaction.Player, _stepOrientation, _interaction);
         var targetOrientation = _plan.ChangesFace ? _nextOrientation : _stepOrientation;
-        bool toOn = _pending.Cells[_plan.Target] == InteractionPiece.Puddle;
+        bool toOn = DisplayedPlayerPiece(_plan.Target, _pending.Cells[_plan.Target]) == InteractionPiece.Puddle;
         bool toSouth = IsSouthPuddle(_plan.Target, targetOrientation, _pending);
 
         bool fromHas = fromOn || fromSouth;
@@ -831,18 +889,25 @@ public sealed partial class PlayableCubemap : MonoBehaviour
         _waterReflection.SetStepState(true, shoreContext, alpha, scale);
     }
 
-    /// <summary>현재 화면 방향 기준으로 플레이어 바로 아래 같은 면의 칸이 물웅덩이인지 확인합니다.</summary>
+    /// <summary>화면 아래 물가에 사용할 칸을 같은 면 안에서 찾습니다.</summary>
+    /// <param name="tile">플레이어의 기준 칸입니다.</param>
+    /// <param name="orientation">해당 면의 화면 방향입니다.</param>
+    /// <returns>아래 칸의 인덱스이며 모서리를 넘으면 -1입니다.</returns>
+    private static int SouthTile(int tile, CubeOrientation orientation)
+    {
+        int south = CubeBoard.Advance(tile, orientation.ToLocalDirection(CubeEdge.South), out _);
+        return CubeBoard.FaceOf(south) == CubeBoard.FaceOf(tile) ? south : -1;
+    }
+
+    /// <summary>현재 화면 방향 기준으로 이미 표시된 아래 칸의 물웅덩이만 반사에 포함합니다.</summary>
     /// <param name="tile">검사 기준 칸 번호입니다.</param>
     /// <param name="orientation">현재 화면 방향입니다.</param>
-    /// <param name="board">검사할 보드입니다. 생략하면 현재 확정 보드를 사용합니다.</param>
+    /// <param name="board">출발 또는 도착 상태를 읽을 보드입니다.</param>
     /// <returns>같은 면의 화면 아래 인접 칸이 물웅덩이이면 true입니다.</returns>
-    private bool IsSouthPuddle(int tile, CubeOrientation orientation, InteractionBoard board = null)
+    private bool IsSouthPuddle(int tile, CubeOrientation orientation, InteractionBoard board)
     {
-        board ??= _interaction;
-        if (board == null) return false;
-        int south = CubeBoard.Advance(tile, orientation.ToLocalDirection(CubeEdge.South), out _);
-        return CubeBoard.FaceOf(south) == CubeBoard.FaceOf(tile) &&
-            board.Cells[south] == InteractionPiece.Puddle;
+        int south = SouthTile(tile, orientation);
+        return south >= 0 && _visualPlayer.SouthFill?.Tile != south && board.Cells[south] == InteractionPiece.Puddle;
     }
 
     /// <summary>현재 표시 회전을 반영한 플레이어의 도착 지점을 구합니다.</summary>

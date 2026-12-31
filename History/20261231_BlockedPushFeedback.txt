@@ -1,0 +1,35 @@
+[작업 일시]
+2026-12-31
+
+[요청 내용]
+플레이어가 못 미는 상황(막힌 벽·장애물·원소 등)에서 기존 Player1.controller의 Push와 Knockback 애니메이션을 조합해 "약간 밀다가 튕기는" 연출 구현. 1번 A안(같은 방향키 홀드 시 1회만 재생 후 Idle 대기), 2번 포함(같은 면 앞칸 오브젝트 미세 흔들림).
+
+[승인본]
+_History/20261231_BlockedPushFeedback.md
+
+[백업 경로 (SHA-256 검증 완료)]
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Objects\Player_backup_20261231_1059.cs.txt
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Core\Movement2D_backup_20261231_1059.cs.txt
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Map\PlayableCubemap_backup_20261231_1059.cs.txt
+
+[변경 및 신규 파일]
+1. Assets/Scripts/Objects/Player.cs
+   - BeginBlockedPush(CubeEdge screen) 추가 (PlayerAction.Push).
+   - BeginKnockback(CubeEdge facingScreen, float duration) 오버로드 추가 (짧은 반동 시간에 맞춰 KnockbackSpeed 자동 배속).
+2. Assets/Scripts/Map/PlayableCubemap.cs
+   - PrepareBlockedBump / SampleBlockedBump / EndBlockedBump 추가.
+   - PlayerTrapFeedback 부유 높이를 유지한 채 시각적 오프셋을 적용하고, 같은 면 앞칸 점유 오브젝트에 진행 방향 미세 흔들림을 적용한 뒤 종료·취소 시 원래 로컬 좌표로 복원.
+   - PreparePreview 시에도 EndBlockedBump() 호출로 화면 회전 중 잔여 오프셋 방지.
+3. Assets/Scripts/Core/Movement2D.cs
+   - Blocked Push Feedback 인스펙터 설정 추가: _blockedPushDuration(0.10), _blockedRecoilDuration(0.14), _blockedBumpDistance(0.14), _blockedRecoilOvershoot(0.04), _blockedTargetShakeDistance(0.04).
+   - 1단계 Push(EaseOut 전진 + 말미 대상 흔들림) -> 2단계 Knockback(제자리 지나 반동 후 복귀 + 대상 감쇠 흔들림) -> Idle 상태 머신 및 IsBumping 프로퍼티 추가.
+   - A안: 같은 방향키 홀드 시 1회만 재생 후 Idle 대기, 키를 떼거나 다른 방향 입력 시 재허용.
+   - 다른 방향 입력·일시정지·초기화·비활성화 시 즉시 취소 및 원래 위치 복원.
+4. Assets/Scripts/Objects/Editor/PlayerBlockedPushTests.cs (신규)
+   - Push -> Knockback -> Idle 전이, 좌표·Undo 무변경, 키 홀드 1회 제한·재입력 재생, 반대 방향 입력 즉시 캔슬 PlayMode 검증.
+5. 씬 파일 및 Player1.controller 미수정.
+
+[검증 결과]
+- Unity 6000.3.26f1 컴파일 성공 (compilationFailed: false, consoleErrors: 0, consoleWarnings: 0, sceneDirty: false).
+- PlayerBlockedPushTests: 1/1 통과.
+- PlayScenePopupTests: 1/1 통과.

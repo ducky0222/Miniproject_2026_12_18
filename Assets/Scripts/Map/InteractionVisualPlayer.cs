@@ -33,20 +33,31 @@ public sealed partial class PlayableCubemap
     /// <summary>구독자가 시작 알림에서 즉시 취소하는 경우도 허용합니다.</summary>
     private void StartInteraction()
     {
+        if (_visualPlayer.PlayerFill.HasValue || _visualPlayer.SouthFill.HasValue)
+            _visualPlayer.FillCompleted += OnFillCompleted;
         InteractionStarted?.Invoke();
         if (IsInteractionPlaying) _visualPlayer.Tick(this, 0f);
     }
 
     /// <summary>새 보드가 덮어쓰기 전에 이전 화면의 연출과 대여를 정리합니다.</summary>
-    private void CancelInteraction() => _visualPlayer.Stop(this);
+    private void CancelInteraction()
+    {
+        _visualPlayer.FillCompleted -= OnFillCompleted;
+        _visualPlayer.Stop(this);
+    }
 
     /// <summary>최종 상태까지 건너뛰고 보드 관찰자에게 한 번만 알립니다.</summary>
-    public void CompleteInteraction()
+    public void CompleteInteraction() => EndInteraction(skipped: true);
+
+    /// <summary>정상 재생은 상승을 이어가고 건너뛴 경우에는 동결 전에 최종 높이와 수면을 맞춥니다.</summary>
+    /// <param name="skipped">일시정지나 화면 전환으로 남은 연출을 생략하면 true입니다.</param>
+    private void EndInteraction(bool skipped)
     {
         if (!IsInteractionPlaying) return;
         CancelInteraction();
-        FinishKnockback();
+        FinishKnockback(snap: skipped);
         SyncObjectsInstant(_interaction, false);
+        if (!_interaction.HasKnockback) SyncPlayerTrapFeedback(snap: skipped);
         CommitBoard();
         InteractionCompleted?.Invoke();
     }
@@ -111,6 +122,40 @@ public sealed partial class PlayableCubemap
         public bool IsPlaying => _hits.Count != 0;
         public int CurrentWave => IsPlaying ? _hits[_first].Wave : -1;
 
+        /// <summary>발밑에 생성될 함정입니다. 생성 완료 또는 중단 후에는 null입니다.</summary>
+        public InteractionEvent? PlayerFill { get; private set; }
+        /// <summary>도착 면에서 화면 아래 인접 칸에 생성될 물웅덩이입니다. 대기할 필요가 없으면 null입니다.</summary>
+        public InteractionEvent? SouthFill { get; private set; }
+        /// <summary>발밑 또는 인접 수면의 생성 완료를 알립니다. 동시에 끝나면 발밑 이벤트로 함께 갱신합니다.</summary>
+        public event Action<InteractionEvent> FillCompleted;
+
+        /// <summary>이동 전에 발밑과 물가의 생성 단계를 기록해 회전 중에도 같은 표시 기준을 사용합니다.</summary>
+        /// <param name="board">밀기와 연쇄 판정을 마친 이동 결과입니다.</param>
+        /// <param name="tile">플레이어가 이동하는 칸 번호입니다.</param>
+        /// <param name="orientation">이동 완료 후 도착 면의 화면 방향입니다.</param>
+        public void TrackFills(InteractionBoard board, int tile, CubeOrientation orientation)
+        {
+            ClearFills();
+            if (!_enableInteractionAnimation || board.HasKnockback || board.Player != tile || board.Events.Count == 0) return;
+            int south = SouthTile(tile, orientation);
+            foreach (var hit in board.Events)
+            {
+                if (hit.Tile != tile && hit.Tile != south) continue;
+                if (hit.AfterPiece != board.Cells[hit.Tile] || Duration(hit.Wave) <= 0f ||
+                    !InteractionVisualResolver.ChangesTile(hit) ||
+                    InteractionVisualResolver.Enter(hit) != MapObjectAnimationType.Fill) continue;
+                if (hit.Tile == tile && hit.Wave > 0) PlayerFill = hit;
+                else if (hit.Tile == south && hit.AfterPiece == InteractionPiece.Puddle) SouthFill = hit;
+            }
+        }
+
+        /// <summary>즉시 배치하거나 재생을 취소할 때 이전 이동의 표시 보류를 해제합니다.</summary>
+        public void ClearFills()
+        {
+            PlayerFill = null;
+            SouthFill = null;
+        }
+
         /// <summary>보이는 면의 확정 이벤트를 고르고 나머지 칸의 배치를 즉시 끝냅니다.</summary>
         public bool Prepare(PlayableCubemap map, List<InteractionEvent> events)
         {
@@ -169,12 +214,13 @@ public sealed partial class PlayableCubemap
                         EnterWave(map);
                         break;
                     case Phase.Enter:
+                        FinishClips();
+                        CompleteFills();
                         if (_end == _hits.Count || map._knockbackEntered)
                         {
-                            map.CompleteInteraction();
+                            map.EndInteraction(skipped: false);
                             return;
                         }
-                        FinishClips();
                         _remaining += Duration(CurrentWave) > 0 && Duration(_hits[_end].Wave) > 0 ? _waveInterval : 0;
                         _first = _end;
                         _phase = Phase.Begin;
@@ -186,6 +232,7 @@ public sealed partial class PlayableCubemap
         /// <summary>게임 상태와 무관하게 현재 재생과 임시 대여를 해제합니다.</summary>
         public void Stop(PlayableCubemap map)
         {
+            ClearFills();
             if (!IsPlaying) return;
             _hits.Clear();
             _knockbackWave = false;
@@ -199,6 +246,16 @@ public sealed partial class PlayableCubemap
 
         /// <summary>최초 충돌과 추가 반응의 시간을 구분합니다.</summary>
         private float Duration(int wave) => wave == 0 ? _reactionDuration : _waveDuration;
+
+        /// <summary>같은 단계에서 완성된 두 칸을 먼저 공개한 뒤 한 번만 반사 상태를 갱신합니다.</summary>
+        private void CompleteFills()
+        {
+            var player = PlayerFill?.Wave == CurrentWave ? PlayerFill : null;
+            var south = SouthFill?.Wave == CurrentWave ? SouthFill : null;
+            if (player.HasValue) PlayerFill = null;
+            if (south.HasValue) SouthFill = null;
+            if ((player ?? south) is InteractionEvent fill) FillCompleted?.Invoke(fill);
+        }
 
         /// <summary>같은 단계의 기존 물체를 동시에 퇴장시킵니다.</summary>
         private void BeginWave(PlayableCubemap map)

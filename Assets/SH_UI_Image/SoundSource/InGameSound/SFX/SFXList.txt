@@ -30,3 +30,12 @@ Freeze : gregorquendel_sounddesign-ice-cracking-field-recording-06-139709.mp3 22
 GrowTree : FIREWhsh_Whoosh Fire Deep Growl Monster Saturated Crisp 03_ESM_EMWI.wav 23
 GrowLeaf : PAPRHndl_Game Play Cards Dry Show Flip Toss Disgard Near 12_ESM_BG.wav 24
 SpawnRock : stone_rock_or_wood_moved.mp3 25
+------------------------------------------------------------------------------------------------
+PlusResource 26
+------------------------------------------------------------------------------------------------
+HoverMove : mikeaveloo-soft_pop-538611.mp3 27
+PushBlock : freesound_community-stoneblockdragwoodgrind-82327.mp3 28
+Bounce : stu9-thud-362392.mp3 29
+Flameoff : dragon-studio-steam-hissing-386157.mp3 30
+Boggle : dragon-studio-pop-402324.mp3 31
+NPCBoom : freesound_community-small-explosion-106769.mp3 32

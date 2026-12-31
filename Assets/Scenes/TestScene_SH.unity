@@ -11605,6 +11605,9 @@ MonoBehaviour:
     - m_Text: 6
       m_Image: {fileID: 0}
       m_Color: {r: 1, g: 1, b: 1, a: 1}
+    - m_Text: 7
+      m_Image: {fileID: 0}
+      m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls:
@@ -17877,6 +17880,10 @@ MonoBehaviour:
     endTime: 0
   - usage: Menu6
     clip: {fileID: 8300000, guid: 8fd8f2e0932287f47b6dba9fef1c8e12, type: 3}
+    startTime: 0
+    endTime: 0
+  - usage: Tutorial7
+    clip: {fileID: 8300000, guid: 52d77781faf874c478270847e1171c55, type: 3}
     startTime: 0
     endTime: 0
   sfxClips:

@@ -42,6 +42,29 @@ public static class CubeTopology
 
     #region Public Methods
 
+    /// <summary>면의 법선 방향으로 큐브를 관통했을 때 만나는 반대편 칸을 구합니다.</summary>
+    public static int GetOppositeIndex(int index)
+    {
+        if ((uint)index >= StageData.CellCount) throw new ArgumentOutOfRangeException(nameof(index));
+        const int size = StageData.FaceSize;
+        int x = index % size, y = index / size % size;
+        var face = CubeBoard.FaceOf(index);
+        var opposite = face switch
+        {
+            Front => Back, Back => Front, Left => Right, Right => Left,
+            Top => Bottom, Bottom => Top,
+            _ => throw new ArgumentOutOfRangeException(nameof(index))
+        };
+        // 전개도를 접으면 위아래 면의 세로축, 나머지 면의 가로축이 서로 반대입니다.
+        if (face is Top or Bottom) y = size - 1 - y;
+        else x = size - 1 - x;
+        return StageData.GetIndex(opposite, x, y);
+    }
+
+    /// <summary>배치 툴과 실행 경고에서 공통으로 사용할 면과 로컬 좌표입니다.</summary>
+    public static string CellLabel(int index) =>
+        $"{CubeBoard.FaceOf(index)} ({index % StageData.FaceSize}, {index / StageData.FaceSize % StageData.FaceSize})";
+
     /// <summary>모서리를 넘어간 도착 칸과 그 면에서의 진행 방향을 구합니다.</summary>
     /// <param name="face">출발 면입니다.</param>
     /// <param name="edge">넘어갈 변입니다.</param>

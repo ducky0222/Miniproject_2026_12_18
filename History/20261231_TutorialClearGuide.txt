@@ -1,0 +1,40 @@
+[작업 일시] 2026-12-31 17:07 ~ 17:13
+[작업 요청]
+- 수정된 01.Tutorial.asset에서 물+불구덩이 상호작용(흙 생성) 후 NPC 시작 시 반복(루프) 경로인지 사전 확인.
+- 클리어 유도 4단계 연출 구현:
+  1) 흙(Dirt) 생성 후 1차 'NPC 시작' 버튼 반짝임.
+  2) NPC 출발 후 한 바퀴 완료(HasCompletedLoop) 또는 경과 시간(_npcPauseGuideDelay, 기본 10초) 중 먼저 도달하는 시점에 우상단 일시정지 '||' 버튼 반짝임 + 바로 아래 ESC 키캡 연출.
+  3) 일시정지 팝업(GameState.Observing) 열림 시 팝업 내부 '재시작' 버튼 반짝임 -> 클릭 시 직전 배치 복구.
+  4) 풀(Grass) 생성 후 1차보다 더 강한 2차 강화 'NPC 시작' 버튼 반짝임(이중 글로우 + 빠른 주기) -> 클리어 유도.
+
+[사전 경로 시뮬레이션 결과]
+- 수정된 01.Tutorial.asset 기준: NPC=86(Right), Water=88, Pit=89, Tree=38(Back), Goal=39(Back).
+- 물+불구덩이->흙 후 NpcRun 실행 결과: 함정/고립/클리어 없이 100% 무한 반복(루프) 경로 확인(1바퀴 = 59스텝, 약 23.10초 소요).
+- 따라서 1바퀴 완료(HasCompletedLoop) 또는 10초 경과 중 먼저 도달하는 시점 기준으로 10초에 정확히 일시정지 안내가 표시됨을 확인.
+
+[사전 백업]
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\ (20261231_1708, 4개 파일 SHA-256 검증 완료)
+  - Assets/Scripts/Map/NpcRun.cs
+  - Assets/Scripts/Map/PlayableCubemap.Guide.cs
+  - Assets/Scripts/Map/TutorialMoveGuide.cs
+  - Assets/Scenes/MainStream/PlayScene.unity
+- 승인 계획서 보존: _History/20261231_TutorialClearGuide.md
+
+[주요 구현 내용]
+1. Assets/Prefabs/TutorialKeys/Esc.png (신규)
+   - 기존 W.png/Z.png(192x192, 크림색 윗면 + 짙은 남색 테두리/글자)와 동일한 스타일의 ESC 키캡 스프라이트 생성 및 Sprite(2D and UI) 임포트.
+2. Assets/Scripts/Map/TutorialClearGuide.cs (신규)
+   - 1차(일반) / 2차(강화 이중 글로우 + 빠른 주기 + 높은 배율) NPC 시작 버튼 강조(SetAsFirstSibling).
+   - 우상단 일시정지(||) 버튼 반짝임 + 하단 UI 3레이어(Glow, Base, Esc) ESC 키캡 시범·퇴장.
+   - 일시정지 팝업 내부 재시작 버튼 반짝임 강조.
+3. NpcRun.cs / PlayableCubemap.Guide.cs / TutorialMoveGuide.cs
+   - NpcRun.HasCompletedLoop(동일 경로 2회 진입) 및 PlayableCubemap.HasGuidePiece/IsNpcLooping 추가.
+   - TutorialMoveGuide에 ClearStep(None -> WaitFirstStartNpc -> NpcRunningWatch -> PauseEscHint -> PauseEscExiting -> PopupRestartHint -> WaitGrass -> FinalStartNpc -> Done) 통합 및 조기 풀 생성/Undo/계속하기 예외 처리.
+4. PlayScene.unity
+   - PlayableCubemap에 TutorialClearGuide 부착 및 StartButton / PauseButton / RestartButton / Esc / Base / Glow 연결, _npcPauseGuideDelay = 10초, _triggerPauseOnLoop = true 설정.
+
+[검증 결과]
+- Unity Test Runner 4/4 Passed, 컴파일 성공, 콘솔 오류 0건 / 경고 0건:
+  - TutorialClearGuideTests: 1/1 Passed (5.82s)
+  - TutorialWallHoverGuideTests: 1/1 Passed (1.53s)
+  - TutorialUndoGuideTests: 2/2 Passed (6.02s, 4.16s)

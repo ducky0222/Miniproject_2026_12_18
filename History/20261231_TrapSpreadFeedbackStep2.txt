@@ -1,0 +1,6 @@
+[요청] 2차 작업인 4단계 수면 반사와 진입 연출 동기화를 적용한다.
+[백업] C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Map\의 1041 시각 원본 4개를 SHA-256으로 검증했다.
+[변경] InteractionVisualPlayer.cs에서 발밑과 도착 화면 아래 인접 칸의 Fill 완료를 따로 추적한다. PlayableCubemap.cs와 PlayableCubeMap.Interactions.cs에서 생성 전에는 새 수면을 제외하고 해당 단계 완료 후 갱신한다. 발밑에 생성될 때만 진입 효과를 허용한다. InteractionVisualChecks.cs에 수면 연쇄, 인접 칸만 생성, 기존 수면 이동과 면 회전 검사를 추가했다.
+[재현] TestScene_JW의 화면 예제 19에서 수정 전 이동 중에 반사가 켜지고 파문이 먼저 발생했다. 진입 물방울은 생성 완료 시 0개였다.
+[검증] 수정 후 이동과 충돌 및 확산 중 반사 꺼짐, 파문과 물방울 0개를 확인했다. 완료 시 반사 활성화, 파문 1회와 물방울 6개를 확인했고 0.13초 후에도 중복이 없었다. Play Mode 웨이브 검사와 Edit Mode InteractionVisualResolverTests 44건 통과. Unity 컴파일과 보조 빌드 성공. 보조 빌드의 기존 AudioManager 경고 6건, 재로드 중 Inspector 예외 3건이 있었으며 최종 Unity 콘솔 오류와 경고는 0건이다. 재생 종료와 원래 씬 복원을 확인했다.
+[직접 확인] TestScene_JW 재생 후 1, F2로 예제 패널을 열고 Page Up 또는 Page Down으로 19/36을 선택한다. 오른쪽으로 한 칸씩 두 번 이동해 발밑에 물이 찬 후 반사, 파문, 물방울이 표시되는지 확인한다.

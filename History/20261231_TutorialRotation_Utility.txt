@@ -1,0 +1,4 @@
+요청에 따라 PlayScene의 첫 튜토리얼 이동 안내를 회전 및 SPACE 복귀까지 확장했다. 공용 Utility를 루트에 한 개 배치하고 카메라 참조 수명과 ObjectHoverTooltip의 대체 참조를 정리했다.
+TutorialMoveGuide는 Utility.GetWaitForSeconds(0.05f)를 재사용한다. TutorialRotationGuide가 클릭을 가로채지 않는 버튼 강조와 TutorialSpaceKey 프리팹을 표시한다. CubePreviewController에서 복귀 예약을 포함한 상태를 읽는다.
+백업은 프로젝트 외부 백업 폴더의 20261231_1558 버전이며 PlayScene과 기존 스크립트 4개의 SHA-256을 확인했다. 씬 비교 결과 추가 67줄, 삭제 0줄이다.
+Play Mode에서 이동 확정 후 2.033초에 강조 4개 표시, 일시정지 동안 대기 유지, 조기 회전, 연속 회전, 회전 중 SPACE 예약, 수동 복귀, 재시작, NPC 시작, 02.Tutorial 전환을 확인했다. 버튼 onClick과 가상 키보드를 사용했다. Unity 콘솔 오류 0개, 보조 빌드 오류 0개와 기존 경고 6개. 편집 모드 복귀 후 카메라 참조 해제와 프리팹 연결을 확인했다.

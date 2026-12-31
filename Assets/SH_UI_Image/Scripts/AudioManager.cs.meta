@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 3c8a2728828368d4bb63e78d8e218a81
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - bgmSource: {instanceID: 0}
+  - sfxSource: {instanceID: 0}
+  - clickSound: {fileID: 8300000, guid: 4700a2a2b5d15c443a49a674bb6cd5c8, type: 3}
+  - closeSound: {fileID: 8300000, guid: 4700a2a2b5d15c443a49a674bb6cd5c8, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

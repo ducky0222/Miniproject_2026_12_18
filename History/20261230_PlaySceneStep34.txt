@@ -1,0 +1,43 @@
+[작업 일시]
+2026-12-30
+
+[요청 내용]
+MainStream 스테이지 진행도·선택 연동의 3-4단계(같은 PlayScene 내 다음 스테이지 전환·다시하기·마지막 스테이지 처리·로드 실패 롤백·저장 실패 차단 및 자연 프레임 PlayMode 검증) 구현 및 검증.
+
+[승인본]
+_History/20261230_PlaySceneStep34.md
+
+[백업 경로 (SHA-256 검증 완료)]
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Managers\StageProgressManager_backup_20261230_1555.cs.txt
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Managers\PlaySceneController_backup_20261230_1555.cs.txt
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Map\PlayableCubemap.State_backup_20261230_1555.cs.txt
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Managers\Editor\PlaySceneClearTests_backup_20261230_1555.cs.txt
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Managers\Editor\StageProgressManagerTests_backup_20261230_1555.cs.txt
+
+[변경 파일 및 주요 내용]
+1. Assets/Scripts/Managers/StageProgressManager.cs
+   - 같은 씬 전환 도중 로드 실패 시 안전하게 로딩 잠금을 풀고 직전 확정 입장을 복구/해제할 수 있도록 _previousStage 필드와 internal CancelLoading(bool restorePrevious = false) 추가.
+2. Assets/Scripts/Map/PlayableCubemap.State.cs
+   - PlaySceneController가 중복 상태 검사 없이 보드 로드 가능 여부를 확인할 수 있도록 CanLoadBoard를 internal로 공개.
+3. Assets/Scripts/Managers/PlaySceneController.cs
+   - 조회 프로퍼티/메서드 추가: CurrentStage, HasNextStage, CanRestartStage, HasUnsavedChanges, LastError, GetNextStage().
+   - TryLoadNextStage(): TrySelectStage -> TryConsumeSelectedStage -> LoadStage(target, playNpcRestart: true) -> TryConfirmEntry -> _enteredStage 갱신을 원자적으로 처리하고, 실패 시 보드 유지 여부에 따라 CancelLoading(restorePrevious)로 롤백.
+   - TryRestartStage(): 현재 확정 입장한 _enteredStage를 playNpcRestart: false로 다시 로드하며 진행 기록과 CurrentStage를 유지.
+   - TryPrepareLeave(): 미저장 변경이 없을 때만 LeaveStage()로 현재 씬 입장 상태를 정리.
+4. Assets/Scripts/Managers/Editor/StageProgressManagerTests.cs
+   - CancelLoadingReleasesLockAndRestoresPreviousEntry 테스트 추가.
+5. Assets/Scripts/Managers/Editor/PlaySceneClearTests.cs
+   - NextStageRestartRetrySaveAndNaturalFlow: 자연 프레임 PlayMode(NPC 등장 완료 -> StartNpc -> 자연 프레임 도착 -> Cleared -> JSON 저장), 다시하기·재클리어(중복 저장 없음), 같은 씬 STAGE-02 전환(제목·Undo·상태 초기화), 저장 실패 시 다음 전환/이탈 차단 및 RetrySave 복구, 새 저장소 재로드 영속성 검증.
+   - RollbacksFailedNextLoadAndHandlesLastStage: 잘못된 STAGE-02 로드 실패 시 롤백 및 잠금 해제, 마지막 스테이지(STAGE-10) 클리어 후 HasNextStage==false·TryLoadNextStage==false·TryPrepareLeave 검증.
+6. SceneMainStream.md
+   - 3-4단계 완료 상태와 27건 테스트 결과, 다음 작업(4단계 SelectScene UI)을 반영해 갱신.
+
+[검증 결과]
+- Unity 6000.3.26f1 컴파일 성공 (compilationFailed: false, consoleErrors: 0, sceneDirty: false).
+- StageProgressTests 8/8 통과.
+- StageProgressSaveTests 10/10 통과.
+- StageProgressManagerTests 5/5 통과.
+- StageEntryTests 1/1 통과.
+- PlaySceneClearTests 3/3 통과 (자연 프레임 PlayMode 실행 포함).
+- 총 27/27 테스트 통과.
+- 참고: 기존 자연 프레임 대기 타임아웃 원인은 Unity Editor가 비포그라운드이고 runInBackground=false일 때 PlayMode PlayerLoop가 정지(time=0, frames=1)되는 현상이었으며, 테스트 구간에서만 Application.runInBackground를 임시 활성화 후 finally에서 복원해 정상 프레임 흐름을 검증함.

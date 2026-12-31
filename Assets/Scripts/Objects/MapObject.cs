@@ -24,6 +24,12 @@ public sealed class MapObject : MonoBehaviour, IPoolable
     public MapObjectDefinition Definition { get; internal set; }
     /// <summary>면 전환과 상호작용 표시를 조절할 렌더러입니다.</summary>
     public SpriteRenderer Renderer => _renderer;
+    /// <summary>공통 맵 연출을 사용하지 않는 프리팹에서는 null입니다.</summary>
+    public MapObjectVisual Visual { get; private set; }
+    /// <summary>밀기 대상에서만 사용하는 이동 이펙트입니다. 그 외에는 null입니다.</summary>
+    internal MapObjectMoveEffect MoveEffect { get; private set; }
+    /// <summary>물웅덩이에서만 사용하는 수면 반사 마스크입니다. 그 외에는 null입니다.</summary>
+    internal PuddleReflectionMask PuddleMask { get; private set; }
 
     #endregion
 
@@ -33,7 +39,8 @@ public sealed class MapObject : MonoBehaviour, IPoolable
     internal void ResetAppearance()
     {
         _renderer.color = _originalColor;
-        _renderer.sprite = _originalSprite;
+        // 일반 이동으로 보드를 동기화할 때 대기 클립의 현재 프레임을 유지합니다.
+        if (!Visual || !Visual.IsAnimating) _renderer.sprite = _originalSprite;
         _renderer.sortingOrder = _originalOrder;
         _renderer.enabled = true;
         _renderer.flipX = false;
@@ -53,12 +60,24 @@ public sealed class MapObject : MonoBehaviour, IPoolable
             _originalColor = _renderer.color;
             _originalSprite = _renderer.sprite;
             _originalOrder = _renderer.sortingOrder;
+            Visual = GetComponent<MapObjectVisual>();
+            MoveEffect = GetComponent<MapObjectMoveEffect>();
+            PuddleMask = GetComponent<PuddleReflectionMask>();
         }
+        if (MoveEffect) MoveEffect.Stop();
+        if (Visual) Visual.ResetVisual();
         ResetAppearance();
     }
 
     /// <summary>이전 배치에 대한 참조를 해제합니다.</summary>
-    public void OnReturn() => Definition = null;
+    public void OnReturn()
+    {
+        if (MoveEffect) MoveEffect.Stop();
+        if (Visual) Visual.ResetVisual();
+        if (!PuddleMask && TryGetComponent(out PuddleReflectionMask mask)) PuddleMask = mask;
+        if (PuddleMask) PuddleMask.DisableMask();
+        Definition = null;
+    }
 
     #endregion
 }

@@ -1,0 +1,6 @@
+[요청] 1차 계획 1~3단계를 적용하고 직접 확인 방법을 안내한다.
+[변경] PlayableCubemap.cs와 PlayableCubeMap.Interactions.cs에서 이번 확산으로 생성되는 플레이어 칸의 Fill 완료 전에는 이전 점유물로 부유 상태를 계산한다. InteractionVisualPlayer.cs는 해당 웨이브의 등장 구간 종료 후 대기 상태로 전환하고 맵에 알린다. 중단 시 구독과 대기 정보를 정리한다. 수면 반사 처리는 2차 범위다.
+[백업] C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Map\ 아래 1035 시각의 네 원본을 SHA-256으로 확인했다.
+[검증] InteractionVisualChecks.cs에서 수정 전 예제 19 이동 중 조기 부유를 재현했다. 수정 후 세 확산, 같은 면과 면 경계의 연속 부유, 후속 연쇄 전 부유 적용과 기존 웨이브 검사가 통과했다. 실제 씬 시간으로 측정한 세 예제 모두 생성 중 최대 높이 0, 링 꺼짐, 종료 0.35초 후 높이 양수 및 링 켜짐을 확인했다.
+Unity 컴파일과 InteractionVisualResolverTests 44건 통과. 보조 빌드 오류 0건, 경고 6건. 재로드 중 Inspector 예외와 테스트 실행 전환 중 씬 복원 오류가 발생해 원래 씬을 열고 두 검사를 분리해 다시 통과했다. 최종 콘솔 오류 및 경고 0건, 재생 종료, 씬 변경 없음.
+[직접 확인] TestScene_JW에서 재생하고 1로 상호작용 예제를 선택한다. F2로 패널을 열고 Page Up 또는 Page Down으로 19, 24, 29번을 각각 선택한다. 오른쪽으로 한 칸씩 두 번 밀고 발밑 함정이 완성된 뒤 상승하는지 확인한다. R로 반복하고 2로 스테이지에 복귀한다.

@@ -11,8 +11,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b1a0165e96fffe4e850f4011c39a39ff, type: 3}
   m_Name: Dig_Spikes
-  m_EditorClassIdentifier:
-  _displayName: 가시
+  m_EditorClassIdentifier: 
+  _displayName: "\uAC00\uC2DC"
   _objectType: 6
   _prefab: {fileID: 11400001, guid: 40639dd03163e2f68e65134e5a2b9edd, type: 3}
   _wallType: 0
@@ -20,3 +20,7 @@ MonoBehaviour:
   _itemType: 0
   _prewarmCount: 0
   _maxPoolSize: 30
+  _tooltipDescription: "NPC\uAC00 \uB2FF\uC73C\uBA74 \uC2E4\uD328\uD569\uB2C8\uB2E4.\n\uD759\u2192\uBC14\uC704
+    \n\uC5BC\uC74C\u2192\uBB3C \n\uB098\uBB34\u2192\uD480\n\uBC14\uC704\u21924\uBC29\uD5A5
+    \uD655\uC0B0"
+  _mobileTooltipDescription: 

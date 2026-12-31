@@ -1,0 +1,45 @@
+[작업 일시] 2026-12-30
+[작업 제목] 플레이어 함정 연출 2단계: 물웅덩이 리플렉션 셰이더 + SpriteMask + 북쪽 물가 전신 반사 + 수면 파문/물방울
+
+[요청 내용]
+- 3단계 분할 계획 중 2단계(커스텀 URP 2D 물결 왜곡·세로 페이드 리플렉션 셰이더, 물웅덩이 SpriteMask 클리핑, 북쪽 물가 전신 반사, 진입/체류 수면 파문 및 물방울 파티클)를 구현·검증하고 사용자 테스트 절차를 안내.
+
+[소스 백업 (SHA-256 일치 검증 완료)]
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Objects\MapObject_backup_20261230_1025.cs.txt
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Objects\MapObjectVisual_backup_20261230_1025.cs.txt
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Objects\PlayerTrapFeedback_backup_20261230_1025.cs.txt
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Map\PlayableCubemap_backup_20261230_1025.cs.txt
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Map\PlayableCubeMap.Interactions_backup_20261230_1025.cs.txt
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Map\PlayableCubemap.State_backup_20261230_1025.cs.txt
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Map\PlayableCubemap.Npc_backup_20261230_1025.cs.txt
+
+[신설 파일]
+1. Assets/Shaders/SpriteWaterReflection.shader
+   - URP 2D(Core2D.hlsl / 2DCommon.hlsl) 기반 경량 Unlit 수면 반사 셰이더.
+   - 가로 사인파 UV 물결 왜곡(_WaveAmplitude/_WaveFrequency/_WaveSpeed), 발쪽 선명·머리쪽 옅어지는 세로 페이드(_FadeStart/_FadeEnd/_BottomAlpha), 일시정지 대응 _WaterTime 구현.
+2. Assets/Resources/Effects/PlayerWaterReflectionMat.mat
+   - Custom/2D/SpriteWaterReflection 머티리얼 에셋(빌드 시 셰이더 자동 포함 및 런타임 로드).
+3. Assets/Scripts/Objects/PuddleReflectionMask.cs
+   - 물웅덩이 테두리 안쪽 둥근 사각 영역용 공유 프로시저럴 SpriteMask 관리.
+   - 풀 반환(OnReturn), 비활성화, Puddle_Fade 소멸 연출(MapObjectVisual.IsExiting) 시 마스크 즉시 해제.
+4. Assets/Scripts/Objects/PlayerWaterReflection.cs
+   - 플레이어 SpriteRenderer의 sprite/flipX 실시간 상하 반전 복사(sortingOrder=1, VisibleInsideMask).
+   - 단독 1x1 물웅덩이 위 압축 반사 + 북쪽 인접 물가(및 세로 연결 물웅덩이) 전신 반사 자동 전환.
+   - 물웅덩이 진입 시 수면 파문(Ripple) 링 확산 + 체류 중 잔잔한 주기 파문 + 작은 물방울 ParticleSystem 방출.
+   - 3D 면 회전·넉백·관찰 전환 시 자동 숨김, 일시정지 시 파동·파문·파티클 동시 정지.
+
+[수정 파일]
+- Assets/Scripts/Objects/MapObject.cs (PuddleMask 캐시 및 OnReturn 시 DisableMask)
+- Assets/Scripts/Objects/MapObjectVisual.cs (IsExiting 프로퍼티 추가)
+- Assets/Scripts/Objects/PlayerTrapFeedback.cs (물웅덩이 위 그림자 불투명도 기본값 0.45 -> 0.22 조정)
+- Assets/Scripts/Map/PlayableCubemap.cs / PlayableCubeMap.Interactions.cs / PlayableCubemap.State.cs / PlayableCubemap.Npc.cs
+  - Awake에서 PlayerWaterReflection 자동 연결, SyncTile에서 Dig_Puddle에 PuddleReflectionMask 자동 연결.
+  - CubeOrientation 기준 화면 아래 칸(South) 물웅덩이 판별(IsSouthPuddle) 및 이동·면 회전·웨이브·NPC 실행·일시정지 전역 연동.
+
+[검증 결과]
+- Unity 6000.3.26f1 컴파일 및 셰이더 검증 성공 (Compilation Failed: False, ShaderHasError: False, 오류 0 / 경고 0, sceneDirty: false).
+- PlayMode 기존 회귀 검증 4종 전체 통과 (VerifyExamples, VerifyGameplay, VerifyInteractionVisuals, VerifyGameState).
+- 2단계 기능 실측 검증 통과:
+  - maskActive=True, shoreVis=True, onPuddleVis=True, droplets=6, pausedOk=True, resumedOk=True, npcVis=True, offGrassHidden=True.
+- Game View 스크린샷 시각 검증 완료:
+  - 북쪽 물가에서 캐릭터 전신(후드·눈·로브)이 물웅덩이 둥근 테두리 내부에만 정확히 클리핑·세로 페이드되며, 잔디 타일 및 배경 영상에 간섭 없음 확인.

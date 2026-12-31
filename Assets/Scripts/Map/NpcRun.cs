@@ -6,6 +6,12 @@ internal enum NpcState { Moving, Trapped, Stuck, Repeated, Cleared }
 /// <summary>배치 보드를 읽기 전용으로 사용하고 NPC 경로만 별도로 갱신합니다.</summary>
 internal sealed class NpcRun
 {
+    #region Public Properties
+
+    public int MinOverloadTick { get; set; } = 4;
+
+    #endregion
+
     #region Constants and Fields
 
     // 칸 번호에 면 정보가 포함되므로 화면 회전과 무관하게 집계됩니다.
@@ -22,6 +28,10 @@ internal sealed class NpcRun
     internal CubeMovePlan Step;
     // 종료하면 다음 걸음을 예약하지 않습니다.
     internal NpcState State;
+    // 한 경로라도 네 번째 반복에 도달하면 이번 실행이 끝날 때까지 경고를 유지합니다.
+    internal bool IsOverloaded { get; private set; }
+    // 동일 칸·방향 경로를 두 번째 이상 밟으면 한 바퀴를 돈 것으로 간주합니다.
+    internal bool HasCompletedLoop { get; private set; }
 
     #endregion
 
@@ -57,17 +67,19 @@ internal sealed class NpcRun
     /// <summary>전방, 우측, 좌측 순으로 다음 한 칸을 결정하고 같은 경로의 다섯 번째 시도를 감지합니다.</summary>
     private void Plan()
     {
-        for (int i = 0; i < 3; i++)
+        for (var i = 0; i < 3; i++)
         {
             Exit = (CubeEdge)(((int)Direction + (i == 2 ? 3 : i)) & 3);
-            int target = CubeBoard.Advance(Position, Exit, out var arrival);
+            var target = CubeBoard.Advance(Position, Exit, out var arrival);
             var piece = Board.Cells[target];
             if (target != Start && piece != InteractionPiece.Empty &&
                 !InteractionBoard.IsItem(piece) && !InteractionBoard.IsTrap(piece)) continue;
             var key = (Position, Direction, Exit);
-            _visits.TryGetValue(key, out int count);
+            _visits.TryGetValue(key, out var count);
             _visits[key] = count + 1;
-            if (count + 1 >= 5) State = NpcState.Repeated;
+            if (count + 1 >= 2) HasCompletedLoop = true;
+            if (count + 1 >= MinOverloadTick) IsOverloaded = true;
+            if (count + 1 >= MinOverloadTick + 1) State = NpcState.Repeated;
             Step = new CubeMovePlan(Position, target, arrival);
             return;
         }

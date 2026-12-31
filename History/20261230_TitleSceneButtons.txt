@@ -1,0 +1,28 @@
+[작업 일시] 2026-12-30
+[작업 제목] MainStream/TitleScene 버튼 UI 교체, 더미 텍스트 제거 및 OptionButton OnClick 연결
+
+[요청 내용]
+- Assets/Scenes/MainStream/TitleScene.unity의 더미 버튼 3개를 Assets/Resources/Background/titleButton3.png의 슬라이스된 서브 스프라이트 3종으로 교체.
+- 더미 텍스트(OptionText) 제거 및 OptionButton(CreatePopup)의 OnClick을 GameConfigPopupArea.SetActive(true)로 연결.
+
+[승인 문서 보존]
+- _History/20261230_TitleSceneButtonPlan.md
+
+[소스 백업 (SHA-256 일치 검증 완료)]
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scenes\MainStream\TitleScene_backup_20261230_1311.unity.txt
+
+[주요 변경 내용]
+- Assets/Scenes/MainStream/TitleScene.unity
+  1. 부모 TitleMenu에 잘못 들어가 있던 중복 Image(titleButton3_0) 및 CanvasRenderer 제거.
+  2. 3개 버튼 하위 더미 TMP 텍스트(OptionText: Start, Option, Exit) 완전 제거.
+  3. 슬라이스된 3종 서브 스프라이트 적용, Image.color=White, Preserve Aspect=True, 원본 비율 유지(약 0.52x) 및 중앙 캐릭터 눈을 가리지 않는 하단 중앙 균형 배치:
+     - StartButton(ToStageSelectScene): titleButton3_0 (446x124, y=-112)
+     - OptionButton(CreatePopup): titleButton3_2 (382x116, y=-248)
+     - GameExit: titleButton3_3 (330x114, y=-380)
+  4. 버튼 ColorBlock 피드백 정리(normal/selected White, highlighted 0.95, pressed 0.76).
+  5. OptionButton(CreatePopup)의 끊어진 OnClick(null)을 GameConfigPopupArea.SetActive(true)로 복구 연결.
+
+[검증 결과]
+- Unity 6000.3.26f1 콘솔 오류 0 / 경고 0, TitleScene.unity 저장 완료(sceneDirty: false).
+- Game View 스크린샷 시각 검증: 타이틀 로고·캐릭터 눈 미가림, 3개 버튼 비율·간격 균형 확인.
+- PlayMode 버튼 클릭 실측 검증: OptionButton.onClick.Invoke() 전후 GameConfigPopupArea 활성 상태 False -> True 확인.

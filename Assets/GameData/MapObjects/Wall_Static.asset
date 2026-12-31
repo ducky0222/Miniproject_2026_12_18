@@ -11,8 +11,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b1a0165e96fffe4e850f4011c39a39ff, type: 3}
   m_Name: Wall_Static
-  m_EditorClassIdentifier:
-  _displayName: 일반벽
+  m_EditorClassIdentifier: 
+  _displayName: "\uC77C\uBC18\uBCBD"
   _objectType: 2
   _prefab: {fileID: 11400001, guid: 4bf85684ea90a07b055ce1337b0bb9da, type: 3}
   _wallType: 0
@@ -20,3 +20,8 @@ MonoBehaviour:
   _itemType: 0
   _prewarmCount: 0
   _maxPoolSize: 30
+  _tooltipDescription: "NPC\uC640 \uC624\uBE0C\uC81D\uD2B8\uC758 \uC774\uB3D9\uC744
+    \uB9C9\uB294 \uACE0\uC815 \uBCBD\uC785\uB2C8\uB2E4.\n\uC5B4\uB5A4 \uC6D0\uC18C\uC640\uB3C4
+    \uBC18\uC751\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.\n\uD50C\uB808\uC774\uC5B4\uAC00
+    \uC9C0\uB098\uAC00\uAC70\uB098 \uBC00 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4."
+  _mobileTooltipDescription: 

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8912b96d16a1a6f4ec605af1564a5d29, type: 3}
   m_Name: 04.Forest
   m_EditorClassIdentifier: Assembly-CSharp::StageData
+  _stageId: STAGE-04
   _stageName: "\uC2322"
   _description: "\uC2321\uC758 \uC2EC\uD654\uACFC\uC815. \uD480 \uC6D0\uC18C\uB97C
     \uC9C1\uC811\uC801\uC73C\uB85C \uC81C\uACF5\uD558\uAE30\uBCF4\uB2E8 \uC6D0\uC18C\uBC18\uC751\uC744

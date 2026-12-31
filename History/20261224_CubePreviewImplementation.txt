@@ -1,0 +1,5 @@
+요청: 승인한 통합 계획에 따라 TestScene_JW의 관찰, Space 복귀 및 NPC 시작 버튼을 구현한다.
+백업: C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\ 아래 20261224_1511 원본 8개 SHA-256 일치.
+구현: CubePreviewController를 추가하고 CubeTransition 면 연출을 공유했다. 관찰 중 이동 및 NPC 출발을 차단한다. 인게임 버튼 다섯 개를 연결하고 테스트용 NPC 시작 GUI와 Space 시작 처리를 제거했다. 이 씬은 07.IceCave에서 시작하며 숫자키 테스트 기능을 유지한다.
+검증: Unity 편집 모드에서 576개 최단 경로 조합을 대조했다. Play Mode에서 UI 레이캐스트, 네 방향 OnClick, Start, 가상 키보드 Space 예약 복귀 및 일반 상태 무반응을 확인했다. GameplayChecks에서 사망 애니메이션 길이를 반영한 뒤 일반 모드, 관찰, NPC 15개 예제와 상호작용 36개 등 회귀 검사를 통과했다. Unity 콘솔과 dotnet 빌드 오류 및 경고 0개.
+상태: 버튼과 컴포넌트 연결은 씬에 저장했다. Play Mode 종료 후 Canvas 변경 표시가 있어 추가 저장하지 않았다. Git 커밋과 푸시는 하지 않았다.

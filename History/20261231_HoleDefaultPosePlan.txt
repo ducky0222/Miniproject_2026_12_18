@@ -1,0 +1,22 @@
+[작업 일시] 2026-12-31
+[작업 제목] TestScene_JW 구멍 대기 스프라이트 확인 및 변경 계획
+
+[요청 내용]
+현재 Dig_Hole 프리팹과 Hole 컨트롤러의 DefaultPose가 같은 그림을 사용하는지 확인하고 변경 계획을 보고한다.
+
+[확인 결과]
+TestScene_JW의 MapObjectPool은 MapObjectCatalog를 통해 Dig_Hole 정의와 Assets/Prefabs/Test_JW/Dig_Hole.prefab을 사용한다.
+프리팹의 기본 스프라이트는 Hole.png에서 Hole_Create/test/Trap_Soft_48.png로 바뀌었다.
+Assets/animation/MapControllers/Hole.controller에 내장된 Hole_DefaultPose의 0초 키는 이전 Hole.png를 유지한다.
+MapObjectVisual.OnEnable과 생성 연출 종료 시 PlayIdle이 호출된다. Hole에는 Idle 상태가 없어 DefaultPose가 적용된다.
+Unity 6000.3.26f1에서 TestScene_JW를 재생했다. 363프레임에 활성 구멍 2개는 모두 Hole_DefaultPose에서 Hole을 표시했고 비활성 구멍 4개에는 Trap_Soft_48이 지정돼 있었다.
+재생 종료 후 자동 틱과 백그라운드 실행은 원래대로 꺼졌고 씬 변경 표시가 없었다. 컴파일 실패, 콘솔 오류와 경고는 없었다.
+
+[변경 계획]
+승인 후 미커밋 변경을 포함한 원본을 백업한다. 내장 클립의 SpriteRenderer.m_Sprite 키 하나를 프리팹의 현재 스프라이트로 교체한다. 상태 이름, 단일 키, 비반복 설정과 기존 참조를 유지한다.
+별도 선택 사항으로 Spawn과 Fade도 Trap_Soft 시리즈로 통일할 수 있다. 현재는 Trap_Create 시리즈를 사용한다.
+Hole_Create2의 Hole_Spawn과 Hole_Restore의 Hole_Fade는 모두 반복이 켜져 있다. 이 두 클립을 사용할 경우 반복을 끄고 Fade의 46, 47, 45 … 01 순서를 48, 47, 46 … 01로 맞춘다. 다른 컨트롤러의 공유 참조도 검토한다.
+MapObjectVisualTests와 실제 프리팹 및 대기 키의 일치 여부를 확인한다. TestScene_JW에서 초기 배치, 생성 후 대기, 면 전환과 풀 재사용 시 그림을 확인한다.
+
+[작업 범위]
+AGENTS.md 상태 헤더와 이 기록만 갱신했다. 씬, 프리팹, 애니메이션과 코드는 수정하지 않았다. 구현 승인 전이므로 소스 백업은 없다.

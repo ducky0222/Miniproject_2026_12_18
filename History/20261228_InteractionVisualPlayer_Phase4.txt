@@ -1,0 +1,4 @@
+요청 — 상호작용 웨이브 시퀀서와 입력 제한 구현.
+구현 — PlayableCubemap 직렬화 필드에 InteractionVisualPlayer를 구성하고 InteractionVisualResolver로 상태를 선택한다. 최종 판정을 한 번 확정하고 보이는 면의 퇴장 대상은 교체 전까지 유지한다. 입장·퇴장 시간이 모두 필요하면 절반씩 배분한다. 넉백 시작 시 조기 교체를 제거했다. 연출 중 이동과 NPC 시작을 막고 중단과 스킵, 시작·단계·완료 알림을 지원한다. 동기식 검증은 즉시 표시 경로를 명시했다.
+검증 — Unity 6000.3.26f1 콘솔 세션 f4fc31413b9c4f0fb58bf93b3934dc94 커서 48~54. EditMode 54건, TestScene_JW 기존 검증 6종과 신규 웨이브 검사 통과. 실제 02.Tutorial 37번째 D 연쇄 0→1→2 약 0.671초, 아래 나무와 주변 3칸 변환, Undo 후 81회까지 재현하고 NPC Cleared 확인. 37번째 이외의 일반 재현은 연출 완료 호출로 가속했다. 시간 0으로 81회 재현, 비활성화와 수동 면 전환도 확인했다. 콘솔 및 두 dotnet 빌드 경고·오류 0건. 플레이 종료, 씬 저장과 Windows Player 빌드 미실행.
+백업 — C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Phase4_20261228_1740 소스 10개 해시 확인.

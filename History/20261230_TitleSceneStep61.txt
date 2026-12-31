@@ -1,0 +1,29 @@
+[작업 일시]
+2026-12-30
+
+[요청 내용]
+MainStream 6-1단계(TitleScene 통합): 독립 루트 StageProgressManager 배치 및 StageCatalog 연결, StartButton(ToStageSelectScene) -> SelectScene 전환, GameExit 종료 연결, 초기화 실패 안내 패널 추가, 기존 OptionButton(CreatePopup) -> GameConfigPopupArea 연결 보존.
+
+[승인본]
+_History/20261230_TitleSceneStep61.md
+
+[백업 경로 (SHA-256 검증 완료)]
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scenes\MainStream\TitleScene_backup_20261230_1727.unity.txt
+
+[신규 및 변경 파일]
+1. Assets/Scripts/UI/TitleSceneController.cs (신규)
+   - StartButton 클릭 시 StageProgressManager 초기화·미저장 상태를 확인하고 SelectScene으로 이동.
+   - 초기화 실패 또는 빌드 목록 미등록 시 NotoSansKR-SemiBold SDF 기반 ErrorNoticePanel 표시 및 RetryInitialization 재시도 지원.
+   - GameExit 클릭 시 Application.Quit() (에디터에서는 EditorApplication.isPlaying = false).
+2. Assets/Scenes/MainStream/TitleScene.unity (수정 및 저장)
+   - 독립 루트 StageProgressManager 배치 및 StageCatalog.asset 연결.
+   - Canvas에 TitleSceneController 부착 및 StartButton(ToStageSelectScene), GameExit, ErrorNoticePanel 연결.
+   - 기존 OptionButton(CreatePopup)과 GameConfigPopupArea 연결 보존.
+3. Assets/Scripts/UI/Editor/TitleSceneIntegrationTests.cs (신규)
+   - EditMode 구성 검사(독립 루트 매니저·카탈로그·컨트롤러 참조·오류 패널 TMP 폰트 일치) 및 PlayMode 왕복 테스트(OptionButton 팝업 유지, TitleScene -> SelectScene -> TitleScene 전환 및 StageProgressManager 싱글톤 유지).
+4. SceneMainStream.md, AGENTS.md 갱신.
+
+[검증 결과]
+- Unity 6000.3.26f1 컴파일 성공 (compilationFailed: false, consoleErrors: 0, consoleWarnings: 0, sceneDirty: false).
+- TitleSceneIntegrationTests: 2/2 통과.
+- Game View 캡처로 기존 타이틀 아트·버튼 레이아웃 무손상 확인.

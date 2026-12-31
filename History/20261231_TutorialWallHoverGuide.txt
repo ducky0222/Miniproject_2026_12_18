@@ -1,0 +1,32 @@
+[작업 일시] 2026-12-31 16:32 ~ 16:40
+[작업 요청]
+- 01.Tutorial에서 WASD 첫 이동 이후 언제든 못 미는 오브젝트(일반 벽, NPC 등)를 밀다가 실패하는 애니메이션이 동작하면, 현재 진행 중인 안내보다 최우선으로 해당 오브젝트에 가상 마우스 커서를 올려 호버 힌트를 읽도록 유도하는 연출 구현.
+- 실제 호버 힌트를 1회 띄우면 완료 후 중단했던 이전 단계로 복귀하며, 부딪히기 전에 이미 호버 힌트를 띄워봤다면 생략.
+
+[사전 백업]
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\ (20261231_1633, 4개 파일 SHA-256 검증 완료)
+  - Assets/Scripts/Map/PlayableCubemap.cs
+  - Assets/Scripts/UI/ObjectHoverTooltip.cs
+  - Assets/Scripts/Map/TutorialMoveGuide.cs
+  - Assets/Scenes/MainStream/PlayScene.unity
+- 승인 계획서 보존: _History/20261231_TutorialWallHoverGuide.md
+
+[주요 구현 내용]
+1. Assets/Scripts/Map/TutorialWallHoverGuide.cs (신규)
+   - 프로시저럴 타일 테두리 강조(TileHighlight), 1초 머무름 원형 진행 링(HoverRing), 화살표 꼭짓점 피벗 기반 가상 마우스 포인터(VirtualCursor, 커스텀 스프라이트 교체 가능) 구현.
+   - 우하단에서 대상 타일 중앙으로 이동(0.5초) -> 1초 머무름 + 원형 링 시범 -> 페이드아웃 루프 재생, 실제 마우스가 대상 타일 위에 있으면 가상 커서를 연하게(0.2 알파) 비켜 겹침 방지.
+2. PlayableCubemap.cs / PlayableCubemap.Guide.cs / ObjectHoverTooltip.cs
+   - PlayableCubemap.PrepareBlockedBump()에서 같은 면 앞칸 오브젝트 인덱스를 알리는 BlockedPushStarted 이벤트 추가.
+   - PlayableCubemap.GetGuideCellWorldPosition() 헬퍼 추가.
+   - ObjectHoverTooltip에 TooltipShown 이벤트 및 HoveredCell 프로퍼티 추가.
+3. TutorialMoveGuide.cs & PlayScene.unity
+   - WallHoverHint / WallHoverExiting 최우선 인터럽트 단계 및 _resumeStep 저장·복귀 로직 연동.
+   - 기본 안내 완료 시 CompleteMainFlow()로 상태를 유지해 Completed 이후 처음 벽에 부딪혀도 정상 발동하도록 처리.
+   - 사전 호버 시 생략(_hoverTooltipUsed), 1회 호버 힌트 표시 시 완료(_hoverGuideDone), 재시작/스테이지 교체 시 초기화.
+   - PlayScene.unity의 PlayableCubemap에 TutorialWallHoverGuide 부착.
+
+[검증 결과]
+- PlayScene Game View 캡처로 일반 벽 위 테두리 강조, 1초 호버 링, 가상 포인터 커서 시각 확인 완료.
+- Unity Test Runner 3/3 Passed, 컴파일 성공, 콘솔 오류 0건 / 경고 0건:
+  - TutorialWallHoverGuideTests: 1/1 Passed
+  - TutorialUndoGuideTests: 2/2 Passed

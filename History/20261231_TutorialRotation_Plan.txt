@@ -1,0 +1,1 @@
+01.Tutorial에서 첫 이동 후 회전 버튼을 강조하고 SPACE 복귀를 안내하는 계획 요청. TutorialMoveGuide와 CubePreviewController의 미리보기 및 복귀 예약 처리를 확인했다. 첫 이동 확정 2초 뒤 강조, 회전 시작 즉시 하단 키 표시, 복귀 입력 시 소멸을 제안한다. 게임 파일 수정과 실행 테스트는 하지 않았다.

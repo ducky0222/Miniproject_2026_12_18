@@ -24,6 +24,8 @@ public sealed partial class PlayableCubemap
 
     /// <summary>스테이지 또는 예제 교체가 완료되면 표시 정보를 갱신하도록 알립니다.</summary>
     internal event Action BoardLoaded;
+    /// <summary>유효한 뒤로가기(Undo)가 1회 실행 완료되었을 때 알립니다.</summary>
+    internal event Action StepUndone;
 
     /// <summary>테스트 예제를 제외한 현재 스테이지입니다. 예제에서는 null입니다.</summary>
     internal StageData CurrentStage => _testMode is TestMode.NpcExample or TestMode.InteractionExample ? null : _stage;
@@ -63,6 +65,7 @@ public sealed partial class PlayableCubemap
         if (!CanUndo) return;
         var previous = _history.Pop();
         RestorePlacement(previous.Board, previous.Orientation);
+        StepUndone?.Invoke();
     }
 
     /// <summary>팝업에 입력을 넘기되 NPC 이동 중 힌트는 진행을 멈추지 않습니다.</summary>

@@ -1,0 +1,4 @@
+가시 소멸을 0.4초로 맞춰 달라는 요청에 따라 Unity에 열린 16장 버전을 기준으로 Spike_Fade를 24fps, 50프레임 중 32프레임부터 숨김으로 설정했다.
+저장된 원본 C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\animation\Object\Trap\Spike_Fade\Spike_Fade_backup_20261231_1510.anim.txt
+에디터 원본 C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\animation\Object\Trap\Spike_Fade\Spike_Fade_backup_20261231_1509.anim.txt
+TestScene_JW의 Edit Mode와 Play Mode에서 임시 Animator로 확인했다. 0.399초에는 Rock_01, 0.400초부터 0.624초까지 확인한 지점에서 스프라이트 없음. 실제 밀기 동작은 미검증. 편집 모드 복귀 및 오류 없음 확인.

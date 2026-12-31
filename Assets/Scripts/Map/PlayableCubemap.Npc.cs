@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 /// <summary>실행 직전의 보드는 보존하고 NPC와 관찰자만 이동시킵니다.</summary>
 public sealed partial class PlayableCubemap
@@ -8,9 +8,13 @@ public sealed partial class PlayableCubemap
     // 면 회전 시간은 기존 큐브 전환 설정을 사용합니다.
     [Tooltip("평지에서 NPC가 한 칸 이동하는 시간입니다. 단위는 초입니다.")]
     [SerializeField, Min(0.05f)] private float _npcSeconds = 0.35f;
+    [Tooltip("90도 회전 시간 중 제자리에서 정지해 도는 비율(0~1)입니다. 0이면 정지 없이 즉시 이동하며 회전하고, 0.5이면 회전 절반부터 이동을 겹쳐 시작합니다.")]
+    [SerializeField, Range(0f, 1f)] private float _turnMoveStartRatio = 0.5f;
     // 배치 시의 원래 알파값에 곱합니다.
     [Tooltip("NPC 실행 중 플레이어의 불투명도 비율입니다.")]
     [SerializeField, Range(0f, 1f)] private float _observerAlpha = 0.35f;
+    [Tooltip("Npc가 몇 번 같은 경로를 반복할 시 실패하는 것에 대해 수치를 정합니다.")] 
+    [SerializeField, Min(2f)] private int _minTick = 2;
 
     // 배치에 필수 항목이 없거나 중복되면 시작을 막습니다.
     private int _npcStart = -1;
@@ -22,8 +26,9 @@ public sealed partial class PlayableCubemap
     // NPC를 따라갈 때 현재 걸음의 화면 변위와 경과 시간입니다.
     private Vector3 _npcOffset;
     private float _npcTime;
-    // 회전 중에는 보간 시간을 진행시키지 않습니다.
+    // 회전 애니메이션의 남은 시간과 제자리에서 대기할 남은 시간입니다.
     private float _npcTurnRemaining;
+    private float _npcTurnHoldRemaining;
     // 실행 중 플레이어는 보드 점유를 변경하지 않는 관찰자입니다.
     private SpriteRenderer _observer;
     private Color _playerColor;
@@ -88,7 +93,10 @@ public sealed partial class PlayableCubemap
         if (!item || !item.TryGetComponent(out _actor)) return false;
         _savedOrientation = _orientation;
         _observerOrientation = _orientation;
-        _run = new NpcRun(_interaction, _npcStart, InitialHeading);
+        _run = new NpcRun(_interaction, _npcStart, InitialHeading)
+        {
+            MinOverloadTick = _minTick
+        };
         _lastResult = null;
         _player.CancelMapStep();
         _observer = _player.GetComponent<SpriteRenderer>();
@@ -168,6 +176,7 @@ public sealed partial class PlayableCubemap
     private void EndRun()
     {
         _npcTurnRemaining = 0f;
+        _npcTurnHoldRemaining = 0f;
         _lastResult = null;
         if (_run == null) return;
         if (_actor) _actor.GetComponent<SpriteRenderer>().enabled = true;
@@ -206,6 +215,7 @@ public sealed partial class PlayableCubemap
     {
         _npcTime = 0f;
         _npcTurnRemaining = 0f;
+        _npcTurnHoldRemaining = 0f;
         if (_run.State != NpcState.Moving)
         {
             if (_run.State == NpcState.Cleared) _actor.BeginVictory();
@@ -219,6 +229,7 @@ public sealed partial class PlayableCubemap
         }
         var screen = NpcScreenDirection(_run.Exit);
         _npcTurnRemaining = _actor.BeginTurn(screen);
+        _npcTurnHoldRemaining = _npcTurnRemaining * Mathf.Clamp01(_turnMoveStartRatio);
         _npcOffset = StepVector(screen);
     }
 
@@ -282,15 +293,20 @@ public sealed partial class PlayableCubemap
         if (_run.State == NpcState.Moving && _run.IsOverloaded) _actor.TickOverload(delta);
         if (_npcTurnRemaining > 0f)
         {
-            var wait = Mathf.Min(delta, _npcTurnRemaining);
-            _npcTurnRemaining -= wait;
-            if (_npcTurnRemaining > 0f)
+            _npcTurnRemaining = Mathf.Max(0f, _npcTurnRemaining - delta);
+            if (_npcTurnRemaining <= 0f)
+                _actor.Walk();
+        }
+        if (_npcTurnHoldRemaining > 0f)
+        {
+            var wait = Mathf.Min(delta, _npcTurnHoldRemaining);
+            _npcTurnHoldRemaining -= wait;
+            delta -= wait;
+            if (delta <= 0f)
             {
                 if (!IsNpcManualView) DisplayObserver();
                 return;
             }
-            _actor.Walk();
-            delta -= wait;
         }
         float previousTime = _npcTime;
         _npcTime += delta;
@@ -357,12 +373,44 @@ public sealed partial class PlayableCubemap
             if (step.ChangesFace) _actor.SampleEdgeStep(EdgeGait(distance, _npcTime / (walk + rotate)));
             return;
         }
+        float overflow = _npcTime - (walk + rotate);
         if (step.ChangesFace) _actor.EndEdgeStep();
         _run.Arrive();
         RefreshGoalOverlaps();
         PrepareNpc();
         CommitBoard();
         CompleteClearIfNeeded();
+        if (overflow > 0.0001f && _run != null && _run.State == NpcState.Moving && !IsNpcManualView)
+            ApplyStepOverflow(overflow);
+    }
+
+    /// <summary>칸 도착 프레임의 미세 잔여 시간을 다음 걸음 또는 회전에 이월해 프레임 단위 끊김을 제거합니다.</summary>
+    /// <param name="overflow">직전 걸음 완료 후 남은 경과 시간(초)입니다.</param>
+    private void ApplyStepOverflow(float overflow)
+    {
+        float walk = Mathf.Max(0.05f, _npcSeconds);
+        float carried = Mathf.Min(overflow, walk * 0.45f);
+        if (_npcTurnRemaining > 0f)
+        {
+            _npcTurnRemaining = Mathf.Max(0f, _npcTurnRemaining - carried);
+            if (_npcTurnRemaining <= 0f)
+                _actor.Walk();
+        }
+        if (_npcTurnHoldRemaining > 0f)
+        {
+            float wait = Mathf.Min(carried, _npcTurnHoldRemaining);
+            _npcTurnHoldRemaining -= wait;
+            carried -= wait;
+            if (carried <= 0f) return;
+        }
+
+        var step = _run.Step;
+        _npcTime = carried;
+        var origin = _faces[(int)CurrentFace].TransformPoint(LocalPosition(step.Start));
+        float distance = step.ChangesFace
+            ? _transition.ApproachDistance * Mathf.Clamp01(_npcTime / (walk * 0.5f))
+            : Mathf.Clamp01(_npcTime / walk);
+        _actor.Display(origin + _npcOffset * distance);
     }
 
     /// <summary>다른 면을 수동 확인하는 동안 화면 전환을 건드리지 않고 NPC 이동과 추적 복귀를 처리합니다.</summary>

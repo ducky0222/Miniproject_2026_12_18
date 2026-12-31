@@ -1,0 +1,33 @@
+[작업 일시] 2026-12-31 13:11 ~ 13:15
+[작업 요청]
+- LoadingScene 슬라이더 Handle에 Assets/Resources/NPC/NPC1/Hop_R/Side_00.png를 기본 핸들로 적용하고, 슬라이더가 증가하는 동안 Hop_R(60프레임) 애니메이션을 제자리 바운스로 연출.
+- 비네트 전환의 번쩍임 느낌을 해소하기 위해 도착 씬 입장 연출을 소프트 크로스페이드(Cross-Fade)로 교체.
+- 기초 로딩 시간은 사용자가 직접 조절할 수 있도록 기존 인스펙터 설정 유지.
+- 슬라이더 RectTransform Height를 기존 32에서 100 이하의 잘 보이는 크기로 확대하고 시각 확인.
+
+[사전 백업]
+- C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\ (20261231_1311, 3개 파일 SHA-256 검증 완료)
+  - Assets/Scripts/Managers/SceneTransitionManager.cs
+  - Assets/Scripts/UI/LoadingSceneController.cs
+  - Assets/Scenes/MainStream/LoadingScene.unity
+- 승인 계획서 보존: _History/20261231_LoadingCrossFadeAndHopHandle.md
+
+[주요 구현 내용]
+1. SceneTransitionManager.cs — 소프트 크로스페이드 전환 적용
+   - 암전 및 원형 비네트 오버레이 제거, 최상위 Overlay Canvas(sortingOrder = 9999) + RawImage 스냅샷 방식으로 교체.
+   - 로딩 완료 직전 WaitForEndOfFrame 후 ScreenCapture.CaptureScreenshotAsTexture()로 로딩 화면 1프레임 캡처(캡처 불가 환경은 딥 네이비 폴백).
+   - 도착 씬 활성화 후 _crossFadeDuration(기본 0.45초) 동안 SmoothStep으로 알파 1 -> 0 페이드아웃하며 도착 씬을 부드럽게 노출, 완료/중단/파괴 시 Texture2D 즉시 Destroy.
+2. LoadingSceneController.cs — NPC Hop_R 핸들 프레임 순환 및 제자리 바운스
+   - _handleImage, _defaultHandleSprite(Side_00), _hopSprites(Side_00~Side_59 60프레임), _hopFps(28f), _bounceHeight(10f), _bounceFrequency(3.5f) 추가.
+   - 슬라이더 증가 중 Time.unscaledDeltaTime 기준으로 Hop_R 60프레임 순환 + 수직 Sin 바운스 적용, 완료 시 Side_00 및 기준 위치 복귀.
+   - 비활성 Slider 색 변화로 NPC가 흐려지는 문제를 방지하기 위해 Selectable.Transition.None 강제 적용.
+   - 기존 _minLoadingSeconds 설정값은 그대로 보존.
+3. LoadingScene.unity 시각 튜닝
+   - Slider sizeDelta를 (800, 32) -> (800, 72)로 확대(100 이하).
+   - Handle sizeDelta를 (160, 88)(실제 렌더 160x160), anchoredPosition=(0, 34), preserveAspect=true, Transition=None으로 튜닝하고 Game View 캡처로 시인성 확인.
+
+[검증 결과]
+- LoadingScene Game View 캡처 2회 확인: Transition.None 적용 후 선명한 100% 불투명 Side_00 NPC가 72px 높이 슬라이더 바 위에 자연스럽게 배치됨을 확인.
+- Unity Test Runner 4/4 통과, 컴파일 성공, 콘솔 오류 0건 / 경고 0건:
+  - LoadingTransitionTests: 2/2 Passed
+  - TitleSceneIntegrationTests: 2/2 Passed

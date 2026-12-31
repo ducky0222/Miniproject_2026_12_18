@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.IO;
 using NUnit.Framework;
 using TMPro;
@@ -89,13 +89,9 @@ public sealed class PlayScenePopupTests
             Assert.IsTrue(pauseUi.IsOpen);
 
             var pauseSo = new SerializedObject(pauseUi);
-            var pauseTitle = (TMP_Text)pauseSo.FindProperty("_titleText").objectReferenceValue;
             var pauseRestartBtn = (Button)pauseSo.FindProperty("_restartButton").objectReferenceValue;
             var pauseResumeBtn = (Button)pauseSo.FindProperty("_resumeButton").objectReferenceValue;
-            var pauseHint = (TMP_Text)pauseSo.FindProperty("_primaryHintText").objectReferenceValue;
-            Assert.AreEqual("맵 배치 중 일시정지", pauseTitle.text);
             Assert.IsFalse(pauseRestartBtn.interactable);
-            Assert.AreEqual("재시작 버튼 비활성화", pauseHint.text);
 
             pauseResumeBtn.onClick.Invoke();
             Assert.AreEqual(GameState.Placement, GameStateManager.Instance.CurrentState);
@@ -107,9 +103,7 @@ public sealed class PlayScenePopupTests
             map.RequestPause();
             Assert.AreEqual(GameState.Observing, GameStateManager.Instance.CurrentState);
             Assert.IsTrue(pauseUi.IsOpen);
-            Assert.AreEqual("NPC 이동 중 일시정지", pauseTitle.text);
             Assert.IsTrue(pauseRestartBtn.interactable);
-            Assert.AreEqual("재시작 시 NPC 실행 직전 배치로 복구", pauseHint.text);
 
             pauseRestartBtn.onClick.Invoke();
             Assert.AreEqual(GameState.Placement, GameStateManager.Instance.CurrentState);

@@ -1,7 +1,6 @@
 using System;
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>타이틀 화면의 게임 시작, 진행도 초기화 오류 안내와 게임 종료 버튼을 관리합니다.</summary>
@@ -181,20 +180,14 @@ public sealed class TitleSceneController : MonoBehaviour
         if (_errorPanel) _errorPanel.SetActive(false);
     }
 
-    /// <summary>테스트 훅 또는 SceneManager를 통해 지정한 씬으로 전환합니다.</summary>
+    /// <summary>테스트 훅 또는 SceneTransitionManager를 통해 지정한 씬으로 전환합니다.</summary>
     /// <param name="sceneName">불러올 씬 이름입니다.</param>
     /// <returns>전환 요청이 가능해 실행했으면 true입니다.</returns>
     private bool LoadScene(string sceneName)
     {
         if (string.IsNullOrWhiteSpace(sceneName)) return false;
         if (SceneLoader != null) return SceneLoader(sceneName);
-        if (!Application.CanStreamedLevelBeLoaded(sceneName))
-        {
-            Debug.LogWarning($"'{sceneName}' 씬이 Build Settings에 등록되지 않았습니다.", this);
-            return false;
-        }
-        SceneManager.LoadScene(sceneName);
-        return true;
+        return SceneTransitionManager.TryLoad(sceneName);
     }
 
     #endregion

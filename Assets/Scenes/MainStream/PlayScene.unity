@@ -244,7 +244,7 @@ MonoBehaviour:
   _stage: {fileID: 11400000, guid: 2742d404070c0634c8291568c5a392b2, type: 2}
   _player: {fileID: 1724354670312754561}
   _objectPool: {fileID: 171002}
-  _tileSprite: {fileID: 3770795098822395512, guid: 3fe0a80cbb8217e4ea3dc192cf58803d, type: 3}
+  _tileSprite: {fileID: 21300000, guid: 5699f98a5e7e2024bb158224bd736edc, type: 3}
   _tileMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
   _goalOverlapAlpha: 0.35
 --- !u!114 &170003

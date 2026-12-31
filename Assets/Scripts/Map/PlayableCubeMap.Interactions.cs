@@ -133,7 +133,10 @@ public sealed partial class PlayableCubemap
             _faces[(int)face].localRotation = Quaternion.identity;
         }
         if (!animate || !_visualPlayer.Prepare(this, state.Events))
+        {
+            _visualPlayer.ClearFills();
             SyncObjectsInstant(state, placing);
+        }
         // 최초 배치에서는 즉시 맞추고, 동기식 검증(animate=false)에서는 부유 오프셋을 생략합니다.
         SyncPlayerTrapFeedback(snap: placing, allowFeedback: placing || animate);
         if (IsInteractionPlaying) _player.EndMapMotion();
@@ -147,7 +150,31 @@ public sealed partial class PlayableCubemap
     {
         for (int i = 0; i < state.Cells.Length; i++)
             SyncTile(i, state.Cells[i], state.Mobile[i], placing);
-        if (!placing && _run == null) SyncPlayerTrapFeedback(snap: false);
+    }
+
+    /// <summary>확산 중에는 화면에 아직 나타나지 않은 발밑 함정의 효과를 보류합니다.</summary>
+    /// <param name="tile">현재 플레이어를 표시하는 칸입니다.</param>
+    /// <param name="piece">해당 칸에 적용하려는 점유물입니다.</param>
+    /// <returns>생성 대기 중이면 이전 점유물, 그 외에는 전달된 점유물입니다.</returns>
+    private InteractionPiece DisplayedPlayerPiece(int tile, InteractionPiece piece) =>
+        _visualPlayer.PlayerFill is InteractionEvent fill && fill.Tile == tile ? fill.BeforePiece : piece;
+
+    /// <summary>발밑 생성 때만 진입 효과를 허용하고 아래 칸이 완성되면 물가 반사만 갱신합니다.</summary>
+    /// <param name="fill">이번 이동에서 생성 연출을 마친 발밑 함정 또는 인접 물웅덩이입니다.</param>
+    private void OnFillCompleted(InteractionEvent fill)
+    {
+        if (_run != null || _interaction == null ||
+            _interaction.Cells[fill.Tile] != fill.AfterPiece || CubeBoard.FaceOf(fill.Tile) != CurrentFace) return;
+        int player = _interaction.Player;
+        bool underfoot = player == fill.Tile;
+        if (!underfoot && SouthTile(player, _orientation) != fill.Tile) return;
+        bool visible = _player.GetComponent<SpriteRenderer>().enabled && (!_preview || !_preview.IsPreviewing);
+        if (underfoot && _trapFeedback)
+        {
+            var ground = _faces[(int)CurrentFace].TransformPoint(LocalPosition(player));
+            _trapFeedback.SetStandingState(ground, fill.AfterPiece, visible);
+        }
+        SyncWaterReflection(player, _orientation, visible, triggerEntry: underfoot);
     }
 
     /// <summary>중간 연출은 표시만 바꾸고 판정 보드는 최종 상태로 유지합니다.</summary>
@@ -180,14 +207,12 @@ public sealed partial class PlayableCubemap
             if (i == _interaction.Player)
             {
                 var ground = _faces[(int)CubeBoard.FaceOf(i)].TransformPoint(LocalPosition(i));
-                _trapFeedback.SetStandingState(ground, piece, visible);
+                _trapFeedback.SetStandingState(ground, DisplayedPlayerPiece(i, piece), visible);
                 SyncWaterReflection(i, _orientation, visible, triggerEntry: true);
             }
-            else if (_waterReflection && CubeBoard.FaceOf(i) == CubeBoard.FaceOf(_interaction.Player) &&
-                i == CubeBoard.Advance(_interaction.Player, _orientation.ToLocalDirection(CubeEdge.South), out _))
+            else if (_waterReflection && i == SouthTile(_interaction.Player, _orientation))
             {
-                _waterReflection.SetState(_interaction.Cells[_interaction.Player] == InteractionPiece.Puddle,
-                    piece == InteractionPiece.Puddle, visible, triggerEntry: false);
+                SyncWaterReflection(_interaction.Player, _orientation, visible, triggerEntry: false);
             }
         }
         _transition.Register(i, _tiles[i], _objects[i] ? _objects[i].Renderer : null,

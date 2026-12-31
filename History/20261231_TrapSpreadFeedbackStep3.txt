@@ -1,0 +1,5 @@
+[요청] 3차 예외 처리와 종합 안정화 작업을 진행한다.
+[백업] C:\UnityTeamProjects\Miniproject_2026_12_18_Backup\Assets\Scripts\Map\의 1047 원본 네 개를 SHA-256으로 검증했다.
+[변경] InteractionVisualPlayer에서 정상 종료와 강제 완료를 구분했다. PlayableCubemap의 넉백 종료에도 강제 완료 여부를 전달하고 PlayableCubeMap.Interactions에서 배치 시 중복 효과 갱신을 제거했다. InteractionVisualChecks에 확산 중단과 재시도, 면 전환 후 확산과 완료 통지 횟수 검사를 추가했다.
+[재현] 예제 19 확산 중 일시정지 시 물웅덩이는 완성되지만 높이가 0에서 멈췄다. 수정 후 같은 시점에 높이 약 0.134를 확인했다. 재시작하고 연출을 끈 재시도에서 물웅덩이 5개를 재사용했다.
+[검증] 상호작용 Edit Mode 84건 통과. TestScene_JW에서 확산 취소, 초기화, 스킵, 정지와 재개, 연쇄, 넉백, 회전, 표시 29종과 배치 36종 및 모서리 24방향 검사를 통과했다. 컴파일 및 보조 빌드 성공. 재로드 중 Inspector 예외 3건과 보조 빌드의 기존 AudioManager 경고 6건이 있었다. 최종 Unity 콘솔 오류와 경고 0건. 재생을 종료하고 원래 씬이 변경 없이 복구된 것을 확인했다.

@@ -85,7 +85,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: d94ddd8f2a14a4a4aa70c5f9adefd69d, type: 3}
+  m_Sprite: {fileID: 21300000, guid: a339704c59aec3d48b991e0f6a61213c, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -129,7 +129,7 @@ Animator:
   m_GameObject: {fileID: 330622308269436472}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: a79c28a7d3ab13446b0a6a61d29eb753, type: 2}
+  m_Controller: {fileID: 9100000, guid: cd30398cfa7897e4f954fdf02d7a9df8, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -160,3 +160,5 @@ MonoBehaviour:
   _useFixedOrder: 1
   _sortingOrderOffset: -1
   _fixedSortingOrder: -1
+  _elevationScaleFactor: 0.8
+  _elevationAlphaFactor: 1.6

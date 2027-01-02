@@ -100,6 +100,60 @@ public sealed class PlayerBlockedPushTests
         yield return new ExitPlayMode();
     }
 
+    /// <summary>키를 놓지 않고 배치를 바꾸면 이전 벽 판정을 버리고 동쪽 면으로 건너간 뒤 복귀할 수 있습니다.</summary>
+    /// <returns>정식 플레이 씬을 로드하고 검증이 끝나면 편집 모드로 돌아갑니다.</returns>
+    [UnityTest]
+    public IEnumerator HeldDirectionAfterReloadCrossesEdgeAndCanUndo()
+    {
+        yield return new EnterPlayMode();
+        yield return EditorSceneManager.LoadSceneAsyncInPlayMode(PlayScenePath,
+            new LoadSceneParameters(LoadSceneMode.Single));
+        yield return null;
+
+        var stage = CreateBlockedTestStage();
+        try
+        {
+            var map = Object.FindFirstObjectByType<PlayableCubemap>();
+            var movement = Object.FindFirstObjectByType<Movement2D>();
+            var player = movement.GetComponent<Player>();
+            var update = typeof(Movement2D).GetMethod("UpdateStep", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(update);
+            void HoldRight(float seconds) => update.Invoke(movement, new object[] { Vector2.right, seconds });
+
+            Assert.IsTrue(map.LoadStage(stage));
+            player.ShowStep(CubeEdge.East, false, false);
+            HoldRight(0.016f);
+            Assert.IsTrue(movement.IsBumping);
+            HoldRight(0.12f);
+            HoldRight(0.16f);
+            HoldRight(0.016f);
+            Assert.IsFalse(movement.IsBumping);
+            Assert.IsFalse(map.CanUndo);
+
+            // 임시 데이터의 플레이어를 앞면 오른쪽 가장자리로 옮깁니다.
+            var data = new SerializedObject(stage);
+            var cells = data.FindProperty("_cells");
+            cells.GetArrayElementAtIndex(12).FindPropertyRelative("_occupant").intValue = (int)MapObjectType.None;
+            cells.GetArrayElementAtIndex(14).FindPropertyRelative("_occupant").intValue = (int)MapObjectType.Player;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            Assert.IsTrue(map.LoadStage(stage));
+            player.ShowStep(CubeEdge.East, false, false);
+            var origin = movement.transform.position;
+            for (int i = 0; i < 180 && !map.CanUndo; i++) HoldRight(0.01f);
+            Assert.IsTrue(map.CanUndo);
+            Assert.AreEqual(FaceType.Right, map.CurrentFace);
+            map.UndoStep();
+            Assert.AreEqual(FaceType.Front, map.CurrentFace);
+            Assert.IsFalse(map.CanUndo);
+            Assert.Less(Vector3.Distance(origin, movement.transform.position), 0.002f);
+        }
+        finally
+        {
+            Object.DestroyImmediate(stage);
+        }
+        yield return new ExitPlayMode();
+    }
+
     #endregion
 
     #region Private Methods

@@ -1,0 +1,13 @@
+요청
+1단계 리팩토링을 수행하고 MainStream 네 씬에서만 변경 전후 동작을 반복 확인한다.
+
+변경
+InteractionBoard에서 고정 장애물을 복사 전에 거른다. Utility의 일반 대기 캐시를 유지하고 실시간 대기 객체를 호출별로 분리했다. SingletonMonoBehaviour와 SingletonDontDestroy에서 소유자 파괴 시 Instance를 해제하고 SceneTransitionManager의 구독과 캡처 정리를 전용 콜백으로 옮겼다. TutorialMoveGuide의 회전 및 뒤로가기 대기를 통합하고 각 안내의 시간 차감 조건을 유지했다.
+
+백업
+C:\UnityProjects\Miniproject_2026_12_18_Backup\ 아래 20270102_2022 원본 6개를 SHA-256으로 대조했다.
+
+검증
+Unity 6000.3.26f1에서 TitleScene, SelectScene, LoadingScene, PlayScene만 사용했다. 변경 전 7건, 이동 변경 직후 1건, 싱글톤 변경 후 4건이 통과했다. 중간 Pipeline 상태 조회 오류 후 최종 재컴파일이 성공했다.
+최종 Tutorial 4건, PlayerBlockedPushTests 1건, PlaySceneClearTests 3건, LoadingTransitionTests 2건, TitleSceneIntegrationTests 2건 모두 통과했다. 실패 복구 테스트에서 LogAssert로 오류 2건을 기대한다. 종료 후 Console 오류 0건, Play Mode 정지, PlayScene 변경 없음.
+Unity C# 실행으로 일반 대기 객체 재사용과 실시간 대기 객체 분리, 종료 후 관리자 3개의 정적 참조가 null임을 확인했다. 성능 수치와 전체 스테이지 수동 플레이는 검증하지 않았다.

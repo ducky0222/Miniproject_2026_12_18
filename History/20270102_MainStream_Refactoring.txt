@@ -1,0 +1,16 @@
+요청
+MainStream 게임 플레이를 중심으로 Assets/Scripts의 리팩토링 후보와 싱글톤 및 대기 객체 재사용 여부를 분석한다.
+
+범위와 방법
+Unity 6000.3.26f1 빌드 설정의 TitleScene, SelectScene, LoadingScene, PlayScene에서 프리팹과 asset의 GUID를 따라갔다. C# 110개 파일을 검색하고 이동, 상호작용, 진행 관리, 튜토리얼 호출부를 집중 검토했다. 직렬화 참조만으로 실행 여부를 단정하지 않았다. 테스트용 코드는 우선순위에서 제외했다.
+
+우선순위
+1. Core/Movement2D.cs 151, 161, 243, 382행에서 막힘 연출은 한 번으로 제한하지만 입력이 유지되면 연출 종료 후 다시 이동을 시도한다. Map/PlayableCubemap.cs 589행에서 부르는 Map/InteractionBoard.cs 49~54행은 고정 장애물에도 새 보드와 150칸 배열 세 개를 만들고 복사한다. 빈칸, 함정, 아이템, 이동 가능 물체를 제외한 실패 판정을 복사 앞으로 옮긴다. 연쇄 밀기 실패는 별도로 측정한다.
+2. Map/PlayableCubemap.cs 696행과 PlayableCubemap.Actions.cs 10, 66행은 성공한 이동의 이전 보드를 Undo에 보관한다. PlayableCubeMap.Interactions.cs 33행의 초기화 전까지 긴 플레이에서 보드와 연출 데이터가 누적될 수 있다. 이력에 남은 보드는 재사용하지 않는다. 메모리 측정 후 복원에 필요한 상태와 일시적인 연출 기록 분리를 검토한다.
+3. Map/PlayableCubemap.cs 199~220행과 Managers/PlaySceneController.cs 62~93행에서 스테이지 선택 소비, 배치, 확정이 겹친다. 공통 절차를 추출하되 첫 진입 실패는 LeaveStage, 다음 단계 실패는 이전 맵이 유지된 경우에만 복구한다. 직접 실행 시 저장 권한을 부여하지 않는 동작도 보존한다.
+4. Map/TutorialMoveGuide.cs 252~279행은 Utility.GetWaitForSeconds(0.05f)를 이미 사용한다. 대기 루프를 합칠 경우 CanTickPreview와 GuideVisible의 차이 및 대기 전후 검사, Undo 사용 시 건너뛰기를 유지한다. Utilities/Utility.cs의 실시간 대기 캐시는 호출부가 없다. 동시 대기의 상태 공유를 피하도록 사용 전에 분리한다.
+5. GameStateManager는 씬 단위, StageProgressManager와 SceneTransitionManager는 씬 간 유지 방식이다. 추가 싱글톤은 필요하지 않다. 두 기반 클래스의 정리 로직을 도입할 경우 SceneTransitionManager.cs 67행의 이벤트 해제와 자원 정리를 보존하고 실제 소유자만 Instance를 해제한다.
+
+검증 제안
+같은 PlayScene에서 고정 벽 방향키 5초 유지와 연쇄 밀기 실패를 구분해 Profiler GC Alloc을 비교한다. 빈칸, 함정, 면 전환, 밀기 후 Undo와 재시작을 검증한다. 첫 진입과 다음 단계 실패, 저장 실패 후 재시도, 안내 대기 중 미리보기와 복귀도 확인한다.
+정적 분석과 문서 기록만 수행했다. 소스, 씬, 프리팹 변경 및 Unity 실행 측정은 없었다.

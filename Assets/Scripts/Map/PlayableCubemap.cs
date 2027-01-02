@@ -6,6 +6,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
 {
     #region Constants and Fields
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
     // 초기화할 때만 읽고 실행 중에는 선택한 예제 모드로 입력을 구분합니다.
     [Header("테스트 설정")]
     [Tooltip("켜면 선택 요청을 사용하지 않고 테스트 UI와 숫자키 1·2·3을 사용합니다.")]
@@ -14,6 +15,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     // 예제 전환 키를 유지하면서 인게임 UI를 바로 시험할 때 사용합니다.
     [Tooltip("테스트 모드에서도 상호작용 예제 대신 지정한 스테이지를 먼저 표시합니다.")]
     [SerializeField] private bool _startWithStage;
+#endif
     // 관찰 기능이 없는 기존 씬에서는 비어 있습니다.
     private CubePreviewController _preview;
     // 플레이어가 함정 위에 있을 때 부유 높이와 그림자 연동을 담당합니다.
@@ -50,6 +52,8 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     private readonly MapObject[] _objects = new MapObject[StageData.CellCount];
     // 칸별 목표 지점(깃발) 인스턴스를 점유물과 분리해 상시 유지합니다.
     private readonly MapObject[] _goals = new MapObject[StageData.CellCount];
+    // 점유물과 목표의 대여 및 표시 갱신을 담당합니다.
+    private BoardVisualController _boardVisuals;
     // 칸별 바닥 렌더러를 전환 연출에 등록합니다.
     private readonly SpriteRenderer[] _tiles = new SpriteRenderer[StageData.CellCount];
     // 두 면 사이의 회전과 음영 처리를 담당합니다.
@@ -113,7 +117,9 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     private void Update()
     {
         if (_dialogOpen && (_freezeDialog || _manager.CurrentState != GameState.NpcRunning)) return;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         if (!_dialogOpen && _testMode != TestMode.None) ReadTestInput();
+#endif
         if (IsInteractionPlaying) _visualPlayer.Tick(this, Time.deltaTime);
         if (_run == null || Time.deltaTime <= 0f) return;
         if (_manager && _manager.CurrentState == GameState.Observing) Observe(Time.deltaTime);
@@ -140,6 +146,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     /// <summary>면 전환과 플레이어 연출에 필요한 컴포넌트를 준비합니다.</summary>
     private void InitializeComponents()
     {
+        _boardVisuals = new BoardVisualController(_objectPool, _faces, _objects, _goals);
         _transition = GetComponent<CubeTransition>();
         _preview = GetComponent<CubePreviewController>();
         _player.GetComponent<SpriteRenderer>().sortingOrder = 2;
@@ -175,6 +182,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     /// <summary>테스트와 정식 입장을 구분해 기본 맵을 먼저 생성하는 일을 방지합니다.</summary>
     private void InitializeStage()
     {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         if (_enableTestMode)
         {
             if (!_startWithStage)
@@ -186,6 +194,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             if (!LoadStage(_stage, playNpcRestart: true)) ShowExample(0);
             return;
         }
+#endif
 
         var progress = StageProgressManager.Instance;
         if (!_useStageSelection || (Application.isEditor && !progress))
@@ -196,29 +205,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
 
         // 정식 입장이 거절되면 Inspector 원본으로 우회하거나 재시작할 수 없게 합니다.
         _stage = null;
-        if (!progress || !progress.TryConsumeSelectedStage(out var selected))
-        {
-            Debug.LogError("유효한 스테이지 선택 요청이 없어 입장을 중단했습니다.", this);
-            return;
-        }
-
-        bool confirmed = false;
-        try
-        {
-            confirmed = LoadStage(selected, playNpcRestart: true) && progress.TryConfirmEntry(CurrentStage);
-            if (confirmed)
-            {
-                // 직접 실행과 테스트 맵에는 진행 기록을 쓸 권한을 부여하지 않습니다.
-                if (!TryGetComponent<PlaySceneController>(out var controller))
-                    controller = gameObject.AddComponent<PlaySceneController>();
-                controller.Bind(this, progress);
-            }
-            else Debug.LogError("선택한 스테이지의 초기 배치를 확정하지 못했습니다.", this);
-        }
-        finally
-        {
-            if (!confirmed) progress.LeaveStage();
-        }
+        PlaySceneController.EnterInitialStage(this, progress);
     }
 
     #endregion
@@ -230,9 +217,19 @@ public sealed partial class PlayableCubemap : MonoBehaviour
     public void RestartStage()
     {
         if (!CanLoadBoard) return;
-        if (_testMode == TestMode.InteractionExample) ShowExample(_example);
-        else if (_testMode == TestMode.NpcExample) ShowNpcExample(_npcExample);
-        else LoadStage(_stage, playNpcRestart: false);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (_testMode == TestMode.InteractionExample)
+        {
+            ShowExample(_example);
+            return;
+        }
+        if (_testMode == TestMode.NpcExample)
+        {
+            ShowNpcExample(_npcExample);
+            return;
+        }
+#endif
+        LoadStage(_stage, playNpcRestart: false);
     }
 
     /// <summary>배치를 검증한 뒤 모든 모드에서 동일한 상호작용 보드를 생성합니다.</summary>
@@ -294,7 +291,9 @@ public sealed partial class PlayableCubemap : MonoBehaviour
                     $"{CubeTopology.CellLabel(other)}에 구멍이 없어 연결되지 않습니다.", stage);
         }
         _stage = stage;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         if (_testMode != TestMode.None) _testMode = TestMode.CustomStage;
+#endif
         ShowBoard(state, stage.NpcStartDirection, playNpcRestart: playNpcRestart);
         return true;
     }
@@ -574,6 +573,10 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             SyncPlayerTrapFeedback(snap: false);
     }
 
+    /// <summary>입력을 유지하는 동안 이동 판정에 사용한 보드와 논리 방향이 같은지 비교할 때 사용합니다.</summary>
+    internal (InteractionBoard Board, CubeEdge Direction) GetStepKey(CubeEdge screen) =>
+        (_interaction, _orientation.ToLocalDirection(screen));
+
     /// <summary>화면 입력을 논리 방향으로 변환하고 한 칸 이동의 전체 시간을 계산합니다.</summary>
     /// <param name="input">화면 기준 이동 입력입니다.</param>
     /// <param name="speed">초당 이동할 칸 수입니다.</param>
@@ -693,7 +696,7 @@ public sealed partial class PlayableCubemap : MonoBehaviour
             EnterFace();
             _player.EndEdgeStep();
         }
-        if (_manager) _history.Push((_interaction, _stepOrientation));
+        if (_manager) _history.Record(_interaction, _stepOrientation);
         var next = _pending;
         StopPushEffects();
         _pending = null;

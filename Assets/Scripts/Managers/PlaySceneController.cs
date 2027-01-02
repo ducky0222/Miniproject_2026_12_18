@@ -37,6 +37,15 @@ public sealed class PlaySceneController : MonoBehaviour
 
     #region Public Methods
 
+    /// <summary>선택 화면을 거친 첫 입장이 확정된 맵에만 진행 기록을 연결합니다.</summary>
+    internal static void EnterInitialStage(PlayableCubemap map, StageProgressManager progress)
+    {
+        if (!TryEnterSelectedStage(map, progress, current: null)) return;
+        if (!map.TryGetComponent<PlaySceneController>(out var controller))
+            controller = map.gameObject.AddComponent<PlaySceneController>();
+        controller.Bind(map, progress);
+    }
+
     /// <summary>정상적으로 입장을 확정한 직후 해당 맵의 성공 이벤트에 연결합니다.</summary>
     /// <param name="map">실제 배치를 완료한 맵입니다.</param>
     /// <param name="progress">해당 입장을 확정한 진행 관리자입니다.</param>
@@ -63,32 +72,10 @@ public sealed class PlaySceneController : MonoBehaviour
     {
         var next = GetNextStage();
         if (!next || !_map.CanLoadBoard) return false;
-        var previous = _enteredStage;
         if (!_progress.TrySelectStage(next.StageId)) return false;
-        if (!_progress.TryConsumeSelectedStage(out var target)) return false;
-
-        bool confirmed = false;
-        try
-        {
-            confirmed = _map.LoadStage(target, playNpcRestart: true) && _progress.TryConfirmEntry(_map.CurrentStage);
-            if (confirmed)
-            {
-                _enteredStage = _progress.CurrentStage;
-                return true;
-            }
-            Debug.LogError("다음 스테이지 배치를 확정하지 못했습니다.", this);
-            return false;
-        }
-        finally
-        {
-            if (!confirmed)
-            {
-                // LoadStage가 보드를 바꾸기 전에 실패한 경우에만 직전 입장을 복구하고 로딩 잠금을 해제합니다.
-                bool mapPreserved = _map && _map.CurrentStage == previous;
-                _progress.CancelLoading(restorePrevious: mapPreserved);
-                if (!mapPreserved) _enteredStage = null;
-            }
-        }
+        if (!TryEnterSelectedStage(_map, _progress, this)) return false;
+        _enteredStage = _progress.CurrentStage;
+        return true;
     }
 
     /// <summary>진행 기록을 유지한 채 현재 확정 입장한 스테이지를 최초 배치로 다시 시작합니다.</summary>
@@ -121,6 +108,46 @@ public sealed class PlaySceneController : MonoBehaviour
     #endregion
 
     #region Private Methods
+
+    /// <summary>선택을 한 번 소비하고 실제 배치한 원본이 요청과 일치할 때만 입장을 확정합니다.</summary>
+    /// <param name="map">배치를 적용할 플레이 맵입니다.</param>
+    /// <param name="progress">선택 요청과 확정된 입장을 관리합니다.</param>
+    /// <param name="current">다음 스테이지로 이동할 때 복구할 기존 입장입니다. 첫 입장에서는 null입니다.</param>
+    private static bool TryEnterSelectedStage(PlayableCubemap map, StageProgressManager progress,
+        PlaySceneController current)
+    {
+        bool initial = current == null;
+        if (!progress || !progress.TryConsumeSelectedStage(out var target))
+        {
+            if (initial) Debug.LogError("유효한 스테이지 선택 요청이 없어 입장을 중단했습니다.", map);
+            return false;
+        }
+
+        var previous = initial ? null : current._enteredStage;
+        bool confirmed = false;
+        try
+        {
+            confirmed = map.LoadStage(target, playNpcRestart: true) && progress.TryConfirmEntry(map.CurrentStage);
+            if (confirmed) return true;
+            if (initial) Debug.LogError("선택한 스테이지의 초기 배치를 확정하지 못했습니다.", map);
+            else Debug.LogError("다음 스테이지 배치를 확정하지 못했습니다.", current);
+            return false;
+        }
+        finally
+        {
+            if (!confirmed)
+            {
+                if (initial) progress.LeaveStage();
+                else
+                {
+                    // 배치가 바뀐 뒤에는 직전 스테이지의 저장 권한을 되살리지 않습니다.
+                    bool preserved = map && map.CurrentStage == previous;
+                    progress.CancelLoading(restorePrevious: preserved);
+                    if (!preserved) current._enteredStage = null;
+                }
+            }
+        }
+    }
 
     /// <summary>실제 배치가 정식 입장 시점의 원본과 일치하는지 확인합니다.</summary>
     /// <returns>맵과 매니저 양쪽의 원본이 동일하면 true입니다.</returns>

@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using static InteractionPiece;
 
 /// <summary>각 이동 규칙과 첫 스테이지의 실패 및 성공을 재현하는 독립 배치입니다.</summary>
@@ -57,3 +58,4 @@ internal static class NpcExamples
         return board;
     }
 }
+#endif

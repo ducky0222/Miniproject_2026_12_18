@@ -6,8 +6,8 @@ public sealed partial class PlayableCubemap
 {
     #region Constants and Fields
 
-    // Plan이 다음 보드를 복사해서 만들므로 확정된 이전 보드를 그대로 보관할 수 있습니다.
-    private readonly Stack<(InteractionBoard Board, CubeOrientation Orientation)> _history = new();
+    // 맵마다 독립적인 이력을 유지하며 스테이지 교체 시에만 전체 기록을 비웁니다.
+    private readonly UndoHistory _history = new();
     // 면 회전 완료 시점에는 이미 화면 방향이 바뀌므로 이동 전에 저장합니다.
     private CubeOrientation _stepOrientation;
     // 팝업이 입력을 점유하는 동안 NPC 힌트만 자동 이동을 계속 허용합니다.
@@ -16,6 +16,28 @@ public sealed partial class PlayableCubemap
     private bool _freezeDialog;
 
     #endregion
+
+    /// <summary>한 걸음 전의 배치와 화면 방향을 함께 관리합니다. 되돌리기 횟수는 제한하지 않습니다.</summary>
+    private sealed class UndoHistory
+    {
+        private readonly Stack<(InteractionBoard Board, CubeOrientation Orientation)> _steps = new();
+
+        /// <summary>입력과 버튼 표시가 참조하는 남은 취소 횟수입니다.</summary>
+        public int Count => _steps.Count;
+
+        /// <summary>이동 확정 시 이전 보드만 보관합니다. 새 보드의 연출은 아직 재생해야 합니다.</summary>
+        public void Record(InteractionBoard previous, CubeOrientation orientation)
+        {
+            previous.ReleaseStepEffects();
+            _steps.Push((previous, orientation));
+        }
+
+        /// <summary>현재 게임 상태에서 취소가 허용된 경우 마지막 한 걸음을 꺼냅니다.</summary>
+        public (InteractionBoard Board, CubeOrientation Orientation) Pop() => _steps.Pop();
+
+        /// <summary>새 배치에 이전 이력이 남지 않도록 모든 보드 참조를 놓아줍니다.</summary>
+        public void Clear() => _steps.Clear();
+    }
 
     #region Properties
 
@@ -27,17 +49,31 @@ public sealed partial class PlayableCubemap
     /// <summary>유효한 뒤로가기(Undo)가 1회 실행 완료되었을 때 알립니다.</summary>
     internal event Action StepUndone;
 
-    /// <summary>테스트 예제를 제외한 현재 스테이지입니다. 예제에서는 null입니다.</summary>
-    internal StageData CurrentStage => _testMode is TestMode.NpcExample or TestMode.InteractionExample ? null : _stage;
-
-    /// <summary>현재 스테이지 파일의 번호 또는 테스트 예제의 번호와 이름입니다.</summary>
-    internal string BoardTitle => _testMode switch
+    /// <summary>정식 스테이지 원본입니다. 개발용 예제에서는 진행 기록을 연결하지 않습니다.</summary>
+    internal StageData CurrentStage
     {
-        TestMode.NpcExample => $"NPC {_npcExample + 1:00} · {NpcExamples.Names[_npcExample]}",
-        TestMode.InteractionExample => $"상호작용 {_example + 1:00}",
-        _ when _stage && int.TryParse(_stage.name.Split('.')[0], out int number) => $"STAGE-{number:00}",
-        _ => _stage ? _stage.StageName : "스테이지 준비 중"
-    };
+        get
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (_testMode is TestMode.NpcExample or TestMode.InteractionExample) return null;
+#endif
+            return _stage;
+        }
+    }
+
+    /// <summary>현재 스테이지의 표시 이름입니다. 개발용 예제에서는 예제 번호를 표시합니다.</summary>
+    internal string BoardTitle
+    {
+        get
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (_testMode == TestMode.NpcExample) return $"NPC {_npcExample + 1:00} · {NpcExamples.Names[_npcExample]}";
+            if (_testMode == TestMode.InteractionExample) return $"상호작용 {_example + 1:00}";
+#endif
+            if (_stage && int.TryParse(_stage.name.Split('.')[0], out int number)) return $"STAGE-{number:00}";
+            return _stage ? _stage.StageName : "스테이지 준비 중";
+        }
+    }
 
     /// <summary>다른 면 정지 확인 중에는 직전 행동 취소로 플레이어 면에 복귀하되 화면 전환·NPC 등장 중에는 차단합니다.</summary>
     public bool CanUndo => _history.Count > 0 && PlacementActive && _manager.Can(GameAction.Undo)

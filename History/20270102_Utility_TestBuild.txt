@@ -1,0 +1,11 @@
+요청
+3-4단계와 4단계를 함께 수행하고 기존 플레이 동작을 보존한다. 테스트는 MainStream의 PlayScene, SelectScene, LoadingScene, TitleScene만 사용한다.
+
+변경
+Utility.cs가 기존 MonoBehaviour 연결 및 공개 호출 방식을 유지하면서 CameraProvider.cs에 카메라 소유권과 화면 좌표 변환을 위임한다. YieldInstructionCache.cs는 일반 대기 객체만 재사용한다. 실시간 대기는 독립적으로 생성한다. Utilities/Editor/UtilityTests.cs에 소유권과 캐싱 검증을 추가했다.
+PlayableCubemap.cs, PlayableCubemap.Actions.cs, PlayableCubemap.Npc.cs 및 TestMode와 NpcGui 부분 클래스, InteractionExamples.cs, NpcExamples.cs에서 예제와 테스트 단축키, 패널, 진단 문자열을 Editor 및 개발 빌드에만 포함한다. 기존 Checks 9개는 이미 Editor 조건으로 보호되어 있어 그대로 유지했다. 테스트에 사용하는 씬과 기존 meta는 변경하지 않았다.
+대상 원본 8개는 C:\UnityProjects\Miniproject_2026_12_18_Backup\ 아래 20270102_2110 시각으로 백업하고 SHA-256을 검증했다.
+
+검증
+Unity 6000.3.26f1에서 변경 전 8건 및 Utility 분리 후 8건 통과. 최종 Utility 2, PlayableCubemap 2, 팝업 1, 클리어 4, Undo 2, 벽 밀기 2, 튜토리얼 4, 진입 1, 진행 관리 5, 로딩 2, 타이틀 2, 툴팁 1, 선택 UI 1, 미리보기 1로 30건 통과. 예상된 실패 복구 로그 4건을 확인했다. Play Mode 종료, PlayScene 변경 없음, 최종 Console 오류와 경고 0건.
+Windows x64 스크립트 전용 컴파일에서 처음 사용한 절대 임시 경로에 TypeDB 인덱스 오류가 발생했다. Builds 상대 경로로 일반 및 개발 설정을 다시 컴파일해 각각 33개 어셈블리가 오류 없이 생성됐다. Unity.Cecil로 Assembly-CSharp.dll을 검사해 두 설정의 공통 플레이 메서드 및 Utility API 유지, 일반 설정에서 예제와 테스트 GUI 제외, 개발 설정에서 유지, 양쪽 모두 Editor 검증 메서드와 NUnit 및 UnityEditor 직접 참조 제외를 확인했다. 검증용 출력 폴더 4개를 정리했다. Windows 실행 파일 생성 및 실행은 하지 않았다.

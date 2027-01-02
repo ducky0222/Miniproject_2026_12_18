@@ -16,27 +16,25 @@ public sealed partial class PlayableCubemap
     [Tooltip("Npc가 몇 번 같은 경로를 반복할 시 실패하는 것에 대해 수치를 정합니다.")] 
     [SerializeField, Min(2f)] private int _minTick = 2;
 
-    // 배치에 필수 항목이 없거나 중복되면 시작을 막습니다.
-    private int _npcStart = -1;
-    // 배치 중에는 실행 기록과 이동 인스턴스가 없습니다.
-    private NpcRun _run;
+    // 경로 실행과 회전 시간은 맵별로 독립적으로 관리합니다.
+    private readonly NpcRunController _npc = new();
+    private int _npcStart => _npc.StartIndex;
+    private NpcRun _run => _npc.Run;
+    private float _npcTime => _npc.Elapsed;
+    private float _npcTurnRemaining => _npc.TurnRemaining;
+    // 화면 표시와 면 전환은 현재 맵이 담당합니다.
     private Npc _actor;
-    // 사망이나 성공 후에도 원래 배치와 같은 화면 방향을 복원합니다.
-    private CubeOrientation _savedOrientation;
-    // NPC를 따라갈 때 현재 걸음의 화면 변위와 경과 시간입니다.
     private Vector3 _npcOffset;
-    private float _npcTime;
-    // 회전 애니메이션의 남은 시간과 제자리에서 대기할 남은 시간입니다.
-    private float _npcTurnRemaining;
-    private float _npcTurnHoldRemaining;
     // 실행 중 플레이어는 보드 점유를 변경하지 않는 관찰자입니다.
     private SpriteRenderer _observer;
     private Color _playerColor;
     private PlayerMoveInput _observerInput;
     private int _observerIndex;
     private float _observerDelay;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
     // 실패 복구 후에도 마지막 원인을 패널에 남깁니다.
     private string _lastResult;
+#endif
 
     #endregion
 
@@ -91,13 +89,11 @@ public sealed partial class PlayableCubemap
         if (!CanStartNpc) return false;
         var item = _objects[_npcStart];
         if (!item || !item.TryGetComponent(out _actor)) return false;
-        _savedOrientation = _orientation;
         _observerOrientation = _orientation;
-        _run = new NpcRun(_interaction, _npcStart, InitialHeading)
-        {
-            MinOverloadTick = _minTick
-        };
+        _npc.Begin(_interaction, _orientation, InitialHeading, _minTick);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         _lastResult = null;
+#endif
         _player.CancelMapStep();
         _observer = _player.GetComponent<SpriteRenderer>();
         _observerInput = _player.GetComponent<PlayerMoveInput>();
@@ -136,7 +132,7 @@ public sealed partial class PlayableCubemap
     /// <param name="reason">수동 재시작 또는 실패 연출 종료입니다.</param>
     private void RestoreBoard(GameAction reason)
     {
-        RestorePlacement(_run.Board, _savedOrientation, playNpcRestart: reason == GameAction.Recovered);
+        RestorePlacement(_run.Board, _npc.SavedOrientation, playNpcRestart: reason == GameAction.Recovered);
         if (_manager) _manager.TryTransition(reason);
     }
 
@@ -157,34 +153,19 @@ public sealed partial class PlayableCubemap
 
     #region Private Methods
 
-    /// <summary>점유물과 도착지점을 독립적으로 세어 중첩된 목표도 검증합니다.</summary>
-    /// <param name="state">화면에 적용할 확정 보드입니다.</param>
-    private void FindActors(InteractionBoard state)
-    {
-        int npcs = 0, goals = 0;
-        for (int i = 0; i < state.Cells.Length; i++)
-        {
-            if (state.Goals[i]) goals++;
-            if (state.Cells[i] != InteractionPiece.Npc) continue;
-            _npcStart = i;
-            npcs++;
-        }
-        if (npcs != 1 || goals != 1) _npcStart = -1;
-    }
-
     /// <summary>배치 변경 전에 NPC를 원래 면에 돌려놓고 플레이어 표시를 복원합니다.</summary>
     private void EndRun()
     {
-        _npcTurnRemaining = 0f;
-        _npcTurnHoldRemaining = 0f;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         _lastResult = null;
+#endif
         if (_run == null) return;
         if (_actor) _actor.GetComponent<SpriteRenderer>().enabled = true;
         _actor.ResetState(InitialHeading);
         Place(_actor.transform, _run.Start);
         _observer.enabled = true;
         _observer.color = _playerColor;
-        _run = null;
+        _npc.End();
         _actor = null;
         if (_trapFeedback && _player) _trapFeedback.SuppressImmediate(_player.transform.position);
         if (_waterReflection) _waterReflection.SuppressImmediate(clearEffects: true);
@@ -213,9 +194,7 @@ public sealed partial class PlayableCubemap
     /// <summary>면을 넘어갈 걸음은 플레이어와 동일한 방향 변환으로 회전을 준비합니다.</summary>
     private void PrepareNpc()
     {
-        _npcTime = 0f;
-        _npcTurnRemaining = 0f;
-        _npcTurnHoldRemaining = 0f;
+        _npc.ResetStep();
         if (_run.State != NpcState.Moving)
         {
             if (_run.State == NpcState.Cleared) _actor.BeginVictory();
@@ -228,8 +207,7 @@ public sealed partial class PlayableCubemap
             return;
         }
         var screen = NpcScreenDirection(_run.Exit);
-        _npcTurnRemaining = _actor.BeginTurn(screen);
-        _npcTurnHoldRemaining = _npcTurnRemaining * Mathf.Clamp01(_turnMoveStartRatio);
+        _npc.BeginTurn(_actor.BeginTurn(screen), _turnMoveStartRatio);
         _npcOffset = StepVector(screen);
     }
 
@@ -291,31 +269,22 @@ public sealed partial class PlayableCubemap
         if (_manager && !_manager.Can(GameAction.MoveNpc) && _manager.CurrentState != GameState.Failure) return;
         if (_run.State == NpcState.Cleared) return;
         if (_run.State == NpcState.Moving && _run.IsOverloaded) _actor.TickOverload(delta);
-        if (_npcTurnRemaining > 0f)
-        {
-            _npcTurnRemaining = Mathf.Max(0f, _npcTurnRemaining - delta);
-            if (_npcTurnRemaining <= 0f)
-                _actor.Walk();
-        }
-        if (_npcTurnHoldRemaining > 0f)
-        {
-            var wait = Mathf.Min(delta, _npcTurnHoldRemaining);
-            _npcTurnHoldRemaining -= wait;
-            delta -= wait;
-            if (delta <= 0f)
-            {
-                if (!IsNpcManualView) DisplayObserver();
-                return;
-            }
-        }
         float previousTime = _npcTime;
-        _npcTime += delta;
+        if (!AdvanceNpcClock(delta))
+        {
+            if (!IsNpcManualView) DisplayObserver();
+            return;
+        }
         if (_run.State != NpcState.Moving)
         {
             if (!_actor.AdvanceDeath()) return;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             var reason = RunLabel;
+#endif
             RestoreBoard(GameAction.Recovered);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
             _lastResult = reason + " · 배치 복구 완료";
+#endif
             return;
         }
 
@@ -384,28 +353,21 @@ public sealed partial class PlayableCubemap
             ApplyStepOverflow(overflow);
     }
 
+    /// <summary>제자리 회전 종료 시 걷기 연출을 한 번만 시작합니다.</summary>
+    private bool AdvanceNpcClock(float delta)
+    {
+        bool moving = _npc.Advance(delta, out bool turnFinished);
+        if (turnFinished) _actor.Walk();
+        return moving;
+    }
+
     /// <summary>칸 도착 프레임의 미세 잔여 시간을 다음 걸음 또는 회전에 이월해 프레임 단위 끊김을 제거합니다.</summary>
     /// <param name="overflow">직전 걸음 완료 후 남은 경과 시간(초)입니다.</param>
     private void ApplyStepOverflow(float overflow)
     {
         float walk = Mathf.Max(0.05f, _npcSeconds);
-        float carried = Mathf.Min(overflow, walk * 0.45f);
-        if (_npcTurnRemaining > 0f)
-        {
-            _npcTurnRemaining = Mathf.Max(0f, _npcTurnRemaining - carried);
-            if (_npcTurnRemaining <= 0f)
-                _actor.Walk();
-        }
-        if (_npcTurnHoldRemaining > 0f)
-        {
-            float wait = Mathf.Min(carried, _npcTurnHoldRemaining);
-            _npcTurnHoldRemaining -= wait;
-            carried -= wait;
-            if (carried <= 0f) return;
-        }
-
+        if (!AdvanceNpcClock(Mathf.Min(overflow, walk * 0.45f))) return;
         var step = _run.Step;
-        _npcTime = carried;
         var origin = _faces[(int)CurrentFace].TransformPoint(LocalPosition(step.Start));
         float distance = step.ChangesFace
             ? _transition.ApproachDistance * Mathf.Clamp01(_npcTime / (walk * 0.5f))

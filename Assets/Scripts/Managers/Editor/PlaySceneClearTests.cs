@@ -275,6 +275,46 @@ public sealed class PlaySceneClearTests
         yield return new ExitPlayMode();
     }
 
+    /// <summary>첫 입장에 실패하면 저장 권한과 로딩 잠금이 남지 않고 올바른 맵으로 다시 입장할 수 있습니다.</summary>
+    [UnityTest]
+    public IEnumerator FailedInitialEntryReleasesSelectionAndAllowsRetry()
+    {
+        yield return new EnterPlayMode();
+        var parameters = new LoadSceneParameters(LoadSceneMode.Single);
+        var directory = CreateTempDirectory();
+        var catalog = Object.Instantiate(AssetDatabase.LoadAssetAtPath<StageCatalog>("Assets/GameData/StageCatalog.asset"));
+        var invalid = CloneStageAt(catalog, 0, solvable: false);
+        StageData valid = null;
+        try
+        {
+            CleanupManagerOnly();
+            var manager = CreateManager(catalog, new JsonSaveRepository(directory));
+            Assert.IsTrue(manager.TrySelectStage(invalid.StageId));
+            LogAssert.Expect(LogType.Error, "플레이어를 한 명 배치하세요.");
+            LogAssert.Expect(LogType.Error, "선택한 스테이지의 초기 배치를 확정하지 못했습니다.");
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(PlayScenePath, parameters);
+            Assert.IsNull(manager.SelectedStageId);
+            Assert.IsNull(manager.CurrentStage);
+            Assert.IsNull(Object.FindFirstObjectByType<PlayableCubemap>().CurrentStage);
+            Assert.IsNull(Object.FindFirstObjectByType<PlaySceneController>());
+
+            valid = CloneStageAt(catalog, 0, solvable: true);
+            Assert.IsTrue(manager.TrySelectStage(valid.StageId));
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(PlayScenePath, parameters);
+            Assert.AreSame(valid, manager.CurrentStage);
+            Assert.AreSame(valid, Object.FindFirstObjectByType<PlaySceneController>().CurrentStage);
+            Assert.IsNull(manager.SelectedStageId);
+        }
+        finally
+        {
+            CleanupManagerAndDirectory(directory);
+            Object.DestroyImmediate(invalid);
+            if (valid) Object.DestroyImmediate(valid);
+            Object.DestroyImmediate(catalog);
+        }
+        yield return new ExitPlayMode();
+    }
+
     #endregion
 
     #region Private Methods

@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using UnityEngine;
 using UnityEngine.InputSystem;
 using static InteractionPiece;
@@ -106,3 +107,4 @@ public sealed partial class PlayableCubemap
 
     #endregion
 }
+#endif

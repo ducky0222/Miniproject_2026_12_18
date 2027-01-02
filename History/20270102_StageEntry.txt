@@ -1,0 +1,12 @@
+요청
+3-2단계 스테이지 진입 공통화만 진행한다. 기존 플레이 동작을 보존하고 MainStream 네 씬만 사용한다.
+
+구현
+PlayableCubemap.InitializeStage에서 정식 첫 입장을 PlaySceneController.EnterInitialStage에 위임했다. 첫 입장과 다음 스테이지 모두 TryEnterSelectedStage에서 선택을 한 번 소비하고 배치한 원본으로 입장을 확정한다. 직접 실행은 기존 경로를 유지하고 첫 입장이 확정된 맵에만 클리어 기록을 연결한다. 최초 배치 실패 시 입장을 정리하고 다음 배치 실패 시 직전 맵이 보존된 경우에만 이전 입장을 복구한다.
+PlaySceneClearTests에 잘못된 첫 배치로 입장을 거절한 뒤 수정된 복제본으로 재입장하는 테스트를 추가했다. 실제 스테이지와 사용자 저장 파일은 테스트 데이터로 수정하지 않았다.
+원본 3개를 C:\UnityProjects\Miniproject_2026_12_18_Backup\ 아래 20270102_2052 시각으로 백업하고 SHA-256을 확인했다.
+
+검증
+Unity 6000.3.26f1에서 변경 전 StageEntryTests 1건과 PlaySceneClearTests 4건이 통과했다. 테스트 추가 직후 Pipeline 상태 조회에 일시적인 연결 오류가 있었고 최종 재컴파일은 성공했다.
+변경 후 같은 5건과 StageProgressManagerTests 5건, LoadingTransitionTests 2건, TitleSceneIntegrationTests 2건, UndoHistoryTests 2건, PlayerBlockedPushTests 2건, Tutorial 4건까지 22건 모두 통과했다. 오류 로그 4건은 최초 및 다음 배치 실패 테스트가 기대한 메시지와 일치했다. 최종 Console 오류와 경고는 0건이다.
+MainStream의 PlayScene, LoadingScene, TitleScene, SelectScene만 사용했다. 씬 파일을 변경하지 않았고 Play Mode 종료 후 원래 SelectScene으로 복귀했다.

@@ -76,6 +76,8 @@ public sealed class Movement2D : MonoBehaviour
     // 같은 방향키를 계속 누르고 있을 때 1회만 튕기고 대기하도록 기록합니다.
     private bool _hasHeldBlockedDirection;
     private CubeEdge _heldBlockedDirection;
+    // 배치가 교체되거나 면 방향이 달라지면 같은 입력도 다시 판정합니다.
+    private (InteractionBoard Board, CubeEdge Direction) _blockedStep;
 
     /// <summary>방향 전환 중 외부 이동과 NPC 시작을 제한합니다.</summary>
     public bool IsTurning => _turnRemaining > 0f;
@@ -91,6 +93,7 @@ public sealed class Movement2D : MonoBehaviour
     {
         CancelBlockedBump(resetToIdle: false);
         _hasHeldBlockedDirection = false;
+        _blockedStep = default;
         if (_player) _player.ResetState();
         _turnRemaining = 0f;
         _pendingDirection = Vector2.zero;
@@ -148,16 +151,27 @@ public sealed class Movement2D : MonoBehaviour
         if (_map)
         {
             bool canTry = _map.CanAcceptStep;
+            if (canTry && _player && _hasHeldBlockedDirection &&
+                _heldBlockedDirection == PlayableCubemap.GetScreenDirection(input) &&
+                _map.ScreenDirection == _heldBlockedDirection &&
+                _blockedStep == _map.GetStepKey(_heldBlockedDirection))
+            {
+                _player.ShowStep(_heldBlockedDirection, false, false);
+                return false;
+            }
+
             var moved = _map.TryBeginStep(input, _speed, out _stepDuration);
             if (moved)
             {
                 _hasHeldBlockedDirection = false;
+                _blockedStep = default;
                 if (_player) _player.ShowStep(_map.ScreenDirection, true, _map.IsPushStep);
                 return true;
             }
             if (canTry && _player)
             {
                 var blockedDir = _map.ScreenDirection;
+                _blockedStep = _map.GetStepKey(blockedDir);
                 if (!_hasHeldBlockedDirection || _heldBlockedDirection != blockedDir)
                 {
                     _hasHeldBlockedDirection = true;
@@ -195,10 +209,12 @@ public sealed class Movement2D : MonoBehaviour
     /// <param name="deltaTime">경과 시간(초)입니다.</param>
     private void UpdateStep(Vector2 input, float deltaTime)
     {
-        if (input == Vector2.zero)
+        if (_hasHeldBlockedDirection && (input == Vector2.zero ||
+            PlayableCubemap.GetScreenDirection(input) != _heldBlockedDirection))
+        {
             _hasHeldBlockedDirection = false;
-        else if (_hasHeldBlockedDirection && PlayableCubemap.GetScreenDirection(input) != _heldBlockedDirection)
-            _hasHeldBlockedDirection = false;
+            _blockedStep = default;
+        }
 
         if (IsBumping)
         {
@@ -362,6 +378,7 @@ public sealed class Movement2D : MonoBehaviour
         EndEdgeStep();
         CancelBlockedBump(resetToIdle: true);
         _hasHeldBlockedDirection = false;
+        _blockedStep = default;
         if (!IsTurning) return;
         _turnRemaining = 0f;
         _pendingDirection = Vector2.zero;

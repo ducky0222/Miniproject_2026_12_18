@@ -1,0 +1,17 @@
+요청
+기존 플레이 동작을 유지하며 2단계를 진행한다. 씬은 Assets/Scenes/MainStream의 TitleScene, SelectScene, LoadingScene, PlayScene만 사용한다.
+
+변경
+Movement2D와 PlayableCubemap에서 막힌 입력을 유지한 동안 같은 보드와 화면 방향, 논리 방향이면 이동 실패 판정을 재사용한다. 키 해제, 방향 변경, 배치 초기화, 이동 성공, 비활성화 시 기록을 해제한다. 보드가 이동 확정 시 교체된다는 기존 구조를 전제로 한다.
+InteractionBoard의 확산 사전을 계산 내부로 옮겼다. 두 사전을 교대로 사용하고 확정용 스택을 한 계산에서 재사용한다. 원천 목록과 Undo 저장 정책은 유지한다.
+PlayerBlockedPushTests에 벽 입력 후 보드를 교체하고 같은 방향으로 면을 넘어간 뒤 Undo로 복귀하는 회귀 테스트를 추가했다.
+
+백업
+C:\UnityProjects\Miniproject_2026_12_18_Backup\ 아래 20270102_2030 런타임 3개, 20270102_2033 테스트 1개의 SHA-256을 원본과 대조했다.
+
+검증
+Unity 6000.3.26f1에서 변경 전후 상호작용 36개 배치, 다중 구멍, 반대편 150칸, NPC 예제 15개 및 첫 스테이지 풀이를 검증했다. 이동 변경 직후 벽 밀기와 벽 안내 2건이 통과했다.
+최종 PlayerBlockedPushTests 2건, Tutorial 4건, PlaySceneClearTests 3건, LoadingTransitionTests 2건, TitleSceneIntegrationTests 2건이 모두 통과했다. 큐브 시점 576개 경로도 통과했다. 최종 컴파일과 Console 오류 0건, Play Mode 종료, PlayScene 변경 없음.
+
+성능 측정
+PlayScene 편집 모드에서 VerifyExamples 예열 후 10회씩 11묶음으로 측정했다. Stopwatch의 호출당 중앙값은 변경 전 0.23944ms, 첫 변경 후 0.29824ms, 재측정 0.22278ms, 최종 0.22044ms였다. Profiler.GetMonoUsedSizeLong 기준 호출당 힙 사용량 변화 중앙값은 변경 전 323993바이트, 최종 297369바이트였다. GC와 편집기 부하의 영향이 있어 플레이 성능 향상률로 환산하지 않는다. GC.GetAllocatedBytesForCurrentThread는 0을 반환했고 GC.Alloc 표식은 시간 단위여서 정확한 할당 바이트는 확인하지 못했다.

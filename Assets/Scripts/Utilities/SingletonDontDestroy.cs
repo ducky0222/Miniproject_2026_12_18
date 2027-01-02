@@ -39,5 +39,22 @@ namespace Utilities
         protected virtual void OnAwake() { }
         /// <summary>다른 컴포넌트의 Awake가 끝난 뒤 필요한 초기화를 구현합니다.</summary>
         protected virtual void OnStart() { }
+
+        /// <summary>등록된 소유자만 정리하며 중복 객체의 파괴는 무시합니다.</summary>
+        private void OnDestroy()
+        {
+            if (Instance != this) return;
+            try
+            {
+                OnSingletonDestroy();
+            }
+            finally
+            {
+                Instance = null;
+            }
+        }
+
+        /// <summary>정적 참조가 해제되기 전에 소유한 자원과 구독을 정리합니다.</summary>
+        protected virtual void OnSingletonDestroy() { }
     }
 }

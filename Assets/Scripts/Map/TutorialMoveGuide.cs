@@ -108,10 +108,8 @@ public sealed class TutorialMoveGuide : MonoBehaviour
     /// <summary>비활성화로 중단된 대기만 남은 시간부터 재개합니다.</summary>
     private void OnEnable()
     {
-        if (_step == TutorialStep.RotationDelay && _delay == null)
-            _delay = StartCoroutine(WaitForRotationGuide());
-        else if (_step == TutorialStep.UndoDelay && _delay == null)
-            _delay = StartCoroutine(WaitForUndoGuide());
+        if (_delay == null && _step is TutorialStep.RotationDelay or TutorialStep.UndoDelay)
+            _delay = StartCoroutine(WaitForGuide(_step));
     }
 
     /// <summary>컴포넌트가 꺼질 때 면에 남아 있는 키를 숨깁니다.</summary>
@@ -166,7 +164,7 @@ public sealed class TutorialMoveGuide : MonoBehaviour
         {
             _remaining = _rotationGuideDelay;
             _step = _remaining > 0f ? TutorialStep.RotationDelay : TutorialStep.RotationHint;
-            if (_step == TutorialStep.RotationDelay) _delay = StartCoroutine(WaitForRotationGuide());
+            if (_step == TutorialStep.RotationDelay) _delay = StartCoroutine(WaitForGuide(_step));
         }
         if (clearActive)
         {
@@ -248,33 +246,24 @@ public sealed class TutorialMoveGuide : MonoBehaviour
         _step = TutorialStep.Movement;
     }
 
-    /// <summary>고정 간격 대기를 재사용하고 팝업이나 일시정지 중 경과한 시간은 제외합니다.</summary>
-    private IEnumerator WaitForRotationGuide()
+    /// <summary>해당 안내를 표시할 수 있는 구간만 대기 시간에 반영합니다.</summary>
+    /// <param name="delayStep">대기를 시작할 때의 회전 또는 뒤로가기 안내 단계입니다.</param>
+    private IEnumerator WaitForGuide(TutorialStep delayStep)
     {
-        var wait = Utility.GetWaitForSeconds(0.05f);
-        while (_remaining > 0f)
-        {
-            bool active = _map.CanTickPreview;
-            float start = Time.time;
-            yield return wait;
-            if (active && _map.CanTickPreview) _remaining -= Time.time - start;
-        }
-        _step = TutorialStep.RotationHint;
-        _delay = null;
-    }
+        bool rotation = delayStep == TutorialStep.RotationDelay;
+        bool CanAdvance() => rotation ? _map.CanTickPreview : _map.GuideVisible;
 
-    /// <summary>플레이어 시점에 복귀한 상태에서만 뒤로가기 안내 대기 시간을 차감합니다.</summary>
-    private IEnumerator WaitForUndoGuide()
-    {
         var wait = Utility.GetWaitForSeconds(0.05f);
         while (_remaining > 0f)
         {
-            bool active = _map.GuideVisible;
+            bool active = CanAdvance();
             float start = Time.time;
             yield return wait;
-            if (active && _map.GuideVisible) _remaining -= Time.time - start;
+            if (active && CanAdvance()) _remaining -= Time.time - start;
         }
-        _step = _undoUsed ? TutorialStep.Completed : TutorialStep.UndoHint;
+
+        _step = rotation ? TutorialStep.RotationHint
+            : _undoUsed ? TutorialStep.Completed : TutorialStep.UndoHint;
         _delay = null;
     }
 
@@ -350,7 +339,7 @@ public sealed class TutorialMoveGuide : MonoBehaviour
         _undo.ResetVisuals();
         _remaining = _undoGuideDelay;
         _step = _remaining > 0f ? TutorialStep.UndoDelay : TutorialStep.UndoHint;
-        if (_step == TutorialStep.UndoDelay) _delay = StartCoroutine(WaitForUndoGuide());
+        if (_step == TutorialStep.UndoDelay) _delay = StartCoroutine(WaitForGuide(_step));
     }
 
     /// <summary>못 미는 오브젝트 호버 안내를 갱신하고 완료 후 중단했던 이전 단계로 복귀합니다.</summary>
@@ -390,10 +379,8 @@ public sealed class TutorialMoveGuide : MonoBehaviour
             next = TutorialStep.Completed;
 
         _step = next;
-        if (_step == TutorialStep.RotationDelay)
-            _delay = StartCoroutine(WaitForRotationGuide());
-        else if (_step == TutorialStep.UndoDelay)
-            _delay = StartCoroutine(WaitForUndoGuide());
+        if (_step is TutorialStep.RotationDelay or TutorialStep.UndoDelay)
+            _delay = StartCoroutine(WaitForGuide(_step));
         else if (_step == TutorialStep.Completed)
             CompleteMainFlow();
     }

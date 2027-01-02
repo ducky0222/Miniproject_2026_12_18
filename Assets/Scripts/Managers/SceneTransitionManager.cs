@@ -59,14 +59,9 @@ public sealed class SceneTransitionManager : SingletonDontDestroy<SceneTransitio
         SceneManager.sceneLoaded += HandleSceneLoaded;
     }
 
-    #endregion
-
-    #region MonoBehaviour Methods
-
     /// <summary>인스턴스 파괴 시 씬 이벤트 구독을 해제하고 캡처 텍스처를 정리합니다.</summary>
-    private void OnDestroy()
+    protected override void OnSingletonDestroy()
     {
-        if (Instance != this) return;
         SceneManager.sceneLoaded -= HandleSceneLoaded;
         ReleaseSnapshot();
     }

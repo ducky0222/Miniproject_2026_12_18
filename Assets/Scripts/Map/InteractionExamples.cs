@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using static InteractionPiece;
 
 /// <summary>앞면 중앙에서 오른쪽 입력으로 확인하는 테스트 배치 모음이다.</summary>
@@ -52,3 +53,4 @@ internal static class InteractionExamples
         return board;
     }
 }
+#endif

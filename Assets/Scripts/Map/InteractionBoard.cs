@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using static InteractionPiece;
 using static CubeBoard;
+using Wave = System.Collections.Generic.Dictionary<int, (InteractionPiece Piece, CubeEdge Direction, System.Collections.Generic.List<int> Sources)>;
 
 /// <summary>예제의 점유 종류와 반응 실패를 구분합니다. 종류별 연속 순서는 범위 판정과 카탈로그 번호 변환에 사용됩니다.</summary>
 internal enum InteractionPiece
@@ -21,22 +22,32 @@ internal sealed class InteractionBoard
     internal readonly bool[] Goals = new bool[StageData.CellCount];
     // 현재 상태에서 플레이어가 차지하는 칸 번호입니다.
     internal int Player;
-    // 밀기 연출에 사용할 출발 칸을 플레이어와 가까운 순서로 기록합니다.
-    internal readonly List<int> Pushed = new();
-    // Plan이 반환하는 새 보드에 이번 행동의 확정 반응만 기록합니다.
-    internal readonly List<InteractionEvent> Events = new();
+    // 이전 행동의 연출 목록은 이력에 넣을 때 내부 배열까지 놓아줍니다.
+    private List<int> _pushed;
+    private List<InteractionEvent> _events;
+    /// <summary>밀기 연출에 사용할 출발 칸을 플레이어와 가까운 순서로 기록합니다.</summary>
+    internal List<int> Pushed => _pushed ??= new();
+    /// <summary>이번 행동에서 확정된 반응을 재생 순서대로 보관합니다.</summary>
+    internal List<InteractionEvent> Events => _events ??= new();
     // 장애물 생성으로 플레이어가 밀려날 때의 출발·도착 칸과 도착 방향입니다.
     internal CubeMovePlan Knockback;
     // 넉백 출발 면 기준 밀려나는 로컬 방향입니다.
     internal CubeEdge KnockbackDirection;
     /// <summary>이번 행동에서 장애물 생성에 의한 플레이어 넉백이 발생하면 true입니다.</summary>
     internal bool HasKnockback => Knockback.Start != Knockback.Target;
-    // 같은 단계의 확산 후보를 도착 칸별로 합쳐 충돌과 원천 목록을 판정합니다.
-    private readonly Dictionary<int, (InteractionPiece Piece, CubeEdge Direction, List<int> Sources)> _wave = new();
 
     #endregion
 
     #region Public Methods
+
+    /// <summary>완료된 행동의 연출만 제거하고 복원할 칸 상태와 플레이어 위치는 그대로 둡니다.</summary>
+    internal void ReleaseStepEffects()
+    {
+        _pushed = null;
+        _events = null;
+        Knockback = default;
+        KnockbackDirection = default;
+    }
 
     /// <summary>원본을 유지한 채 복사본에서 한 걸음과 연쇄 반응을 계산합니다.</summary>
     /// <param name="direction">출발 면 기준 진행 방향입니다.</param>
@@ -46,12 +57,16 @@ internal sealed class InteractionBoard
     {
         int target = Advance(Player, direction, out var arrival);
         move = new CubeMovePlan(Player, target, arrival);
+        // 빈칸과 함정은 바로 진입하고, 밀 수 없는 장애물은 보드 복사 전에 거릅니다.
+        var piece = Cells[target];
+        bool canEnter = piece == Empty || IsTrap(piece);
+        if (!canEnter && !IsItem(piece) && !Mobile[target]) return null;
+
         var next = new InteractionBoard { Player = target };
         Cells.CopyTo(next.Cells, 0);
         Mobile.CopyTo(next.Mobile, 0);
         Goals.CopyTo(next.Goals, 0);
-        if (Cells[target] == Empty || IsTrap(Cells[target])) return next;
-        if (!IsItem(Cells[target]) && !Mobile[target]) return null;
+        if (canEnter) return next;
 
         var index = target;
         var heading = arrival;
@@ -167,8 +182,7 @@ internal sealed class InteractionBoard
                 Mobile[index] = true;
             }
             Events.Add(new(0, InteractionEventKind.Spread, source, index, target, piece, result, heading));
-            Spread(index, spreadPiece, heading, -1);
-            return ResolveWaves(index);
+            return ResolveWaves(index, spreadPiece, heading);
         }
         else Events.Add(new(0, ChangeKind(target, result), source, index, target, piece, result, heading));
         Cells[index] = result;
@@ -189,23 +203,24 @@ internal sealed class InteractionBoard
     }
 
     /// <summary>다음 단계의 확산 후보를 모으고 서로 다른 종류가 겹친 칸을 차단합니다.</summary>
+    /// <param name="wave">다음 단계에서 처리할 도착 칸별 후보입니다.</param>
     /// <param name="center">확산 중심 칸입니다.</param>
     /// <param name="piece">퍼질 물체의 종류입니다.</param>
     /// <param name="direction">확산 축을 정할 진행 방향입니다.</param>
     /// <param name="source">성공 시 확정할 원천 노드이며 최초 확산에서는 -1입니다.</param>
-    private void Spread(int center, InteractionPiece piece, CubeEdge direction, int source)
+    private static void Spread(Wave wave, int center, InteractionPiece piece, CubeEdge direction, int source)
     {
         for (var n = 0; n < 4; n++)
         {
             if (piece == Ice && n % 2 == 0 || piece == Tree && n % 2 == 1) continue;
             var tile = Advance(center, (CubeEdge)(((int)direction + n) & 3), out var arrival);
-            if (_wave.TryGetValue(tile, out var existing))
+            if (wave.TryGetValue(tile, out var existing))
             {
                 if (existing.Piece == piece) existing.Sources.Add(source);
-                else _wave[tile] = (Blocked, arrival, existing.Sources);
+                else wave[tile] = (Blocked, arrival, existing.Sources);
                 continue;
             }
-            _wave.Add(tile, (piece, arrival, new List<int> { source }));
+            wave.Add(tile, (piece, arrival, new List<int> { source }));
         }
     }
 
@@ -253,18 +268,27 @@ internal sealed class InteractionBoard
     }
 
     /// <summary>확산과 연쇄 반응을 단계별로 적용하고 자식 웨이브가 모두 실패한 연쇄 칸을 복원합니다.</summary>
+    /// <param name="center">최초 확산이 발생한 칸입니다.</param>
+    /// <param name="spreadPiece">처음 퍼지는 물체입니다.</param>
+    /// <param name="heading">최초 충돌의 진행 방향입니다.</param>
     /// <returns>최초 확산에서 실제 확정된 변경이 한 칸 이상이면 true입니다.</returns>
-    private bool ResolveWaves(int center)
+    private bool ResolveWaves(int center, InteractionPiece spreadPiece, CubeEdge heading)
     {
+        // 현재 단계의 순회 순서와 원천 목록을 유지하면서 다음 단계의 수집 공간만 비웁니다.
+        var batch = new Wave();
+        var next = new Wave();
+        Spread(next, center, spreadPiece, heading, -1);
         bool rootCommitted = false;
         var pending = new List<(int Tile, InteractionPiece Piece, bool Mobile, List<int> Parents,
             int EventStart, int EventCount)>();
         var activePending = new Dictionary<int, int>();
         var committed = new HashSet<int>();
+        var stack = new Stack<int>();
 
         void CommitSources(List<int> sources)
         {
-            var stack = new Stack<int>(sources);
+            // 매 호출에서 스택을 끝까지 비우므로 다음 확정 작업에서 그대로 사용합니다.
+            foreach (int source in sources) stack.Push(source);
             while (stack.Count > 0)
             {
                 int src = stack.Pop();
@@ -281,10 +305,10 @@ internal sealed class InteractionBoard
             }
         }
 
-        for (int guard = 0; _wave.Count > 0 && guard < StageData.CellCount; guard++)
+        for (int guard = 0; next.Count > 0 && guard < StageData.CellCount; guard++)
         {
-            var batch = new Dictionary<int, (InteractionPiece Piece, CubeEdge Direction, List<int> Sources)>(_wave);
-            _wave.Clear();
+            (batch, next) = (next, batch);
+            next.Clear();
             foreach (var pair in batch)
             {
                 int tile = pair.Key;
@@ -333,7 +357,7 @@ internal sealed class InteractionBoard
                     activePending[tile] = nodeId;
                     Cells[tile] = result;
                     Mobile[tile] = false;
-                    Spread(tile, result, direction, nodeId);
+                    Spread(next, tile, result, direction, nodeId);
                     continue;
                 }
 

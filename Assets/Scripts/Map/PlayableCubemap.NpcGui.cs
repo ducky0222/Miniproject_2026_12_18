@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using UnityEngine;
 
 /// <summary>커스텀 맵과 NPC 예제의 실행 상태를 OnGUI 테스트 패널에 표시합니다.</summary>
@@ -50,3 +51,4 @@ public sealed partial class PlayableCubemap
         GUI.enabled = enabled;
     }
 }
+#endif
